@@ -1,0 +1,43 @@
+DemoFrame for Windows  |  Preview
+==================================
+
+Make a silent 20-second demo
+
+Use Windows 11 x64 (build 22000 or later) with HDR turned off. Extract
+the portable ZIP to a local folder and open DemoFrame.exe. Leave space
+for both the draft and the finished video.
+
+1. Open a sample project with invented data. Choose its window in
+   DemoFrame. Pick one display instead if your demo spans several apps.
+   Anything visible on that display can enter the recording.
+
+2. Select Add mask. Drag a rectangle over a fixed detail in the preview,
+   such as an account name. Add up to three masks. Use a solid mask for
+   private text. Leave extra room around the edges. If you use a preset,
+   check the actual area it covers before recording.
+
+3. Press Ctrl+Alt+R. During the three-second countdown, return to your
+   demo window. Click a control away from the mask. Move the mouse, then
+   hold still for two seconds to let the camera ease back.
+
+4. Press Ctrl+Alt+P to pause or resume. Press Ctrl+Alt+R again to stop.
+   You can change the shortcuts if another app uses them.
+
+5. Preview the result. Try a background and a 16:9 landscape or 9:16
+   portrait frame. Check that the crop keeps the whole action in view.
+   The watermark is optional in this preview.
+
+6. Export an MP4 to a local folder. Play the saved video once before
+   sharing. Check both the first and last frames and any scene changes.
+   DemoFrame exports 1920 x 1080 or 1080 x 1920 H.264 video without audio.
+   It selects a 60 or 30 fps target based on the device.
+
+If the source changes
+
+Keep the window open at the same size and on the same display. If capture
+is interrupted, restore the window, select it again and check every mask
+before a new take. A fixed mask stays in place as the page scrolls.
+
+You can export again before closing. After a successful export, the app
+clears the current draft on close unless you choose Keep draft. Read
+Privacy.txt for storage details and what a mask can and cannot cover.

@@ -1,0 +1,56 @@
+#pragma once
+
+#include "../Model.h"
+
+#include <d3d11.h>
+#include <wrl/client.h>
+
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
+namespace df {
+
+std::vector<Source> sources(HWND exclude);
+
+// All methods run on the thread owning the D3D11 immediate context.
+class Capture {
+public:
+    Capture();
+    ~Capture();
+    Capture(const Capture&) = delete;
+    Capture& operator=(const Capture&) = delete;
+
+    void start(ID3D11Device* device, const Source& source);
+    void stop();
+    // On success the texture belongs to the caller, independent of the WGC pool.
+    // A false result with a nonempty problem() requires a new capture session.
+    bool poll(Microsoft::WRL::ComPtr<ID3D11Texture2D>& texture, int64_t& qpcUs);
+    std::wstring problem() const;
+    int width() const;
+    int height() const;
+
+private:
+    struct State;
+    std::unique_ptr<State> state_;
+};
+
+class Mouse {
+public:
+    Mouse() = default;
+    ~Mouse();
+    Mouse(const Mouse&) = delete;
+    Mouse& operator=(const Mouse&) = delete;
+
+    void start(HWND receiver);
+    void stop();
+    int onInput(LPARAM lp);
+    Pointer sample(const Source& source, const std::vector<Mask>& masks,
+                   int64_t us, int buttons = 0) const;
+
+private:
+    bool active_ = false;
+};
+
+} // namespace df
