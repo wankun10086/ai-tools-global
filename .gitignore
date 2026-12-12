@@ -1,0 +1,22 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Dependencies and generated files
+node_modules/
+.venv/
+__pycache__/
+dist/
+build/
+.next/
+coverage/
+*.log
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
