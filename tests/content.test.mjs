@@ -38,6 +38,6 @@ test('Bilingual sample keeps cue numbers, timestamps and original text',()=>{
     for (const value of [result[1][2],result[1][3],...result[1][1].split(' --> ')]) assert(demo.includes(value));
   }
 });
-test('Public product does not point to the private site repository',()=>{
+test('Public tools use repositories separate from the website',()=>{
   for(const t of tools) assert.notEqual(t.github,'https://github.com/wankun10086/ai-tools-global');
 });

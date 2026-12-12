@@ -1,6 +1,13 @@
 # Reedbench · AI 工具出海
 
-独立工具官网，默认英文，在 `/zh/` 提供简体中文。官网使用 Astro、TypeScript 和内容集合，编译输出到 `dist/`。首款公开软件的源码、MIT 许可和下载包见 [TernCue](https://github.com/wankun10086/terncue)。公开站点不需要模型密钥。
+独立工具官网，默认英文，在 `/zh/` 提供简体中文。官网使用 Astro、TypeScript 和内容集合，编译输出到 `dist/`。公开站点不需要模型密钥。
+
+## 仓库分工
+
+本仓库维护官网、产品介绍、网页演示素材和站点发布脚本。各工具的源码、测试、开发文档和打包脚本在各自的仓库维护。构建官网无需克隆工具仓库。
+
+- [TernCue](https://github.com/wankun10086/terncue) 的源码、MIT 许可证和下载包在公开仓库中提供。
+- DemoFrame 在独立的私有仓库维护。内测期间，官网仅展示双语介绍和演示素材。
 
 ## 本地开发
 
@@ -25,7 +32,7 @@ npm run dev
 
 ## 部署
 
-**Cloudflare Pages** 是正式站首选。导入此私有仓库，仅授权需要的仓库，选择 main、构建命令 `npm run build`、输出目录 `dist`，Node 版本按 `.node-version`。不填 SITE_URL 时使用 Cloudflare 提供的 CF_PAGES_URL。所有预览页默认 noindex，但持链接者仍可访问。不要在 public 目录放入内部材料。
+**Cloudflare Pages** 是正式站首选。只需授权并导入官网仓库 `ai-tools-global`，选择 main、构建命令 `npm run build`、输出目录 `dist`，Node 版本按 `.node-version`。不填 SITE_URL 时使用 Cloudflare 提供的 CF_PAGES_URL。所有预览页默认 noindex，但持链接者仍可访问。不要在 public 目录放入内部材料。
 
 绑定自有域名后再在生产环境设置 `SITE_URL=https://实际域名/` 和 `INDEX_SITE=true`，核验 canonical、语言对应地址及 sitemap-index.xml，再启用 Cloudflare Web Analytics 和 Search Console。部署前更新隐私披露。预览环境继续禁用索引。
 
