@@ -1,4 +1,6 @@
 #include "Session.h"
+#include "capture/Capture.h"
+#include <dxgi1_2.h>
 
 #include <d3d11_1.h>
 #include <psapi.h>
@@ -256,5 +258,134 @@ int soak(const fs::path& folder, int seconds) {
     report << (passed ? "PASS" : "FAIL") << std::endl;
     report.close();
     return passed && report ? 0 : 1;
+}
+
+// Exercise WGC with a synthetic window. Only an eight-pixel corner is on
+// a real monitor, so the test can run without covering another application.
+namespace {
+struct Display { RECT area; DWORD hz; };
+BOOL CALLBACK listDisplay(HMONITOR monitor,HDC,LPRECT,LPARAM arg) {
+    MONITORINFOEXW info{}; info.cbSize=sizeof(info);
+    DEVMODEW m{}; m.dmSize=sizeof(m);
+    if(GetMonitorInfoW(monitor,&info)&&EnumDisplaySettingsW(info.szDevice,ENUM_CURRENT_SETTINGS,&m))
+        reinterpret_cast<std::vector<Display>*>(arg)->push_back({info.rcMonitor,m.dmDisplayFrequency});
+    return TRUE;
+}
+Display corner() {
+    std::vector<Display> screens;
+    EnumDisplayMonitors(nullptr,nullptr,listDisplay,reinterpret_cast<LPARAM>(&screens));
+    std::sort(screens.begin(),screens.end(),[](const Display& a,const Display& b){return a.hz>b.hz;});
+    for(auto& d:screens) {
+        for(LONG x:{d.area.left-width+8,d.area.right-8}) for(LONG y:{d.area.top-height+8,d.area.bottom-8}){
+            RECT candidate{x,y,x+width,y+height},intersection{};
+            bool ok=true;
+            for(auto& s:screens) if(IntersectRect(&intersection,&candidate,&s.area) &&
+                (intersection.right-intersection.left)*(intersection.bottom-intersection.top)>64) ok=false;
+            if(ok) return {candidate,d.hz};
+        }
+    }
+    throw std::runtime_error("No free test corner.");
+}
+struct LiveSource {
+    HWND window{};
+    ComPtr<IDXGISwapChain1> swap;
+    ComPtr<ID3D11Texture2D> surface;
+    ~LiveSource() { if(window) DestroyWindow(window); }
+    void open(ID3D11Device* device,RECT r) {
+        window=CreateWindowExW(WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE|WS_EX_TRANSPARENT,
+            L"STATIC",L"",WS_POPUP|SS_BLACKRECT,r.left,r.top,width,height,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);
+        if(!window) throw std::runtime_error("Cannot allocate controlled source.");
+        ComPtr<IDXGIDevice> gpu;ComPtr<IDXGIAdapter> adapter;ComPtr<IDXGIFactory2> factory;
+        check(device->QueryInterface(IID_PPV_ARGS(&gpu)),"Query DXGI");
+        check(gpu->GetAdapter(&adapter),"Open display adapter");
+        check(adapter->GetParent(IID_PPV_ARGS(&factory)),"Open swap factory");
+        DXGI_SWAP_CHAIN_DESC1 desc{};
+        desc.Width=width; desc.Height=height; desc.Format=DXGI_FORMAT_B8G8R8A8_UNORM;
+        desc.SampleDesc.Count=1;desc.BufferUsage=DXGI_USAGE_RENDER_TARGET_OUTPUT;
+        desc.BufferCount=2;desc.SwapEffect=DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL;
+        check(factory->CreateSwapChainForHwnd(device,window,&desc,nullptr,nullptr,&swap),"Open controlled source");
+        check(swap->GetBuffer(0,IID_PPV_ARGS(&surface)),"Get controlled buffer");
+        SetWindowPos(window,HWND_BOTTOM,r.left,r.top,width,height,SWP_NOACTIVATE|SWP_SHOWWINDOW);
+        UpdateWindow(window);
+    }
+    void submit(Pattern& pattern,int frame) {
+        MSG m;
+        while(PeekMessageW(&m,nullptr,0,0,PM_REMOVE)) DispatchMessageW(&m);
+        pattern.draw(frame);
+        pattern.context->CopyResource(surface.Get(),pattern.texture.Get());
+        check(swap->Present(0,0),"Present numbered frame");
+    }
+};
+void runLive(int seconds,Session& session,std::ostream& log) {
+    auto display=corner();log<<"Display refresh (Hz): "<<display.hz<<std::endl;
+    auto device=graphics();Pattern pattern(device.Get());
+    Renderer renderer;renderer.init(device.Get());
+    LiveSource source;source.open(device.Get(),display.area);
+    source.submit(pattern,0);
+    Capture cap;
+    cap.start(device.Get(),{source.window,nullptr,L"Controlled test"});
+    const std::vector<Mask> regions{{float(secretX)/width,float(secretY)/height,
+        float(secretW)/width,float(secretH)/height,false}};
+    int64_t qpc=0,previous=0;
+    ComPtr<ID3D11Texture2D> frame;
+    auto until=clockUs()+2000000;
+    while(clockUs()<until) {
+        source.submit(pattern,0);
+        if(cap.poll(frame,qpc)) break;
+        Sleep(8);
+    }
+    if(!frame || cap.width()!=width || cap.height()!=height) throw std::runtime_error("WGC did not capture the test window.");
+    auto safe=renderer.protect(frame.Get(),regions,width,height);
+    session.begin(device.Get(),width,height,rate,regions);
+    int wanted=seconds*rate,received=0;
+    const auto origin=clockUs();
+    for(int i=0;i<wanted;++i) {
+        waitUntil(origin+session.timeAt(i));
+        if(clockUs()-origin-session.timeAt(i)>1500000) throw std::runtime_error("Test source overload.");
+        source.submit(pattern,i);
+        // Sample at a fixed offset after presentation, allowing one compositor refresh.
+        waitUntil(origin+session.timeAt(i)+10000);
+        if(cap.poll(frame,qpc)) {
+            if(qpc<previous) throw std::runtime_error("Non-monotonic capture timestamp.");
+            previous=qpc; ++received;
+            safe=renderer.protect(frame.Get(),regions,width,height);
+        } else if(!cap.problem().empty()) throw std::runtime_error("WGC source invalidated.");
+        session.append(safe.Get());
+        if(i%600==599) log<<"Submitted "<<i+1<<"  fresh WGC updates "<<received<<std::endl;
+    }
+    cap.stop();
+    log<<"Source frames: "<<wanted<<"  WGC updates: "<<received<<"  recording seconds: "
+        <<(clockUs()-origin)*1e-6<<std::endl;
+    session.finish();
+    int decoded=0,unique=0,repeats=0,bad=0,leaks=0,prior=-1;
+    VideoReader reader;reader.open(device.Get(),session.movie().wstring());
+    while(reader.next(frame)) {
+        const auto p=pattern.read(frame.Get());
+        if(!p.covered) ++leaks;
+        if(!p.control || p.id<0 || p.id<prior || p.id>=wanted) ++bad;
+        else if(p.id==prior) ++repeats;
+        else ++unique;
+        prior=p.id;++decoded;
+    }
+    log<<"Decoded: "<<decoded<<"  unique IDs: "<<unique<<"  repeated: "<<repeats
+        <<"  bad IDs: "<<bad<<"  mask failures: "<<leaks<<std::endl
+        <<"Distinct source frame loss (%): "<<100.0*(wanted-unique)/wanted<<std::endl;
+    if(decoded!=wanted || bad || leaks || (wanted-unique)*100>=wanted)
+        throw std::runtime_error("Integrity check or <1% source loss target not met.");
+}
+}
+int liveTest(const fs::path& output,int seconds) {
+    if(seconds<1 || seconds>1800) return 2;
+    fs::create_directories(output);
+    if(fs::exists(output/L"live.txt")) return 2;
+    std::ofstream log(output/L"live.txt");
+    if(!log) return 2;
+    Session session;
+    bool ok=false;
+    try {runLive(seconds,session,log);ok=true;}
+    catch(const std::exception& e){log<<e.what()<<std::endl;}
+    catch(...) {log<<"Windows capture failure"<<std::endl;}
+    session.discard();log<<(ok?"PASS":"FAIL")<<std::endl;
+    return ok?0:1;
 }
 } // namespace df

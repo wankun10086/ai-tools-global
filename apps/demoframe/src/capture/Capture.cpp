@@ -394,9 +394,14 @@ int Mouse::onInput(LPARAM lp) {
 
 Pointer Mouse::sample(const Source& source, const std::vector<Mask>& masks,
                       int64_t us, int buttons) const {
-    const Pointer hidden{us, 0.f, 0.f, -1};
     POINT pt{};
-    if (!active_ || !GetPhysicalCursorPos(&pt)) return hidden;
+    if (!active_ || !GetPhysicalCursorPos(&pt)) return {us, 0.f, 0.f, -1};
+    return sampleAt(source,masks,us,buttons,pt);
+}
+Pointer Mouse::sampleAt(const Source& source, const std::vector<Mask>& masks,
+                        int64_t us, int buttons, POINT pt) const {
+    const Pointer hidden{us, 0.f, 0.f, -1};
+    if (!active_) return hidden;
     RECT bounds{};
     if (source.window) {
         if (GetForegroundWindow() != source.window || !windowBounds(source.window, bounds)) return hidden;

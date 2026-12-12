@@ -50,6 +50,7 @@ public:
     void start(HWND receiver);
     void stop();
     int onInput(LPARAM lp);
+    Pointer sampleAt(const Source&, const std::vector<Mask>&, int64_t us, int buttons, POINT pt) const;
     Pointer sample(const Source& source, const std::vector<Mask>& masks,
                    int64_t us, int buttons = 0) const;
 

@@ -12,7 +12,7 @@ target_include_directories(Recorder PUBLIC src)
 target_compile_definitions(Recorder PUBLIC WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE WINVER=0x0A00 _WIN32_WINNT=0x0A00)
 target_compile_options(Recorder PUBLIC "$<$<COMPILE_LANGUAGE:CXX>:/W4;/permissive-;/utf-8;/EHsc;/Zc:__cplusplus;/bigobj>")
 target_link_libraries(Recorder PUBLIC windowsapp d3d11 d3dcompiler dxgi d2d1 dwrite dwmapi
-  mfplat mf mfreadwrite mfuuid ole32 user32 gdi32 shcore shell32 comdlg32 winmm uuid)
+  mfplat mf mfreadwrite mfuuid ole32 user32 gdi32 shcore shell32 comdlg32 winmm uuid wtsapi32)
 target_link_options(Recorder INTERFACE /DYNAMICBASE /NXCOMPAT /HIGHENTROPYVA)
 add_executable(DemoFrame WIN32 src/Main.cpp src/App.rc)
 target_link_libraries(DemoFrame PRIVATE Recorder)

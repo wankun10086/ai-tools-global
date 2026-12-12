@@ -3,6 +3,7 @@
 #include <dwmapi.h>
 #include <commdlg.h>
 #include <shellapi.h>
+#include <wtsapi32.h>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -67,6 +68,7 @@ void Studio::init(HINSTANCE instance) {
     BOOL dark=TRUE;DwmSetWindowAttribute(hwnd,DWMWA_USE_IMMERSIVE_DARK_MODE,&dark,sizeof(dark));
     COLORREF bar=RGB(17,18,22);DwmSetWindowAttribute(hwnd,DWMWA_CAPTION_COLOR,&bar,sizeof(bar));
     ui.init(hwnd,nullptr);
+    WTSRegisterSessionNotification(hwnd,NOTIFY_FOR_THIS_SESSION);
     for(int i=0;i<int(std::size(keyPairs));++i) {
         shortcut=i;
         hotkeys();
@@ -243,7 +245,7 @@ bool Studio::releaseDraft() {
     if(!exported && !keepDraft) {
         DialogGuard modal(inDialog);
         int choice=MessageBoxW(hwnd,L"Keep this local draft for later?\n\nChoose No to permanently delete this draft.",L"DemoFrame",MB_YESNOCANCEL|MB_ICONQUESTION);
-        if(choice==IDCANCEL) return false;
+        if(choice!=IDYES && choice!=IDNO) return false;
         keep=choice==IDYES;
     }
     playing=false;reader.reset();safe.Reset();output.Reset();
@@ -459,7 +461,8 @@ void Studio::mini(){
         ui.text({43,8,170,46},L"Starting in "+std::to_wstring(seconds),17,ink,true);
         button({217,11,101,40},StartStop,L"Cancel");
     } else {
-        ui.text({43,8,102,46},duration(session->timeAt(session->frames)),18,ink,true);
+        const bool stale=phase==Recording && lastCapture && clockUs()-lastCapture>5000000;
+        ui.text({43,8,102,46},stale?L"No updates":duration(session->timeAt(session->frames)),stale?14.f:18.f,stale?0xffcb8a:ink,true);
         button({133,11,88,40},Pause,phase==Paused?L"Resume":L"Pause");
         button({230,11,88,40},StartStop,L"Stop",true);
     }
@@ -650,7 +653,9 @@ void Studio::tick() {
     }else if(validSource) {
         bool recording=phase==Recording;
         if(recording && origin && now>=sampleAt) {
-            session->pointer(mouse.sample(source,masks,now-origin));sampleAt=now+8000;
+            if(now-lastCapture>5000000) session->pointer({now-origin,0,0,-1});
+            else session->pointer(mouse.sample(source,masks,now-origin));
+            sampleAt=now+8000;
         }
         const bool due=recording && (!origin || now-origin>=session->timeAt(session->frames));
         if(due || (!recording && now>=pollAt)) {
@@ -732,10 +737,34 @@ LRESULT Studio::message(UINT msg,WPARAM wp,LPARAM lp) {
     case WM_HOTKEY:
         if(!inDialog && drag==NoDrag) doAction(wp==1?StartStop:Pause);
         return 0;
+    case WM_WTSSESSION_CHANGE:
+        if(wp==WTS_SESSION_LOCK || wp==WTS_CONSOLE_DISCONNECT || wp==WTS_REMOTE_DISCONNECT) {
+            if(phase==Recording) pause();
+            else if(phase==Countdown) stop();
+        }
+        return 0;
+    case WM_POWERBROADCAST:
+        if(wp==PBT_APMSUSPEND) {
+            if(phase==Recording) pause();
+            else if(phase==Countdown) stop();
+        }
+        return TRUE;
     case WM_INPUT:
         if(phase==Recording && origin){
             int action=mouse.onInput(lp);
-            if(action>0) session->pointer(mouse.sample(source,masks,clockUs()-origin,action));
+            if(action>0){
+                // Check both the queued physical point and the current position.
+                // Never relocate an old private click to a later public cursor position.
+                auto now=clockUs();
+                DWORD lag=GetTickCount()-DWORD(GetMessageTime());
+                auto at=now-int64_t(lag)*1000;
+                if(lag<=33 && at>=segmentBoundary && now-lastCapture<=5000000) {
+                    auto pos=GetMessagePos();
+                    auto click=mouse.sampleAt(source,masks,at-origin,action,{GET_X_LPARAM(pos),GET_Y_LPARAM(pos)});
+                    if(mouse.sample(source,masks,now-origin).buttons<0) click={at-origin,0,0,-1};
+                    session->pointer(click);
+                }
+            }
         }
         break;
     case WM_KEYDOWN:
@@ -778,6 +807,7 @@ LRESULT Studio::message(UINT msg,WPARAM wp,LPARAM lp) {
         if(phase==Review && !releaseDraft()) return 0;
         DestroyWindow(hwnd);return 0;
     case WM_DESTROY:
+        WTSUnRegisterSessionNotification(hwnd);
         UnregisterHotKey(hwnd,1);UnregisterHotKey(hwnd,2);PostQuitMessage(0);return 0;
     }
     return DefWindowProcW(hwnd,msg,wp,lp);

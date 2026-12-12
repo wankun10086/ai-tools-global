@@ -38,6 +38,13 @@ samples inside masks or outside the source. The remaining path may reveal
 how you used the app. Treat the whole draft as private. A draft can show
 more of your screen than a cropped export.
 
+On a Windows session lock or suspend notification, recording pauses.
+Resume only after checking the window. The control bar shows No updates
+after five seconds without new source frames. The picture can remain
+still on a static desktop. Pointer data is suppressed until frames resume.
+If a recording is interrupted, Drafts can recover only what the local
+decoder can open. A damaged or incomplete MP4 may be unrecoverable.
+
 You choose where to export the finished MP4. Your sync or backup software
 may copy files kept in folders it manages. DemoFrame does not add its own
 encryption to drafts or exports.

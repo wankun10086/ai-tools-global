@@ -61,7 +61,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int) {
     const std::wstring flag=argc>1?argv[1]:L"",folder=argc>2?argv[2]:L"verification";
     const int seconds=argc>3?_wtoi(argv[3]):10;
     LocalFree(argv);
-    const bool diagnostic=flag==L"--verify"||flag==L"--verify-window"||flag==L"--verify-studio"||flag==L"--soak";
+    const bool diagnostic=flag==L"--verify"||flag==L"--verify-window"||flag==L"--verify-studio"||flag==L"--soak"||flag==L"--live";
 #else
     constexpr bool diagnostic=false;
 #endif
@@ -77,6 +77,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int) {
         else if(flag==L"--verify-window") result=df::verifyWindow(df::fs::absolute(folder));
         else if(flag==L"--verify-studio") result=df::verifyStudio(df::fs::absolute(folder));
         else if(flag==L"--soak") result=df::soak(df::fs::absolute(folder),seconds);
+        else if(flag==L"--live") result=df::liveTest(df::fs::absolute(folder),seconds);
         else
 #endif
         {

@@ -89,4 +89,5 @@ public:
 int verifyWindow(const fs::path& output);
 int verifyStudio(const fs::path& output);
 int soak(const fs::path& output,int seconds);
+int liveTest(const fs::path& output,int seconds);
 }
