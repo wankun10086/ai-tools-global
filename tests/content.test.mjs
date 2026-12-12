@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 const files = readdirSync('src/content/tools').filter(f=>f.endsWith('.json'));
 const tools = files.map(f=>JSON.parse(readFileSync('src/content/tools/'+f,'utf8')));
-test('Published content has unique slugs, complete translations and one lead',()=>{
-  assert.equal(tools.filter(t=>t.featured).length,1);
+test('Published tools have unique slugs and complete translations',()=>{
+  assert(tools.length>0);
   for(const file of files) assert.match(file,/^[a-z0-9-]+\.json$/);
   for(const t of tools) {
     assert(existsSync('public/'+t.image),t.image);
@@ -33,8 +33,10 @@ test('Bilingual sample keeps cue numbers, timestamps and original text',()=>{
   const source=load(''), result=load('.bilingual');
   assert.equal(result.length,3);
   assert.deepEqual(source,result.map(r=>r.slice(0,3)));
-  const demo=readFileSync('src/components/Film.astro','utf8');
-  for (const value of [result[1][2],result[1][3],...result[1][1].split(' --> ')]) assert(demo.includes(value));
+  for (const component of ['Film','TernCueProcess']) {
+    const demo=readFileSync('src/components/'+component+'.astro','utf8');
+    for (const value of [result[1][2],result[1][3],...result[1][1].split(' --> ')]) assert(demo.includes(value));
+  }
 });
 test('Public product does not point to the private site repository',()=>{
   for(const t of tools) assert.notEqual(t.github,'https://github.com/wankun10086/ai-tools-global');

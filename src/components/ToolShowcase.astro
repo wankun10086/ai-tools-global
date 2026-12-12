@@ -1,0 +1,34 @@
+---
+import Actions from './Actions.astro';
+import Film from './Film.astro';
+import RecordingSamples from './RecordingSamples.astro';
+import { link, productPath, root, type Tool, type Lang } from '../lib/site';
+interface Props {lang:Lang; tool:Tool; home?:boolean}
+const {lang,tool,home=false}=Astro.props;
+const {data}=tool;
+const copy=data[lang];
+const zh=lang==='zh';
+const titleClass=['tool-title',{'long-name':data.name.length>8}];
+---
+<section class="lead" aria-labelledby={tool.id+'-title'}>
+  <div class="intro">
+    <div class:list={['eyebrow',{'compact':copy.category.length>12}]}>{data.platform} <span>/</span> {copy.category}</div>
+    {home
+      ? <h2 class:list={titleClass} id={tool.id+'-title'}><a href={link(lang,productPath(tool))}>{data.name}</a></h2>
+      : <h1 class:list={titleClass} id={tool.id+'-title'}>{data.name}</h1>}
+    <p class="headline">{copy.headline}</p>
+    <p class="desc">{copy.description}</p>
+    <Actions {tool} {lang} {home} />
+  </div>
+  {home && tool.id==='terncue' ? <Film {lang} /> :
+    home && tool.id==='demoframe' ? <RecordingSamples {lang} compact /> :
+    <figure class="product-shot">
+      <a href={root+data.image} target="_blank" rel="noopener">
+        <img src={root+data.image} alt={data.name+(zh?' 界面，打开大图':' interface, open full size')} />
+      </a>
+      <figcaption>
+        <span>{data.name} · {data.version}</span>
+        {!home && tool.id==='terncue' && <a class="textlink" href="#demo">{zh?'观看演示':'Watch demo'}</a>}
+      </figcaption>
+    </figure>}
+</section>

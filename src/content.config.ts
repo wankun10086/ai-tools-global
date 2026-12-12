@@ -15,7 +15,7 @@ const tools = defineCollection({
     github: z.string().regex(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/).optional(),
     asset: z.string().regex(/^[\w.-]+$/).optional(),
     version: z.string().regex(/^v[\d.]+$/),
-    published: z.iso.date(), featured: z.boolean().default(false),
+    published: z.iso.date(),
     image: z.string().regex(/^media\/[\w.-]+$/),
     en: localized, zh: localized,
     changes: z.array(z.object({ date: z.iso.date(), version: text, en: text, zh: text })).min(1)

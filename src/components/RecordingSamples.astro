@@ -1,29 +1,72 @@
 ---
 import { root, type Lang } from '../lib/site';
-interface Props {lang: Lang}
+interface Props {lang: Lang;compact?:boolean}
+const {compact=false}=Astro.props;
 const zh = Astro.props.lang==='zh';
+const Container = compact ? 'figure' : 'section';
+const Clip = compact ? 'div' : 'figure';
 const clips = [
   {format:'landscape', label:zh?'横屏 · 点击时放大':'Landscape · Zoom on click', ratio:'16:9', width:1280, height:720},
   {format:'portrait', label:zh?'竖屏 · 跟随鼠标':'Portrait · Follow cursor', ratio:'9:16', width:720, height:1280}
 ];
 ---
-<section class="section" id="demo" aria-labelledby="sample-title">
-  <h2 id="sample-title">{zh?'一次录制，两种画幅':'One take, two formats'}</h2>
-  <p>{zh?'点击「30D」时，横屏画面放大图表，竖屏画面则跟着鼠标移动。':'Watch the cursor select “30D”. The landscape video zooms in on the chart. The portrait crop moves to keep the pointer in view.'}</p>
-  <p class="cost">{zh?'每段 6 秒 · 无声 · 使用模拟数据':'6 seconds each · Silent · Sample data'}</p>
-  <div class="samples">
+<Container class={compact?'film':'section'} id={compact?'recording-preview':'demo'}
+  aria-label={compact?(zh?'DemoFrame 录屏样片':'DemoFrame samples'):undefined} aria-labelledby={compact?undefined:'sample-title'}>
+  {!compact && <>
+    <h2 id="sample-title">{zh?'一次录制，两种画幅':'One take, two formats'}</h2>
+    <p>{zh?'点击「30D」时，横屏画面放大图表，竖屏画面则跟着鼠标移动。':'Watch the cursor select “30D”. The landscape video zooms in on the chart. The portrait crop moves to keep the pointer in view.'}</p>
+    <p class="cost">{zh?'每段 6 秒 · 无声 · 使用模拟数据':'6 seconds each · Silent · Sample data'}</p>
+  </>}
+  <div class={compact?'preview':'samples'}>
     {clips.map(({format,label,ratio,width,height})=>
-      <figure>
-        <video controls playsinline preload="none" width={width} height={height} aria-label={label}
+      <Clip hidden={compact && format==='portrait'} id={compact?'clip-'+format:undefined}>
+        <video controls playsinline preload={compact?'metadata':'none'} width={width} height={height} aria-label={label}
           poster={root+'media/demoframe-'+format+'.webp'} style={{aspectRatio:width+'/'+height}}>
           <source src={root+'media/demoframe-'+format+'.mp4'} type="video/mp4" />
         </video>
-        <figcaption><span>{label}</span><span class="timing">{ratio}</span></figcaption>
-      </figure>
+        {!compact && <figcaption><span>{label}</span><span class="timing">{ratio}</span></figcaption>}
+      </Clip>
     )}
   </div>
-</section>
+  {compact && <figcaption>
+    <span>{zh?'录屏样片 · 6 秒':'Sample · 6 sec'}</span>
+    <div role="group" aria-label={zh?'视频画幅':'Video format'}>
+      <button aria-controls="clip-landscape" aria-pressed="true">{zh?'横屏':'Landscape'}</button>
+      <span aria-hidden="true">/</span>
+      <button aria-controls="clip-portrait" aria-pressed="false">{zh?'竖屏':'Portrait'}</button>
+    </div>
+  </figcaption>}
+</Container>
+<script>
+  const preview=document.getElementById('recording-preview');
+  if(preview) {
+    const buttons=preview.querySelectorAll<HTMLButtonElement>('button[aria-controls]');
+    for(const button of buttons) button.addEventListener('click',()=>{
+      if(button.getAttribute('aria-pressed')==='true') return;
+      const current=preview.querySelector<HTMLVideoElement>('.preview > :not([hidden]) video')!;
+      const playing=!current.paused;
+      const time=current.ended?0:current.currentTime;
+      current.pause();
+      for(const choice of buttons) {
+        choice.setAttribute('aria-pressed',String(choice===button));
+        const clip=document.getElementById(choice.getAttribute('aria-controls')!)!;
+        clip.hidden=choice!==button;
+        if(!clip.hidden) {
+          const video=clip.querySelector('video')!;
+          if(video.currentTime!==time) video.currentTime=time;
+          if(playing) video.play().catch(()=>{ /* Native controls remain available. */ });
+        }
+      }
+    });
+  }
+</script>
 <style>
+  .preview {background:#191915;aspect-ratio:16/9;margin-inline:auto}
+  .preview video {height:100%;object-fit:contain}
+  .preview > div {height:100%}
+  @media(max-width:760px) {
+    .preview:has(#clip-portrait:not([hidden])) {aspect-ratio:9/16;max-height:65vh}
+  }
   h2 {text-wrap:balance}
   h2:lang(zh-Hans) {word-break:keep-all;overflow-wrap:anywhere}
   .cost {margin-top:.45em;max-width:none}

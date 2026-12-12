@@ -17,11 +17,29 @@ const products = readdirSync('src/content/tools').filter(f=>f.endsWith('.json'))
 for(const prefix of ['', 'zh/']) {
   const home = load(readFileSync(join(dist,prefix,'index.html'),'utf8'));
   const updates = load(readFileSync(join(dist,prefix,'updates/index.html'),'utf8'));
-  for(const {id} of products) {
+  assert.equal(home('#tools .lead').length,products.length);
+  for(const {id,name,status} of products) {
     const path=prefix+'tools/'+id+'/';
     assert(paths.has(path+'index.html'),path);
     const link='a[href="'+base+path+'"]';
-    assert.equal(home('#tools '+link).length,1,'Missing from catalog: '+path);
+    const entry=home('#tools #'+id+' .lead');
+    assert.equal(entry.find('h2 '+link).text(),name,path);
+    assert(entry.find('figure').length && entry.find('.primary').length,path);
+    if(products.length<6) assert(home('.tool-index a[href="#'+id+'"]').length,path);
+    if(status==='private-beta') {
+      assert.equal(entry.find('.download, [download], a[href*="github.com"]').length,0,path);
+      assert.equal(entry.find('.primary').attr('href'),base+path,path);
+    }
+    if(id==='demoframe') {
+      assert.equal(entry.find('video[controls] source').length,2,path);
+      assert.equal(entry.find('button[aria-pressed=true]').length,1,path);
+    }
+    if(id==='terncue') {
+      assert.equal(entry.find('button[data-mode]').length,2,path);
+      assert(entry.find('a[href="'+base+path+'#how-it-works"]').length,path);
+      const detail=load(readFileSync(join(dist,path,'index.html'),'utf8'));
+      assert.equal(detail('#how-it-works input[type=radio]').length,3,path);
+    }
     assert(updates('.changes '+link).length,'Missing from updates: '+path);
   }
 }

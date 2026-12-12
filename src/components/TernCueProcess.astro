@@ -1,0 +1,51 @@
+---
+import { type Lang } from '../lib/site';
+interface Props {lang:Lang}
+const zh=Astro.props.lang==='zh';
+---
+<section class="section" id="how-it-works" aria-labelledby="process-heading">
+  <h2 id="process-heading">{zh?'TernCue 的工作原理':'How TernCue works'}</h2>
+  <div class="process">
+    <ol>
+      <li><strong>{zh?'在本机拆分字幕。':'Read the SRT locally. '}</strong>{zh?'TernCue 把每条字幕拆成编号、起止时间和对白。原编号和时间码保留在电脑上，无需上传视频。':'TernCue separates each cue into its number, timecodes and dialogue. The original number and timecodes stay on your PC. No video upload is needed.'}</li>
+      <li><strong>{zh?'分批翻译对白。':'Translate in batches. '}</strong>{zh?'应用把对白和临时序号发给你选择的 DeepSeek 或兼容服务，每批最多 16 条。请求包含目标语言和翻译要求，不包含文件路径。':'TernCue sends dialogue and temporary IDs to DeepSeek or a compatible service you choose, up to 16 cues at a time. It includes your target language and translation instructions and leaves out file paths.'}</li>
+      <li><strong>{zh?'核对后放回时间轴。':'Match each line to its cue. '}</strong>{zh?'应用核对条数、顺序、序号和译文格式。整批通过后才填入译文。手动重试只补空白项，保留已校对的内容。':'TernCue checks the number, order, IDs and format of the translations before accepting a batch. A manual retry fills only empty lines, preserving your edits.'}</li>
+    </ol>
+    <div class="example">
+      <p>{zh?'切换第 2 条字幕的显示方式，看看哪些内容变了。':'Switch between the source and both export formats for cue 2.'}</p>
+      <div class="cue" role="radiogroup" aria-label={zh?'字幕示例':'Sample cue'}>
+        <label><input type="radio" name="format" value="source" />{zh?'原文':'Original'}</label>
+        <label><input type="radio" name="format" value="both" checked />{zh?'双语':'Bilingual'}</label>
+        <label><input type="radio" name="format" value="target" />{zh?'仅译文':'Translation only'}</label>
+        <samp>
+          <span>2</span>
+          <span>00:01:24,000 --> 00:01:27,000</span>
+          <span lang="en">The last train crosses at dusk.</span>
+          <span lang="zh-Hans">末班车在黄昏时驶过。</span>
+        </samp>
+      </div>
+      <p class="cost">{zh?'无论导出双语还是纯译文，这句字幕都从第 84 秒显示到第 87 秒。示例已预填译文，切换时不调用模型。':'Both exports show this line from 84 to 87 seconds. The translation is prefilled. Switching views makes no model request.'}</p>
+    </div>
+  </div>
+</section>
+<style>
+  #how-it-works {scroll-margin:1rem}
+  .process {display:grid;grid-template-columns:1.15fr 1fr;gap:var(--gap);align-items:start}
+  ol {padding-left:1.25em}
+  li+li {margin-top:1em}
+  li::marker {font-weight:600;color:var(--accent)}
+  .process:lang(zh-Hans) {line-height:1.75}
+  .cue {display:flex;align-items:center;gap:0 1.15em;flex-wrap:wrap;margin:.45em 0 .75em}
+  label {display:flex;align-items:center;min-height:44px;gap:.35em;cursor:pointer;font-size:.94em}
+  input {margin:0;accent-color:var(--accent);cursor:pointer}
+  samp {width:100%;background:#efede4;border-left:3px solid var(--accent);padding:1em;line-height:1.6;font-size:clamp(14px,1.34vw,18px);overflow-wrap:anywhere;min-height:8.4em}
+  samp span {display:block}
+  samp [lang=zh-Hans] {color:#922609}
+  .cue:has([value=source]:checked) [lang=zh-Hans],.cue:has([value=target]:checked) [lang=en] {display:none}
+  .example .cost {max-width:none}
+  @media(max-width:850px){
+    h2 {font-size:clamp(29px,8vw,42px);text-wrap:balance}
+    .process {grid-template-columns:1fr;gap:1.25em}
+    .cue {gap:0 .7em;font-size:16px}
+  }
+</style>

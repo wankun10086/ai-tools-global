@@ -18,7 +18,6 @@ export const formatted = (day:string, lang:Lang) => new Date(day).toLocaleDateSt
   lang === 'zh' ? 'zh-CN' : 'en-GB', { day:'numeric', month:'short', year:'numeric', timeZone:'UTC' });
 export async function catalog() {
   const tools = await getCollection('tools');
-  if (tools.filter(t=>t.data.featured).length !== 1) throw Error('Set featured on exactly one tool.');
   for (const t of tools) {
     if (t.data.version !== t.data.changes[0].version) throw Error('Latest change must match ' + t.id + ' version');
   }

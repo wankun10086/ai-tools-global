@@ -26,7 +26,7 @@ a:hover,button:hover {color:var(--accent)}
 .wrap {width:min(94.4%,1280px);margin-inline:auto}
 .skip {position:absolute;inset:8px auto auto 8px;transform:translateY(-170%);padding:.5em;background:white;z-index:4}
 .skip:focus {transform:none}
-.masthead,.brand,.masthead nav,.languages,.primary,.github,figcaption,figcaption div,.more,.linklist,footer,footer div {display:flex;align-items:center}
+.masthead,.brand,.masthead nav,.languages,.primary,.github,figcaption,figcaption div,.linklist,footer,footer div {display:flex;align-items:center}
 .masthead {display:grid;grid-template-columns:1fr auto 1fr;min-height:clamp(78px,6.85vw,92px);border-bottom:2px solid var(--rule);font-family:var(--serif)}
 .brand {justify-self:start;gap:.25em;font-size:clamp(30px,3.15vw,42px);letter-spacing:-.023em;font-weight:700;line-height:1}
 .brand img {height:1.46em;width:auto}
@@ -42,14 +42,13 @@ a:hover,button:hover {color:var(--accent)}
 .eyebrow span {padding-inline:1.15em}
 .eyebrow.compact {font-size:clamp(13px,1.23vw,16px);letter-spacing:.055em}
 .eyebrow.compact span {padding-inline:.35em}
-h1,h2,.tool-row strong,.headline,.changes div>a:first-child {font-family:var(--serif);font-weight:700;line-height:1.08;letter-spacing:-.018em}
-.lead h1 {font-size:clamp(70px,8.55vw,117px);line-height:1;letter-spacing:-.038em;margin:.23em 0 .24em;overflow-wrap:anywhere}
-.lead h1.long-name {font-size:clamp(49px,6.35vw,86px)}
+h1,h2,.headline,.changes div>a:first-child {font-family:var(--serif);font-weight:700;line-height:1.08;letter-spacing:-.018em}
+.lead .tool-title {font-size:clamp(70px,8.55vw,117px);line-height:1;letter-spacing:-.038em;margin:.23em 0 .24em;overflow-wrap:anywhere}
+.lead .tool-title.long-name {font-size:clamp(49px,6.35vw,86px)}
 .headline {font-size:clamp(23px,2.42vw,33px);line-height:1.14;letter-spacing:-.014em}
 .desc {margin-block:1.2em 1.8em;font-size:clamp(17px,1.46vw,20px);line-height:1.35;text-wrap:balance}
-.intro:lang(zh-Hans) .headline {text-wrap:balance}
-.intro:lang(zh-Hans) .long-name + .headline,.tool-row:lang(zh-Hans)>span:nth-child(2) {word-break:keep-all;overflow-wrap:anywhere}
-.brand,.headline,.lead h1,.catalog h2 { -webkit-text-stroke:.006em }
+.intro:lang(zh-Hans) .headline {word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.brand,.headline,.lead .tool-title { -webkit-text-stroke:.006em }
 .actions {display:flex;align-items:start;flex-direction:column;gap:clamp(14px,2vw,27px)}
 .primary {display:inline-flex;justify-content:center;gap:.78em;max-width:100%;min-height:48px;border-radius:3px;padding:.55em 1.15em;background:var(--accent);color:#fff;font:600 clamp(21px,2.12vw,28px)/1.14 var(--serif)}
 .primary img {filter:invert(1);width:1.08em;height:auto}
@@ -57,7 +56,7 @@ h1,h2,.tool-row strong,.headline,.changes div>a:first-child {font-family:var(--s
 .primary:active {background:#74200c}
 .github {min-height:44px;gap:.53em;font-size:clamp(18px,1.74vw,23px)}
 .github img:first-child {margin-right:.32em;width:1.18em;height:auto}
-.github span,.more,.linklist a,.prose a,.textlink {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.23em}
+.github span,.linklist a,.prose a,.textlink {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.23em}
 .cost {color:#34332f;font-size:clamp(15px,1.42vw,19px);line-height:1.45}
 .film,.product-shot {min-width:0;align-self:center}
 .product-shot img {width:100%;border:1px solid #c6c2b6}
@@ -78,17 +77,25 @@ figcaption {justify-content:space-between;min-height:clamp(49px,4.2vw,55px);font
 figcaption div {gap:clamp(10px,1.6vw,24px);padding-right:.35em}
 figcaption button {min-height:44px;min-width:44px}
 figcaption button[aria-pressed="true"] {font-weight:650;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:3px;text-underline-offset:.36em}
-.catalog,.section {margin-bottom:var(--gap);border-top:2px solid var(--rule)}
-.catalog {scroll-margin:1.1em}
+.section {margin-bottom:var(--gap);border-top:2px solid var(--rule)}
+.catalog {scroll-margin-top:9rem}
+.tool-index,.tool-index nav,.tool-index a,.resources {display:flex;align-items:center;flex-wrap:wrap}
+.tool-index {justify-content:space-between;gap:.35em 1em;padding-block:.27em}
+.tool-index h1 {font-size:clamp(22px,2vw,28px)}
+.tool-index nav {gap:0 clamp(1.1em,3.3vw,2.25em)}
+.tool-index a {min-height:44px;gap:.48em;font-weight:600;font-size:clamp(17px,1.5vw,21px)}
+.tool-index span {color:var(--muted);font-size:.86em;font-weight:400}
+.tool-index img {width:.85em}
+.tool-index a:hover img {transform:translateY(2px)}
+.catalog li {scroll-margin:1rem}
+.catalog li+li {border-top-width:2px}
+.resources {gap:0 clamp(14px,1.5vw,24px)}
+.resources .textlink {display:inline-flex;align-items:center;min-height:44px}
+
 h2 {font-size:clamp(42px,4.6vw,62px);margin:.3em 0 .43em}
 .catalog li,.changes li {border-top:1px solid var(--rule)}
-.catalog ul,.changes {border-bottom:1px solid var(--rule)}
-.tool-row {display:grid;align-items:center;grid-template-columns:23% 35% 22% 1fr;min-height:62px;padding:.5em .9em;font-size:clamp(18px,1.65vw,23px);line-height:1.28}
-.tool-row strong {font-size:1.4em}
-.beta {display:block;color:var(--accent);font-size:.8em;font-weight:600}
-.more {justify-self:end;gap:.45em}
-.more img {width:1em}
-.tool-row:hover,.changes li:hover {background:#efede4}
+.changes {border-bottom:1px solid var(--rule)}
+.changes li:hover {background:#efede4}
 .filters,.linklist {display:flex;flex-wrap:wrap;gap:1em;margin:1.15em 0}
 .filters input,.filters select {max-width:100%;background:transparent;border:1px solid;padding:.4em}
 .changes li {display:grid;grid-template-columns:23% 1fr;align-items:baseline;padding:1.1em .9em}
@@ -113,13 +120,12 @@ footer {border-top:2px solid var(--rule);padding:1.55em 0 2em;justify-content:sp
 footer div {gap:.5em 1.65em;flex-wrap:wrap}
 footer a {display:inline-flex;align-items:center;min-height:44px}
 :lang(zh-Hans) .prose,:lang(zh-Hans) .columns {line-height:1.8}
-html[lang=zh-Hans] :is(h2,.headline,.reading h1) {line-height:1.25;text-wrap:pretty}
+html[lang=zh-Hans] :is(h2:not(.tool-title),.headline,.reading h1) {line-height:1.25;text-wrap:pretty}
 html[lang=zh-Hans] :is(.masthead nav,.primary) {font-family:var(--text);font-weight:500;font-size:clamp(18px,1.55vw,22px)}
 @media (max-width:1040px) {
   .desc {margin-block:.8em 1em}
-  .lead h1 {margin:.17em 0 .22em}
+  .lead .tool-title {margin:.17em 0 .22em}
   .actions {gap:9px}
-  .tool-row {grid-template-columns:22% 33% 22% 1fr}
   .eyebrow span {padding-inline:.7em}
   .timing span {margin-inline:.18em}
   .lead {grid-template-columns:34% 1fr}
@@ -142,26 +148,28 @@ html[lang=zh-Hans] :is(.masthead nav,.primary) {font-family:var(--text);font-wei
   .lead {display:flex;flex-direction:column;gap:22px;padding-block:28px 32px}
   .intro {display:contents}
   .eyebrow {font-size:14px}
-  .lead h1 {font-size:clamp(68px,15vw,94px);margin:-10px 0}
-  .lead h1.long-name {font-size:clamp(48px,17vw,94px)}
+  .lead .tool-title {font-size:clamp(68px,15vw,94px);margin:-10px 0}
+  .lead .tool-title.long-name {font-size:clamp(48px,17vw,94px)}
   .headline {font-size:clamp(25px,5vw,32px);max-width:29ch;line-height:1.15;text-wrap:balance}
   .desc {margin:-10px 0 0;font-size:18px}
   .film,.product-shot {order:1;width:100%}
-  .actions {order:2;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px 5vw}
+  .tool-index span {display:none}
+  .tool-index h1 {font-size:20px}
+  .tool-index nav {gap:0 1em}
+  .tool-index a {font-size:16px;gap:.25em}
+  .actions {order:2;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px 5vw}
+  .actions .cost {width:100%}
+  .resources {gap:0 1em}
+
   .primary {gap:.5em;padding:.6em .8em;font-size:20px}
   .github {gap:.4em}
   .github img:first-child {margin:0}
   .github img:last-child {width:18px}
-  .cost {grid-column:1/-1;max-width:none}
+  .cost {max-width:none}
   .subtitles {font-size:clamp(16px,3.9vw,22px)}
   figcaption {font-size:clamp(14px,3.2vw,17px);min-height:45px}
   figcaption div {gap:7px;padding:0}
   .timing span {margin:0}
-  .tool-row {grid-template-columns:1fr auto;gap:5px 12px;padding:.85em .2em}
-  .tool-row>span:nth-child(2) {grid-area:2/1;text-wrap:balance}
-  .tool-row>span:nth-child(3) {grid-area:1/2;justify-self:end;color:var(--muted);font-size:.9em}
-  .beta {text-align:right}
-  .tool-row strong {font-size:1.55em}
   .changes li {display:block;padding:1em .2em}
   .changes time {display:block;margin-bottom:.35em}
   .columns {display:block}
@@ -172,6 +180,8 @@ html[lang=zh-Hans] :is(.masthead nav,.primary) {font-family:var(--text);font-wei
 }
 @media(max-width:385px) {
   .languages {gap:.24em}
+  .tool-index nav {gap:0 .6em}
+  .tool-index a {font-size:15px}
   .actions {column-gap:12px}
   .primary {font-size:18px;padding:.65em .6em}
   .github {font-size:16px}

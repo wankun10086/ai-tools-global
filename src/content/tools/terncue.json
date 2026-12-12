@@ -6,13 +6,12 @@
   "asset": "TernCue-win-x64.zip",
   "version": "v0.1.0",
   "published": "2026-12-12",
-  "featured": true,
   "image": "media/terncue.webp",
   "en": {
     "category": "Subtitles",
     "summary": "Subtitle translator.",
     "headline": "Translate SRT files. Keep every timecode.",
-    "description": "Export bilingual subtitles with your own API key.",
+    "description": "Your chosen model translates the dialogue. TernCue keeps the timing on your PC and puts each line back in place.",
     "cost": "Free desktop app. Model usage billed separately.",
     "steps": [
       "Download the Windows x64 ZIP, extract it to a folder and open TernCue.exe. The preview build is unsigned. Check the SHA-256 file on the release page before opening it.",
@@ -20,15 +19,15 @@
       "Check the provider address, then translate. Review each line, make edits and save a new SRT with both languages or just the translation."
     ],
     "notes": [
-      "Only subtitle text and cue identifiers are sent to your chosen model provider for translation. The original file, its path and its timecodes stay on your PC.",
-      "The app keeps your API key for the current session. Your provider bills you directly. Keep a backup and review translations before publishing."
+      "The built-in sample comes with translations so you can edit and export it offline. To translate your own file, check the provider address before entering a key.",
+      "TernCue keeps the key in memory for this session and sends it directly to the provider for authentication. Usage charges may apply. Save your work before closing."
     ]
   },
   "zh": {
-    "category": "字幕",
+    "category": "字幕翻译",
     "summary": "字幕翻译工具。",
     "headline": "翻译 SRT 字幕，保留每一个时间码。",
-    "description": "使用自己的 API 密钥，导出双语字幕。",
+    "description": "你选的模型负责翻译对白。TernCue 在本机保留时间轴，把每句译文放回原来的位置。",
     "cost": "桌面应用免费，模型用量由服务商另计费。",
     "steps": [
       "下载 Windows x64 压缩包，解压到文件夹后运行 TernCue.exe。预览版尚未签名，请先对照发布页上的 SHA-256 文件核验下载包。",
@@ -36,8 +35,8 @@
       "确认服务商地址后翻译。逐句校对并修改，再另存为双语字幕或纯译文字幕。"
     ],
     "notes": [
-      "翻译时只向你指定的模型服务发送字幕文本和条目标识。原文件、路径和时间码留在电脑上。",
-      "密钥仅在当前会话中使用，调用费由服务商向你收取。请保留原文件，并在发布前检查译文。"
+      "内置样例已预填译文，可离线校对、导出。翻译自己的文件时，请先核对服务商地址再填写密钥。",
+      "密钥仅保留在本次会话的内存中，应用直接将其发给服务商用于身份验证。模型调用可能产生费用。关闭应用前请先另存字幕。"
     ]
   },
   "changes": [

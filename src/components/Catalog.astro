@@ -1,13 +1,19 @@
 ---
-import arrow from '@phosphor-icons/core/assets/regular/arrow-up-right.svg?url';
-import { betaLabel, link, productPath, type Lang, type Tool } from '../lib/site';
+import arrow from '@phosphor-icons/core/assets/regular/arrow-down.svg?url';
+import ToolShowcase from './ToolShowcase.astro';
+import { type Lang, type Tool } from '../lib/site';
 interface Props { lang: Lang; tools:Tool[] }
 const {tools,lang} = Astro.props;
 const zh=lang==='zh';
 const kinds={ desktop:zh?'桌面应用':'Desktop', extension:zh?'插件':'Extensions', skill:'Skills',mcp:'MCP' };
 ---
 <section id="tools" class="catalog">
-  <h2>{zh?'工具':'Tools'}</h2>
+  <div class="tool-index">
+    <h1>{zh?'工具':'Tools'}</h1>
+    {tools.length<6 && <nav aria-label={zh?'跳转到工具':'Jump to tool'}>
+      {tools.map(t=><a href={'#'+t.id}>{t.data.name}<span>{t.data[lang].category}</span><img src={arrow} width="16" height="16" alt="" /></a>)}
+    </nav>}
+  </div>
   {tools.length>=6 && <form class="filters" role="search">
     <input type="search" name="q" placeholder={zh?'搜索工具':'Search tools'} aria-label={zh?'搜索工具':'Search tools'} />
     <select name="type" aria-label={zh?'工具类型':'Tool type'}>
@@ -17,12 +23,8 @@ const kinds={ desktop:zh?'桌面应用':'Desktop', extension:zh?'插件':'Extens
     <button type="reset">{zh?'清除':'Clear'}</button>
   </form>}
   <ul>
-    {tools.map(t=><li data-kind={t.data.type} data-terms={[t.data.name, t.data[lang].category, t.data[lang].summary, t.data.platform].join(' ')}>
-      <a class="tool-row" href={link(lang,productPath(t))}>
-        <strong>{t.data.name}</strong><span>{t.data[lang].summary}</span>
-        <span>{t.data.platform}{t.data.status==='private-beta' && <small class="beta">{betaLabel(lang)}</small>}</span>
-        <span class="more">{zh?'查看详情':'View details'}<img alt="" src={arrow} width="22" height="22" /></span>
-      </a>
+    {tools.map(t=><li id={t.id} data-kind={t.data.type} data-terms={[t.data.name, t.data[lang].category, t.data[lang].summary, t.data.platform].join(' ')}>
+      <ToolShowcase tool={t} {lang} home />
     </li>)}
   </ul>
   <p hidden id="empty" role="status">{zh?'没有符合条件的工具。':'No tools match those filters.'}</p>
