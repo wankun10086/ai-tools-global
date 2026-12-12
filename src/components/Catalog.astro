@@ -50,7 +50,13 @@ const kinds={ desktop:zh?'桌面应用':'Desktop', extension:zh?'插件':'Extens
     };
     filters.addEventListener('input', update);
     filters.addEventListener('submit', e=>{e.preventDefault();update()});
-    filters.addEventListener('reset', ()=>queueMicrotask(update));
+    filters.addEventListener('reset', event=>{
+      event.preventDefault();
+      q.value='';
+      type.value='';
+      update();
+      q.focus();
+    });
     update();
   }
 </script>
