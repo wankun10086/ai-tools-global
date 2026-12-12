@@ -4,7 +4,7 @@
 
 ## 仓库分工
 
-本仓库维护官网、产品介绍、网页演示素材和站点发布脚本。各工具的源码、测试、开发文档和打包脚本在各自的仓库维护。构建官网无需克隆工具仓库。
+按[分仓规则](AGENTS.md)，本仓库维护官网、产品介绍、网页演示素材和站点发布脚本。每款工具都在独立的本地目录和 GitHub 仓库中维护源码、测试、开发文档和打包脚本。构建官网无需克隆工具仓库。
 
 - [TernCue](https://github.com/wankun10086/terncue) 的源码、MIT 许可证和下载包在公开仓库中提供。
 - DemoFrame 在独立的私有仓库维护。内测期间，官网仅展示双语介绍和演示素材。
@@ -36,7 +36,9 @@ npm run dev
 
 绑定自有域名后再在生产环境设置 `SITE_URL=https://实际域名/` 和 `INDEX_SITE=true`，核验 canonical、语言对应地址及 sitemap-index.xml，再启用 Cloudflare Web Analytics 和 Search Console。部署前更新隐私披露。预览环境继续禁用索引。
 
-**免费工具临时预览** 使用 TernCue 的 gh-pages 分支，只放编译结果，禁止在此预览站收款或部署后台。使用 PowerShell 设置 `$env:SITE_URL='https://wankun10086.github.io/terncue/'`，保持 INDEX_SITE 未设置。构建、提交并核对主分支后，运行 `node scripts/publish-preview.mjs`。该脚本只推送静态预览分支，不写入 TernCue 的 main。切回本地开发前删除当前进程的 SITE_URL 环境变量。
+**GitHub Pages 预览** 使用官网仓库自己的 `gh-pages` 分支。[中文首页](https://wankun10086.github.io/ai-tools-global/zh/) · [英文首页](https://wankun10086.github.io/ai-tools-global/)。预览站禁止收款或部署后台。
+
+在 PowerShell 中设置 `$env:SITE_URL='https://wankun10086.github.io/ai-tools-global/'`，保持 `INDEX_SITE` 未设置。执行 `npm run build`，按项目规则提交、推送并核对 `main`，再执行 `node scripts/publish-preview.mjs`。脚本只向 `wankun10086/ai-tools-global` 发布静态预览。切回本地开发前执行 `Remove-Item Env:SITE_URL`。
 
 ## 资料
 

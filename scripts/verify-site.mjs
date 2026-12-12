@@ -78,7 +78,8 @@ for (const path of outputs) {
       }
     }
   }
-  assert(!output.includes('ai-tools-global') && !output.includes('undefined/'),path);
+  assert(!/github\.com\/wankun10086\/ai-tools-global\b/i.test(output),path+' links to the website source');
+  assert(!output.includes('undefined/'),path);
   assert(!output.includes('localhost:4321') || location.hostname==='localhost',path+' contains a development address');
   for (const el of $('a, img, link, script[src], video, source, track')) {
     for (const val of [$(el).attr('href'),$(el).attr('src'),$(el).attr('poster'), ...($(el).attr('srcset')||'').split(',').map(s=>s.trim().split(' ')[0])]) {

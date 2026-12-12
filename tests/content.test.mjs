@@ -38,6 +38,22 @@ test('Bilingual sample keeps cue numbers, timestamps and original text',()=>{
     for (const value of [result[1][2],result[1][3],...result[1][1].split(' --> ')]) assert(demo.includes(value));
   }
 });
-test('Public tools use repositories separate from the website',()=>{
-  for(const t of tools) assert.notEqual(t.github,'https://github.com/wankun10086/ai-tools-global');
+test('Each public tool has its own repository, separate from the website',()=>{
+  const repos = new Set(['wankun10086/ai-tools-global']);
+  for(const t of tools) {
+    if(t.status==='private-beta') continue;
+    const repo = new URL(t.github).pathname.slice(1).toLowerCase().replace(/\.git$/, '');
+    assert(!repos.has(repo), t.name+' must use its own GitHub repository');
+    repos.add(repo);
+  }
+});
+test('Tool projects stay outside the website checkout',()=>{
+  if(!existsSync('apps')) return;
+  for(const entry of readdirSync('apps',{withFileTypes:true})) {
+    const dir = 'apps/'+entry.name;
+    assert(entry.isDirectory(), 'Unexpected entry: '+dir);
+    // Old checkouts may still have ignored, local build outputs.
+    const source = readdirSync(dir).filter(name=>name!=='build' && name!=='dist');
+    assert.deepEqual(source, [], 'Move '+dir+' to its own repository');
+  }
 });
