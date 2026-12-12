@@ -43,5 +43,13 @@ const copy=data[lang];
     {copy.notes.map(note=><p>{note}</p>)}
     {data.github && <a class="textlink" href={data.github+'/issues'}>{zh?'报告问题或建议':'Report an issue or suggest a feature'}</a>}
     {tool.id==='demoframe' && <a class="textlink" href={link(lang,'privacy/#demoframe')}>{zh?'草稿里保存了什么？':'What stays in a draft?'}</a>}
+    {tool.id==='pageriff' && <>
+      <p><a class="textlink" href={link(lang,'privacy/#pageriff')}>{zh?'设计需求和参考截图如何处理？':'What happens to my brief and screenshot?'}</a></p>
+      <p class="cost">{zh?'示例照片来自 Unsplash，摄影师为 ':'Sample photography on Unsplash by '}
+        <a class="textlink" href="https://unsplash.com/photos/Q_gcvVqfYzA">Vincenzo Inzone</a>
+        {zh?'（火车）和 ':' (train) and '}
+        <a class="textlink" href="https://unsplash.com/photos/DWp-OTxW2xo">Zhao Yangyang</a>
+        {zh?'（建筑）。':' (architecture).'}</p>
+    </>}
   </div>
 </section>

@@ -1,6 +1,7 @@
 ---
 import Actions from './Actions.astro';
 import Film from './Film.astro';
+import PageRiffStudies from './PageRiffStudies.astro';
 import RecordingSamples from './RecordingSamples.astro';
 import { link, productPath, root, type Tool, type Lang } from '../lib/site';
 interface Props {lang:Lang; tool:Tool; home?:boolean}
@@ -20,7 +21,8 @@ const titleClass=['tool-title',{'long-name':data.name.length>8}];
     <p class="desc">{copy.description}</p>
     <Actions {tool} {lang} {home} />
   </div>
-  {home && tool.id==='terncue' ? <Film {lang} /> :
+  {tool.id==='pageriff' ? <PageRiffStudies {lang} /> :
+    home && tool.id==='terncue' ? <Film {lang} /> :
     home && tool.id==='demoframe' ? <RecordingSamples {lang} compact /> :
     <figure class="product-shot">
       <a href={root+data.image} target="_blank" rel="noopener">

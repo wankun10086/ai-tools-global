@@ -1,0 +1,49 @@
+{
+  "name": "PageRiff",
+  "type": "web",
+  "platform": "Web",
+  "status": "private-beta",
+  "version": "v0.1.0",
+  "published": "2026-12-12",
+  "image": "media/pageriff-cinema.webp",
+  "en": {
+    "category": "Page design",
+    "summary": "Compare five homepage designs for one product.",
+    "headline": "One brief. Five distinct pages.",
+    "description": "Describe your product and compare five ways to introduce it. Give your coding agent the layout, type and resources from your favorite.",
+    "cost": "Private beta · By invitation only.",
+    "steps": [
+      "Describe your software, who it helps and what visitors should do first. If you have a reference, choose a design or add a screenshot and say what you like about it.",
+      "Compare five full pages on desktop and mobile. See how each opens the story, where the product appears and what the first click does.",
+      "Choose a direction, edit the prompt and download the design as JSON. A connected coding agent can also read the selected design through PageRiff MCP."
+    ],
+    "notes": [
+      "The five TernCue images here are homepage studies. Select a thumbnail to compare them, then open the image for a closer look.",
+      "Check the license of each font, image and component before publishing. Some sources are for reference only."
+    ]
+  },
+  "zh": {
+    "category": "网页设计",
+    "summary": "为同一个产品比较五种首页设计。",
+    "headline": "一个想法，五种截然不同的网页设计。",
+    "description": "描述你的产品，比较五种首页方案。选中喜欢的那一版，把布局、字体和素材清单交给编程助手。",
+    "cost": "邀请内测中，仅限受邀用户使用。",
+    "steps": [
+      "写下软件的用途、目标用户和你希望访客采取的第一步。有参考时，可以选择案例或添加截图，注明想借鉴的部分。",
+      "在桌面和手机预览中比较五个完整页面，看看各自如何开场、在哪里展示产品，以及访客第一次点击会看到什么。",
+      "选定方向，编辑提示词，下载 JSON 设计包。连接 PageRiff MCP 后，编程助手也可以直接读取选定的方案。"
+    ],
+    "notes": [
+      "这里展示的是为 TernCue 设计的五版首页。选择缩略图切换方案，点击主图可以放大查看。",
+      "发布前请逐项核对字体、图片和组件的许可范围。部分来源仅供参考。"
+    ]
+  },
+  "changes": [
+    {
+      "date": "2026-12-12",
+      "version": "v0.1.0",
+      "en": "Compare five homepage designs and pass the selected layout and resources to a coding agent.",
+      "zh": "比较五种首页设计，把选定的布局和资源交给编程助手。"
+    }
+  ]
+}

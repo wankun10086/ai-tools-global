@@ -14,6 +14,26 @@ const html = outputs.filter(f=>f.endsWith('.html'));
 const products = readdirSync('src/content/tools').filter(f=>f.endsWith('.json')).map(file=>({
   id:file.slice(0,-5), ...JSON.parse(readFileSync(join('src/content/tools',file),'utf8'))
 }));
+function verifyStudies(entry,path) {
+  const studies=entry.find('.studies');
+  assert(studies.find('fieldset legend').text().includes('TernCue'),path);
+  const items=studies.find('input[type=radio][name=pageriff-study]');
+  assert.equal(items.length,5,path);
+  assert.equal(items.filter('[checked]').length,1,path);
+  assert.equal(items.filter('[checked]').attr('value'),'cinema',path);
+  for(const id of ['cinema','swiss','code','editorial','demo']) {
+    const image=base+'media/pageriff-'+id+'.webp';
+    const radio=items.filter('[value="'+id+'"]');
+    assert.equal(radio.length,1,path);
+    const label=studies.find('label[for="'+radio.attr('id')+'"]');
+    assert(label.text().trim().length>0,path);
+    assert.equal(label.find('img').attr('src'),image,path);
+    const frame=studies.find('#'+radio.attr('aria-controls'));
+    assert.equal(frame.attr('href'),image,path);
+    assert.equal(frame.find('img').first().attr('src'),image,path);
+    assert(frame.find('img').first().attr('alt').includes('TernCue'),path);
+  }
+}
 for(const prefix of ['', 'zh/']) {
   const home = load(readFileSync(join(dist,prefix,'index.html'),'utf8'));
   const updates = load(readFileSync(join(dist,prefix,'updates/index.html'),'utf8'));
@@ -31,6 +51,7 @@ for(const prefix of ['', 'zh/']) {
       assert.equal(entry.find('.download, .guide, .launch, [download], a[href*="github.com"]').length,0,path);
       assert.equal(entry.find('.primary').attr('href'),base+path,path);
     }
+    if(id==='pageriff') verifyStudies(entry,path);
     if(id==='demoframe') {
       assert.equal(entry.find('video[controls] source').length,2,path);
       assert.equal(entry.find('button[aria-pressed=true]').length,1,path);
@@ -79,6 +100,12 @@ for (const path of outputs) {
       const file = tool.github+'/releases/download/'+tool.version+'/'+tool.asset;
       assert.equal(schema[tool.type==='template'?'contentUrl':'downloadUrl'],file,path);
       assert.equal($('main .download').attr('href'),file,path);
+    }
+    if(tool.id==='pageriff') {
+      verifyStudies($('main .lead'),path);
+      const prefix=path.startsWith('zh/')?'zh/':'';
+      assert.equal($('main a[href="'+base+prefix+'privacy/#pageriff"]').length,1,path);
+      if(tool.status==='private-beta') assert.equal($('main .primary').attr('href'),'#steps',path);
     }
     if(tool.id==='demoframe') {
       if(tool.status==='private-beta') assert($('a.primary[href$="#demo"]').length,path);

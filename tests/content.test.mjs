@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import sharp from 'sharp';
 const files = readdirSync('src/content/tools').filter(f=>f.endsWith('.json'));
 const tools = files.map(f=>JSON.parse(readFileSync('src/content/tools/'+f,'utf8')));
 test('Published tools have unique slugs and complete translations',()=>{
@@ -15,9 +16,24 @@ test('Published tools have unique slugs and complete translations',()=>{
     if(t.status==='private-beta') {
       assert.equal(t.github,undefined);
       assert.equal(t.asset,undefined);
+      assert.equal(t.webUrl,undefined);
     } else {
       assert.match(t.github,/^https:\/\/github\.com\/[^/]+\/[^/]+$/);
     }
+  }
+});
+test('PageRiff has five different full-size WebP studies and a bilingual web listing',async()=>{
+  const listing=JSON.parse(readFileSync('src/content/tools/pageriff.json','utf8'));
+  assert.equal(listing.type,'web');
+  assert.equal(listing.image,'media/pageriff-cinema.webp');
+  for(const copy of [listing.en,listing.zh]) assert(copy.steps.join(' ').includes('MCP'));
+  const studies=[];
+  for(const style of ['cinema','swiss','code','editorial','demo']) {
+    const data=readFileSync('public/media/pageriff-'+style+'.webp');
+    const {width,height,format}=await sharp(data).metadata();
+    assert.deepEqual([width,height,format],[1200,800,'webp'],style);
+    assert(!studies.some(previous=>previous.equals(data)),style+' duplicates an earlier study');
+    studies.push(data);
   }
 });
 test('Both DemoFrame orientations have web video and poster assets',()=>{

@@ -15,8 +15,11 @@ const issues='https://github.com/wankun10086/terncue/issues';
     <h2>{zh?'录一段产品演示':'Recording a product demo'}</h2>
     <p>{zh?'演示操作时，观众要看清你点了哪里，画面里的账号却不该出镜。DemoFrame 可以在保存前遮挡你框选的位置，导出时镜头跟着鼠标移动。':'Viewers need to see where you click. They rarely need to see your account name. DemoFrame masks the areas you mark before saving a recording, then follows the cursor on export.'}</p>
     <a href={link(lang,'tools/demoframe/')}>{zh?'了解 DemoFrame':'Explore DemoFrame'}</a>
+    <h2>{zh?'给产品设计首页':'Designing a product homepage'}</h2>
+    <p>{zh?'介绍字幕工具时，访客应该先看到带字幕的电影画面，还是排好时间码的字幕文件？我们用 PageRiff 为 TernCue 设计了五个不同的开场。':'Should a subtitle app lead with a scene from a film or a few lines of timecoded text? We used PageRiff to try five different openings for TernCue.'}</p>
+    <a href={link(lang,'tools/pageriff/')}>{zh?'比较五版首页':'Compare the five designs'}</a>
     <h2 id="contact">{zh?'反馈与联系':'Talk to us'}</h2>
-    <p>{zh?'参加 DemoFrame 内测的用户，请通过邀请渠道反馈，避免发送含有私人信息的录屏或草稿。':'If you test DemoFrame, use your invitation channel for feedback. Please keep recordings and drafts containing personal data private.'}</p>
+    <p>{zh?'如果你在内测 DemoFrame 或 PageRiff，请通过邀请渠道反馈。请勿发送含有私人信息的录屏、草稿或截图。':'If you test DemoFrame or PageRiff, use your invitation channel for feedback. Keep recordings, drafts and screenshots containing personal data private.'}</p>
     <p>{zh?'经常为系列视频改字幕？欢迎分享最费时间的步骤。请只提供虚构的例句，避免在公开讨论中上传私有字幕或 API 密钥。':'If you revise subtitles for a series, tell us which step takes longest. Please use made-up examples. Issues are public, so keep private transcripts and API keys out of them.'}</p>
     <a href={issues}>{zh?'在 GitHub 反馈 TernCue 问题':'Send TernCue feedback on GitHub'}</a>
   </>}
@@ -30,6 +33,10 @@ const issues='https://github.com/wankun10086/terncue/issues';
     <h2 id="demoframe">{zh?'使用 DemoFrame':'In DemoFrame'}</h2>
     <p>{zh?'DemoFrame 在本机录制和导出，不上传录屏。应用先在内存中处理你指定的遮挡区域，再将视频写入草稿。遮挡位置固定，页面滚动后隐私内容可能移出选区。':'DemoFrame records and exports locally without uploading recordings. It applies the masks you choose in memory before writing the draft video. Masks stay fixed, so scrolling can move private details outside them.'}</p>
     <p>{zh?'草稿保存在电脑上的 ': 'Drafts are stored on your PC under '}<code>%LOCALAPPDATA%\DemoFrame\Sessions</code>{zh?'，包括打码后的视频、录制设置及选区外的鼠标位置和点击记录。草稿可能包含导出时裁掉的画面，请妥善保管。':'. They include the masked video, recording settings and pointer positions and clicks outside masked areas. Keep drafts private. They can show more than the cropped export.'}</p>
+    <h2 id="pageriff">{zh?'浏览 PageRiff 示例':'PageRiff design studies'}</h2>
+    <p>{zh?'本站的五版首页示例是静态图片。切换时，网址会记录所选版本。查看示例无需上传图片，也不会调用模型。':'The five homepage studies on this site are static images. Your selection appears in the page URL. Comparing them requires no uploads or model calls.'}</p>
+    <p>{zh?'受邀用户在独立的 PageRiff 应用中使用 AI 编排时，设计需求和选用的参考截图可能发送至模型服务商。请先移除私人信息。应用在浏览器中保存访问凭据，请勿公开。':'When invited testers use AI planning in the separate PageRiff app, the brief and optional reference screenshot may go to a model provider. Remove private details first. Keep the access token stored in your browser private.'}</p>
+    <p>{zh?'在线保存的设计需要凭据才能读取。创建对比分享链接后，持有链接的任何人都能查看产品文案和五个方案。在线设计和分享链接七天后失效。已下载的副本由持有人管理。':'Saved designs require an access token. Anyone with a comparison link you create can view the product copy and five designs. Hosted designs and shared links expire after seven days. Recipients control any copies they download.'}</p>
     <p><a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">{zh?'GitHub 隐私声明':'GitHub privacy statement'}</a> · <a href={link(lang,'about/#contact')}>{zh?'联系我们':'Contact'}</a></p>
   </>}
   {path==='terms/' && <>
@@ -38,6 +45,7 @@ const issues='https://github.com/wankun10086/terncue/issues';
     <p>{zh?'TernCue 免费版依照公开仓库内的 MIT 许可证提供。请只处理你有权使用且有权发给模型服务商的内容。':'The free edition of TernCue is distributed under the MIT license in its public repository. Only process content you have permission to use and share with your provider.'}</p>
     <p>{zh?'外部模型的用量、服务条款和计费由你与服务商约定。本站当前不收取软件费用或提供订阅。':'Your model provider sets its own terms and usage fees. This website currently sells no subscriptions or paid licenses.'}</p>
     <p>{zh?'DemoFrame 目前仅限受邀用户测试。请只录制有权分享的内容，发布前回看录屏，确认遮挡区域覆盖了敏感信息。':'DemoFrame is in private beta. Record only content you have permission to share. Review the recording before publishing to check that masks covered sensitive details.'}</p>
+    <p>{zh?'PageRiff 目前仅限受邀用户测试。请选择有权使用和提交的参考图，创建分享链接前请检查产品文案。字体、图片和组件各有使用条件，请按来源说明核对。':'PageRiff is in private beta. Only submit references you have permission to use and share. Review the product copy before creating a comparison link. Check each source for the terms that apply to its fonts, images and components.'}</p>
     <h2>{zh?'发布前请检查':'Review before publishing'}</h2>
     <p>{zh?'模型生成的翻译可能有误。请保留原件，复核人名、术语和时间轴。Reedbench 独立开发，与所提到的模型服务商没有隶属关系。':'Model translations may contain mistakes. Keep an original copy and check names, terminology and timing. Reedbench is independent of the model providers named here.'}</p>
     <a href="https://github.com/wankun10086/terncue">{zh?'查看 TernCue 源码及许可证':'TernCue source and license'}</a>

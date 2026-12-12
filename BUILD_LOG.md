@@ -6,3 +6,4 @@
 - 2026-12-12T21:54:39+08:00 | main | 1/2 | Record reviewed website builds locally and sync every two successes
 - 2026-12-12T21:58:09+08:00 | main | 2/2 | Test checkpoint recovery and verify the GitHub Pages build
 - 2026-12-12T22:24:55+08:00 | main | 1/2 | Introduce the bilingual Reedbench positioning and support isolated web apps and templates
+- 2026-12-12T22:53:54+08:00 | main | 1/2 | Introduce PageRiff beta with five selectable homepage studies in English and Chinese
