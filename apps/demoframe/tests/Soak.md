@@ -3,10 +3,10 @@
 Run from the folder containing the Release executable. Use a separate results directory for each run. DemoFrame replaces a prior DemoFrame soak report of the same name.
 
 ```powershell
-Start-Process .\DemoFrame.exe -ArgumentList '--soak', 'qa-short', '10' -WindowStyle Hidden -Wait -PassThru
+Start-Process .\DemoFrameTests.exe -ArgumentList '--soak', 'qa-short', '10' -WindowStyle Hidden -Wait -PassThru
 Get-Content .\qa-short\soak.txt
 
-Start-Process .\DemoFrame.exe -ArgumentList '--soak', 'qa-long', '1800' -WindowStyle Hidden -Wait -PassThru
+Start-Process .\DemoFrameTests.exe -ArgumentList '--soak', 'qa-long', '1800' -WindowStyle Hidden -Wait -PassThru
 Get-Content .\qa-long\soak.txt
 ```
 

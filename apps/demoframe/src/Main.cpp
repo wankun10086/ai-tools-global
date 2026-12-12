@@ -5,6 +5,7 @@
 #include <timeapi.h>
 #include <dwmapi.h>
 
+#ifdef DEMOFRAME_TESTS
 namespace df {
 // Diagnostic mode captures a controlled test window only. No display or other app is recorded.
 int verifyWindow(const fs::path& output) {
@@ -51,14 +52,19 @@ int verifyWindow(const fs::path& output) {
     return result;
 }
 }
+#endif
 int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+#ifdef DEMOFRAME_TESTS
     int argc=0;
     auto argv=CommandLineToArgvW(GetCommandLineW(),&argc);
     const std::wstring flag=argc>1?argv[1]:L"",folder=argc>2?argv[2]:L"verification";
     const int seconds=argc>3?_wtoi(argv[3]):10;
     LocalFree(argv);
     const bool diagnostic=flag==L"--verify"||flag==L"--verify-window"||flag==L"--verify-studio"||flag==L"--soak";
+#else
+    constexpr bool diagnostic=false;
+#endif
     HRESULT ro=RoInitialize(RO_INIT_MULTITHREADED);
     HRESULT mf=MFStartup(MF_VERSION);
     int result=1;
@@ -66,11 +72,14 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int) {
     try {
         df::check(ro,"Initialize Windows Runtime");
         df::check(mf,"Initialize Media Foundation");
+#ifdef DEMOFRAME_TESTS
         if(flag==L"--verify") result=df::verify(df::fs::absolute(folder));
         else if(flag==L"--verify-window") result=df::verifyWindow(df::fs::absolute(folder));
         else if(flag==L"--verify-studio") result=df::verifyStudio(df::fs::absolute(folder));
         else if(flag==L"--soak") result=df::soak(df::fs::absolute(folder),seconds);
-        else {
+        else
+#endif
+        {
             df::Studio studio;
             studio.init(instance);
             result=studio.run();

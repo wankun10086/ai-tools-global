@@ -57,7 +57,9 @@ void Studio::init(HINSTANCE instance) {
     WNDCLASSEXW wc{sizeof(wc)};
     wc.hInstance=instance;wc.lpfnWndProc=dispatch;wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);
     wc.lpszClassName=L"DemoFrameStudio";
-    wc.hIcon=LoadIconW(nullptr,IDI_APPLICATION);
+    wc.hIcon=LoadIconW(instance,MAKEINTRESOURCEW(101));
+    wc.hIconSm=static_cast<HICON>(LoadImageW(instance,MAKEINTRESOURCEW(101),IMAGE_ICON,
+        GetSystemMetrics(SM_CXSMICON),GetSystemMetrics(SM_CYSMICON),LR_SHARED));
     if(!RegisterClassExW(&wc)) throw std::runtime_error("Unable to register window.");
     auto work=area(nullptr); auto size=mainSize(GetDpiForSystem(),work);
     hwnd=CreateWindowExW(0,wc.lpszClassName,L"DemoFrame",mainStyle,
@@ -67,14 +69,18 @@ void Studio::init(HINSTANCE instance) {
     BOOL dark=TRUE;DwmSetWindowAttribute(hwnd,DWMWA_USE_IMMERSIVE_DARK_MODE,&dark,sizeof(dark));
     COLORREF bar=RGB(17,18,22);DwmSetWindowAttribute(hwnd,DWMWA_CAPTION_COLOR,&bar,sizeof(bar));
     ui.init(hwnd,device.Get());
-    hotkeys();
+    for(int i=0;i<int(std::size(keyPairs));++i) {
+        shortcut=i;
+        hotkeys();
+        if(shortcutOk) break;
+    }
     ready=true;
     ShowWindow(hwnd,SW_SHOWNORMAL);
     notice=L"Checking 1080p encoding speed…";
     draw();
     fps=benchmark(device.Get(),60)?60:30;
     notice=fps==30?L"30 fps recommended after the encoder test.":L"";
-    if(!shortcutOk) notice=L"Shortcuts unavailable. Choose a different pair in Settings.";
+    if(!shortcutOk) notice=L"Shortcuts in use. Use the recording controls.";
     dirty=true;
 }
 Studio::~Studio() {
@@ -95,8 +101,12 @@ void Studio::settings() {
     int choice=menu.pick(hwnd);
     if(choice==4) ShellExecuteW(hwnd,L"open",Session::root().c_str(),nullptr,nullptr,SW_SHOWNORMAL);
     if(choice>=1&&choice<=3) {
+        int previous=shortcut;
         shortcut=choice-1; hotkeys();
-        notice=shortcutOk?L"Record / pause   ·   "+std::wstring(shortcuts[shortcut]):L"Shortcut in use. Choose a different pair.";
+        if(!shortcutOk) {
+            shortcut=previous;hotkeys();
+            notice=L"Shortcut in use. Choose a different pair.";
+        } else notice=L"Record / pause   ·   "+std::wstring(shortcuts[shortcut]);
     }
 }
 void Studio::showCompact(bool compactMode) {
@@ -168,7 +178,7 @@ void Studio::start() {
     startSegment();
 }
 void Studio::startSegment() {
-    raw.Reset();safe.Reset();
+    raw.Reset();safe.Reset();lastCapture=0;
     segmentBoundary=clockUs();
     capture.restart();
     phase=Recording; origin=0;sampleAt=pollAt=0;
