@@ -4,7 +4,8 @@ import Product from '../components/Product.astro';
 import Catalog from '../components/Catalog.astro';
 import Changes from '../components/Changes.astro';
 import Article from '../components/Article.astro';
-import { catalog, languages, productPath, link, download, type Tool, type Lang } from '../lib/site';
+import { catalog, languages, productPath, link, tagline, type Tool, type Lang } from '../lib/site';
+import { productMetadata } from '../lib/product';
 export async function getStaticPaths() {
   const tools = await catalog();
   const paths=['', 'updates/', 'about/', 'privacy/', 'terms/', 'guides/translate-srt/', ...tools.map(productPath)];
@@ -24,16 +25,15 @@ const labels:Record<string,string>={
   'guides/translate-srt/':zh?'翻译 SRT 字幕，保留原时间轴':'How to translate SRT subtitles without changing timestamps'
 };
 const heading=labels[path];
-const title= home ? (zh?'Reedbench · Windows 实用工具':'Reedbench · Independent Windows tools') :
+const title= home ? (zh?'Reedbench · 解决重复工作的实用工具':'Reedbench · Small tools for repetitive work') :
   (product ? product.data.name+' · '+product.data[lang].category+' · '+product.data.platform : heading)+' | Reedbench';
-const description = home ? tools.map(t=>t.data.name+' · '+t.data[lang].summary).join(' ') :
+const description = home ? tagline[lang]+' '+tools.map(t=>t.data.name+' · '+t.data[lang].summary).join(' ') :
   product ? [product.data[lang].headline,product.data[lang].description,product.data[lang].cost].join(' ') :
-  heading + (zh?'。了解 Reedbench 的独立桌面工具。':'. Independent desktop software by Reedbench.');
+  heading + (zh?'。了解 Reedbench 的实用工具。':'. Independent tools by Reedbench.');
 const schema=product ? {
-  '@context':'https://schema.org','@type':'SoftwareApplication',name:product.data.name,
-  operatingSystem:product.data.platform,applicationCategory:'UtilitiesApplication', softwareVersion:product.data.version,
-  description, url:new URL(link(lang,path), Astro.site).href, downloadUrl:download(product),
-  ...(product.id==='terncue' && {offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}})
+  '@context':'https://schema.org', ...productMetadata(product.data), name:product.data.name,
+  description, url:new URL(link(lang,path), Astro.site).href,
+  ...(product.id==='terncue' && product.data.status==='public' && {offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}})
 } : undefined;
 ---
 <Layout {lang} {path} {title} {description} {schema} image={product?.data.image}>

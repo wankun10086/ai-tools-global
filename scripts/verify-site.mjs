@@ -18,6 +18,7 @@ for(const prefix of ['', 'zh/']) {
   const home = load(readFileSync(join(dist,prefix,'index.html'),'utf8'));
   const updates = load(readFileSync(join(dist,prefix,'updates/index.html'),'utf8'));
   assert.equal(home('#tools .lead').length,products.length);
+  assert.equal(home('#tools h1').text(),prefix?'解决那些不得不做、却总在重复的工作。':'Small tools for the repetitive work nobody enjoys.');
   for(const {id,name,status} of products) {
     const path=prefix+'tools/'+id+'/';
     assert(paths.has(path+'index.html'),path);
@@ -27,7 +28,7 @@ for(const prefix of ['', 'zh/']) {
     assert(entry.find('figure').length && entry.find('.primary').length,path);
     if(products.length<6) assert(home('.tool-index a[href="#'+id+'"]').length,path);
     if(status==='private-beta') {
-      assert.equal(entry.find('.download, [download], a[href*="github.com"]').length,0,path);
+      assert.equal(entry.find('.download, .guide, .launch, [download], a[href*="github.com"]').length,0,path);
       assert.equal(entry.find('.primary').attr('href'),base+path,path);
     }
     if(id==='demoframe') {
@@ -62,13 +63,22 @@ for (const path of outputs) {
     assert(tool,path);
     const schema = JSON.parse($('script[type="application/ld+json"]').text());
     assert.equal(schema.name,tool.name);
+    assert.equal(schema['@type'],tool.type==='template'?'DigitalDocument':tool.type==='web'?'WebApplication':'SoftwareApplication',path);
     assert.equal($('meta[property="og:image"]').attr('content'),location.origin+base+tool.image);
     if(tool.status==='private-beta') {
-      assert(!('downloadUrl' in schema || 'offers' in schema),path);
-      assert.equal($('main .download, main a[href*="github.com"], main [download]').length,0,path);
+      assert(!['downloadUrl','contentUrl','usageInfo','sameAs','offers'].some(key=>key in schema),path);
+      assert.equal($('main .download, main .launch, main .guide, main a[href*="github.com"], main [download]').length,0,path);
+    } else if(tool.webUrl) {
+      assert.equal(schema.sameAs,tool.webUrl,path);
+      assert.equal($('main .launch').attr('href'),tool.webUrl,path);
+      assert.equal($('main .resources a[href$="#installation"]').attr('href'),tool.github+'#installation',path);
+    } else if(!tool.asset) {
+      assert.equal(schema.usageInfo,tool.github+'#installation',path);
+      assert.equal($('main .guide').attr('href'),schema.usageInfo,path);
     } else {
-      assert(schema.downloadUrl.startsWith(tool.github),path);
-      assert.equal(schema.downloadUrl,$('.download').attr('href'));
+      const file = tool.github+'/releases/download/'+tool.version+'/'+tool.asset;
+      assert.equal(schema[tool.type==='template'?'contentUrl':'downloadUrl'],file,path);
+      assert.equal($('main .download').attr('href'),file,path);
     }
     if(tool.id==='demoframe') {
       if(tool.status==='private-beta') assert($('a.primary[href$="#demo"]').length,path);

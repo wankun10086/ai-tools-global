@@ -1,5 +1,7 @@
 # Reedbench · AI 工具出海
 
+Small tools for the repetitive work nobody enjoys. 解决那些不得不做、却总在重复的工作。
+
 独立工具官网，默认英文，在 `/zh/` 提供简体中文。官网使用 Astro、TypeScript 和内容集合，编译输出到 `dist/`。公开站点不需要模型密钥。
 
 ## 仓库分工
@@ -27,10 +29,12 @@ npm run dev
 ## 上架与更新
 
 1. 公开产品先在产品公开仓库发布版本。桌面工具把安装包放到 GitHub Releases，使用固定文件名。需要验证 TernCue 下载时执行 `node scripts/check-release.mjs`，它会匿名读取 ZIP 并核对 SHA-256。
-2. 在 `src/content/tools/` 复制一份 JSON，以英文小写短横线命名。填写双语用途、费用、安装说明、版本、日期和公开仓库，配图放在 `public/media/`。类型支持 desktop、extension、skill、mcp。没有安装包时省略 asset，项目 README 需要有 installation 锚点。
+2. 在 `src/content/tools/` 复制一份 JSON，以英文小写短横线命名。填写双语用途、费用、安装说明、版本、日期和公开仓库，配图放在 `public/media/`。类型支持 desktop、extension、skill、mcp、template 和 web。没有安装包时省略 asset，项目 README 需要有 installation 锚点。
 3. 每款工具都有完整的首页展示区，按发布日期从新到旧排列，同日按文件名排序。默认用产品配图，定制交互预览见 `ToolShowcase.astro`。达到六款后页首导航切换为搜索和分类。版本更新时把最新记录放到 changes 第一项，同步修改 version。中英文详情、更新和站点地图随之生成。
 
-邀请内测的工具可参考 `demoframe.json`，设置 `"status": "private-beta"`，省略 `github` 和 `asset`。页面和结构化数据会隐藏下载入口。DemoFrame 的双语介绍位于 `/tools/demoframe/` 和 `/zh/tools/demoframe/`。网站仅使用模拟数据样片的网页压缩版和界面图。原始样片、草稿和内测安装包留在本地。公开发布后将状态改为 `public`，补充公开仓库和版本文件名，并更新两种语言的内测说明。
+数字模板用 `template`，可通过 `asset` 指向独立仓库 Release 的公开文件。网页工具用 `web`，省略 `asset`，可用 `webUrl` 链接独立部署的公开 HTTPS 应用，保留安装说明。两个类型均可仅链接公开仓库的安装说明。收费交付由独立渠道管理，目录和网页工具入口均不放结账地址、授权信息或私有文件。
+
+邀请内测的工具可参考 `demoframe.json`，设置 `"status": "private-beta"`，省略 `github`、`asset` 和 `webUrl`。页面和结构化数据会隐藏下载入口。DemoFrame 的双语介绍位于 `/tools/demoframe/` 和 `/zh/tools/demoframe/`。网站仅使用模拟数据样片的网页压缩版和界面图。原始样片、草稿和内测安装包留在本地。公开发布后将状态改为 `public`，补充公开仓库和版本文件名，并更新两种语言的内测说明。
 
 ## 部署
 

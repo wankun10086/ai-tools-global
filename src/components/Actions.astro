@@ -4,19 +4,26 @@ import save from '@phosphor-icons/core/assets/regular/download-simple.svg?url';
 import play from '@phosphor-icons/core/assets/regular/play.svg?url';
 import next from '@phosphor-icons/core/assets/regular/arrow-right.svg?url';
 import github from 'simple-icons/icons/github.svg?url';
-import { download, link, productPath, type Lang, type Tool } from '../lib/site';
+import { link, productPath, type Lang, type Tool } from '../lib/site';
+import { productAccess } from '../lib/product';
 interface Props { lang: Lang; tool: Tool; home:boolean }
 const {tool,lang,home}=Astro.props;
 const zh = lang==='zh';
 const hasSamples = tool.id==='demoframe';
 const detail = link(lang,productPath(tool));
 const target = home ? detail : hasSamples ? '#demo' : '#steps';
-const label = tool.data.asset ? (zh?'下载 '+tool.data.platform+' 版':'Get for '+tool.data.platform) : (zh?'安装说明':'Installation guide');
+const access = productAccess(tool.data);
+const guideLabel = zh?'安装说明':'Installation guide';
+const label = access?.kind==='launch' ? (zh?'打开网页工具':'Open web app')
+  : access?.kind==='guide' ? guideLabel
+  : tool.data.type==='template' ? (zh?'下载模板':'Download template')
+  : (zh?'下载 '+tool.data.platform+' 版':'Get for '+tool.data.platform);
 ---
 <div class="actions">
-  {tool.data.github ? <>
-    <a class="primary download" href={download(tool)}><img src={save} width="28" height="28" alt="" />{label}</a>
+  {access ? <>
+    <a class={'primary '+access.kind} href={access.href}><img src={access.kind==='download'?save:arrow} width="28" height="28" alt="" />{label}</a>
     <div class="resources">
+      {access.kind==='launch' && <a class="textlink" href={access.guide}>{guideLabel}</a>}
       <a class="github" href={tool.data.github}><img src={github} width="27" height="27" alt="" /><span>GitHub</span><img width="23" height="23" src={arrow} alt=""/></a>
       {tool.id==='terncue' && <a class="textlink" href={(home?detail:'')+'#how-it-works'}>{zh?'工作原理':'How it works'}</a>}
     </div>

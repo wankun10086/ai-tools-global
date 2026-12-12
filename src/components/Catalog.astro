@@ -1,15 +1,16 @@
 ---
 import arrow from '@phosphor-icons/core/assets/regular/arrow-down.svg?url';
 import ToolShowcase from './ToolShowcase.astro';
-import { type Lang, type Tool } from '../lib/site';
+import { tagline, type Lang, type Tool } from '../lib/site';
 interface Props { lang: Lang; tools:Tool[] }
 const {tools,lang} = Astro.props;
 const zh=lang==='zh';
-const kinds={ desktop:zh?'桌面应用':'Desktop', extension:zh?'插件':'Extensions', skill:'Skills',mcp:'MCP' };
+const kinds={ desktop:zh?'桌面应用':'Desktop', extension:zh?'插件':'Extensions', skill:'Skills',mcp:'MCP',
+  template:zh?'数字模板':'Templates', web:zh?'网页工具':'Web apps' };
 ---
 <section id="tools" class="catalog">
   <div class="tool-index">
-    <h1>{zh?'工具':'Tools'}</h1>
+    <h1>{tagline[lang]}</h1>
     {tools.length<6 && <nav aria-label={zh?'跳转到工具':'Jump to tool'}>
       {tools.map(t=><a href={'#'+t.id}>{t.data.name}<span>{t.data[lang].category}</span><img src={arrow} width="16" height="16" alt="" /></a>)}
     </nav>}
@@ -23,7 +24,7 @@ const kinds={ desktop:zh?'桌面应用':'Desktop', extension:zh?'插件':'Extens
     <button type="reset">{zh?'清除':'Clear'}</button>
   </form>}
   <ul>
-    {tools.map(t=><li id={t.id} data-kind={t.data.type} data-terms={[t.data.name, t.data[lang].category, t.data[lang].summary, t.data.platform].join(' ')}>
+    {tools.map(t=><li id={t.id} data-kind={t.data.type} data-terms={[t.data.name, kinds[t.data.type], t.data[lang].category, t.data[lang].summary, t.data.platform].join(' ')}>
       <ToolShowcase tool={t} {lang} home />
     </li>)}
   </ul>
