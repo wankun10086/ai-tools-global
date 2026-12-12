@@ -1,5 +1,6 @@
 #include "Studio.h"
 #include <dwmapi.h>
+#include <wtsapi32.h>
 #include <array>
 #include <algorithm>
 #include <iostream>
@@ -94,7 +95,8 @@ int verifyStudio(const fs::path& folder) {
         paint(RGB(25,195,25));pump(900);
         require(app.phase==Studio::Recording&&app.session&&app.session->frames>3,"No fresh frames after countdown");
         ownsSession=true;
-        app.doAction(Studio::Pause);
+        app.message(WM_WTSSESSION_CHANGE,WTS_SESSION_LOCK,0);
+        require(app.phase==Studio::Paused,"Lock did not pause recording");
         auto before=app.session->frames;
         paint(RGB(230,20,20));pump(250);
         require(app.session->frames==before,"Video advanced during pause");
@@ -126,7 +128,31 @@ int verifyStudio(const fs::path& folder) {
         app.doAction(Studio::Play);pump(100);app.playing=false;
         require(app.index>before && !app.style.watermark && !app.style.fill,"Playback or style controls failed");
         app.reader.reset();app.session->discard();ownsSession=false;
-        DestroyWindow(fake);fake=nullptr;
+        log<<"PASS  Pause on Windows session lock notification"<<std::endl;
+        app.session.reset();app.phase=Studio::Setup;app.safe.Reset();app.output.Reset();
+        app.source={fake,nullptr,L"QA second take"};
+        app.fps=30;app.setupSource();pump(300);
+        require(app.safe.Get()!=nullptr,"No frame after selecting source again");
+        app.doAction(Studio::StartStop);app.start();app.stop();
+        require(app.phase==Studio::Setup && !app.session,"Empty take was left in Drafts");
+        log<<"PASS  Immediate stop discards an empty take"<<std::endl;
+        app.source={fake,nullptr,L"QA 30 fps"};
+        app.setupSource();pump(300);
+        app.doAction(Studio::Taskbar);app.doAction(Studio::Notification);
+        app.doAction(Studio::Taskbar);app.doAction(Studio::Notification);
+        require(app.masks.size()==3,"Mask count not limited to three");
+        app.doAction(Studio::Remove);
+        require(app.masks.size()==2,"Remove mask failed");
+        app.doAction(Studio::StartStop);app.start();ownsSession=true;pump(750);
+        require(app.phase==Studio::Recording && app.session && app.session->frames>5 &&
+                app.session->fps==30,"30 fps take failed");
+        DestroyWindow(fake);fake=nullptr;pump(250);
+        require(app.phase==Studio::Review && app.safe && app.session && app.reader,"Source close lost the take");
+        auto delta=app.reader->durationUs()-app.session->timeAt(app.session->frames);
+        require(delta>=-33334 && delta<=33334,"Incorrect 30 fps draft duration");
+        app.doAction(Studio::Tall);
+        app.reader.reset();app.session->discard();ownsSession=false;
+        log<<"PASS  Mask limit, 30 fps take and automatic stop on source close"<<std::endl;
         log<<"PASS  Preview, mask editing, pre-roll, pause, restart, draft, playback and styling"<<std::endl;
         return 0;
     } catch(const std::exception& e) {log<<"FAIL  "<<e.what()<<std::endl;}

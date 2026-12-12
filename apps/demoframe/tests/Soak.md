@@ -21,4 +21,17 @@ The duration accepts 1 to 1,800 whole seconds. The short run schedules 600 frame
 
 Exit code 0 means all frames and checks passed. Review the resource and timing samples separately for performance regressions. Code 1 means a run or check failed. Code 2 means invalid arguments or an unavailable report location.
 
-**This test never captures a window or display.** It cannot measure fresh Windows.Graphics.Capture input frames per second, desktop capture loss, mouse synchronization or the responsiveness of the recording controls.
+**The synthetic test never captures a window or display.** It cannot measure fresh Windows.Graphics.Capture input frames per second, desktop capture loss, mouse synchronization or the responsiveness of the recording controls.
+
+## Live Windows.Graphics.Capture pacing
+
+Run this separate test from the Release folder on an interactive Windows 11 desktop. It needs a monitor that refreshes at 60 Hz or more and a new results directory. The source is a generated 1920 × 1080 window with an eight-pixel corner on the fastest available display. The test does not capture a monitor or any other window.
+
+```powershell
+Start-Process .\DemoFrameTests.exe -ArgumentList '--live', 'qa-live', '600' -WindowStyle Hidden -Wait -PassThru
+Get-Content .\qa-live\live.txt
+```
+
+The source presents a new numbered surface every 1/60 second. Capture uses the same WGC frame pool, QPC clock, mask shaders and recorder as the application. The test checks each decoded frame ID against the original sequence. Its loss rate is the share of source IDs missing from the output. Repeated copies of a previous frame do not contribute to the unique count.
+
+The test passes when there are no invalid IDs, reversed IDs or mask failures, the output has the expected number of frames and fewer than 1% of the source IDs are missing. This includes compositor timing and source scheduling. It does not measure real mouse latency or simultaneous multi-display recording. A 600-second run needs about 2.4 GB for the temporary recording plus time to decode the result.

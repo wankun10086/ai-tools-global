@@ -419,7 +419,14 @@ void verifyInterruption(ID3D11Device* device, Session& test, std::ostream& log) 
     recovered.restore(test.dir,device);
     expect(recovered.frames>0 && recovered.frames<frameCount,"Incomplete draft recovery returned an invalid length");
     expect(fs::file_size(test.movie())==cut,"Recovery altered the source file");
-    log<<"PASS  Recovered "<<recovered.frames<<" readable frames after a partial fragment"<<std::endl;
+    const auto recoveryFile=test.dir.parent_path()/(test.dir.filename().wstring()+L"-recovered.mp4");
+    expect(!fs::exists(recoveryFile),"Unexpected pre-existing recovery test artifact");
+    ExportJob recoveryExport;
+    recoveryExport.run(recovered,Style{},recoveryFile);
+    const bool exported=recoveryExport.progress==100 && fs::is_regular_file(recoveryFile);
+    if(exported) fs::remove(recoveryFile);
+    expect(exported,"Recovered frames could not be re-exported");
+    log<<"PASS  Recovered and exported "<<recovered.frames<<" readable frames after a partial fragment"<<std::endl;
 }
 
 std::string utf8(const std::wstring& text) {
