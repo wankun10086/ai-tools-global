@@ -1,0 +1,6 @@
+# Reedbench 构建记录
+
+每次维护构建通过后记录一条，第二个节点触发推送。用 `git log --oneline -- BUILD_LOG.md` 查看对应提交，用 `pwsh -File scripts/Build.ps1 -Status` 查看待同步次数。
+
+## 时间 | 分支 | 组内序号 | 变更或验证目的
+- 2026-12-12T21:54:39+08:00 | main | 1/2 | Record reviewed website builds locally and sync every two successes

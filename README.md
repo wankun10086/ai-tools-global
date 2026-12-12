@@ -20,7 +20,9 @@ npm ci
 npm run dev
 ```
 
-访问 [本地首页](http://127.0.0.1:4321/)。执行 `npm test` 校验样例和内容，`npm run check` 检查类型。执行 `npm run build` 生成静态站并检查每一页的内部链接、语言、下载入口与搜索元数据。遵守 [提交规则](AGENTS.md)，每次构建后立即提交本次改动并推送，核对 HEAD 与远程分支。不要提交密钥、编译目录和无关文件。
+访问 [本地首页](http://127.0.0.1:4321/)。执行 `npm test` 校验样例和内容，`npm run check` 检查类型。执行 `npm run build` 生成静态站并检查每一页的内部链接、语言、下载入口与搜索元数据。普通本地构建和 CI 不修改 Git。
+
+维护更新先查看 [Bug 日志](BUG_LOG.md)，按[项目规则](AGENTS.md)审核并暂存相关文件，再使用 PowerShell 7 运行 `pwsh -File scripts/Build.ps1 -Message "本次更新说明"`。脚本执行完整构建，每次成功将[构建记录](BUILD_LOG.md)与更新一起提交到本地，每两次成功推送并核对一次。使用 `-Status` 查询进度，`-RetryPush` 重试同步。失败时补全日志中的原因、修复和回归检查。
 
 ## 上架与更新
 
@@ -38,7 +40,7 @@ npm run dev
 
 **GitHub Pages 预览** 使用官网仓库自己的 `gh-pages` 分支。[中文首页](https://wankun10086.github.io/ai-tools-global/zh/) · [英文首页](https://wankun10086.github.io/ai-tools-global/)。预览站禁止收款或部署后台。
 
-在 PowerShell 中设置 `$env:SITE_URL='https://wankun10086.github.io/ai-tools-global/'`，保持 `INDEX_SITE` 未设置。执行 `npm run build`，按项目规则提交、推送并核对 `main`，再执行 `node scripts/publish-preview.mjs`。脚本只向 `wankun10086/ai-tools-global` 发布静态预览。切回本地开发前执行 `Remove-Item Env:SITE_URL`。
+在 PowerShell 中设置 `$env:SITE_URL='https://wankun10086.github.io/ai-tools-global/'`，保持 `INDEX_SITE` 未设置。通过上述维护流程构建，等本组第二次成功并确认 `main` 已同步后，再执行 `node scripts/publish-preview.mjs`。脚本只向 `wankun10086/ai-tools-global` 发布静态预览。切回本地开发前执行 `Remove-Item Env:SITE_URL`。
 
 ## 资料
 
