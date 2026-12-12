@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstring>
 #include <random>
+#include <filesystem>
 #include <objidl.h>
 // Some Windows SDK versions use unqualified min/max in GDI+ headers.
 using std::max;
@@ -389,6 +390,38 @@ void inspectMovie(ID3D11Device* device,const fs::path& file,int w,int h,bool dra
     }
 }
 
+void verifyInterruption(ID3D11Device* device, Session& test, std::ostream& log) {
+    // Simulate power loss in the last media fragment of our own synthetic
+    // take. Leave the provisional index that begin() would have written.
+    std::ifstream stream(test.movie(),std::ios::binary);
+    const auto size=fs::file_size(test.movie());
+    uint64_t offset=0,cut=0;
+    int fragments=0;
+    while(offset+8<size) {
+        stream.seekg(offset);
+        unsigned char box[8]{};
+        if(!stream.read(reinterpret_cast<char*>(box),sizeof(box))) break;
+        uint64_t length=uint64_t(box[0])<<24|uint64_t(box[1])<<16|uint64_t(box[2])<<8|box[3];
+        if(length<8 || length>size-offset) break;
+        if(!memcmp(box+4,"moof",4)) ++fragments;
+        if(fragments>=3 && !memcmp(box+4,"mdat",4) && length>1024) cut=offset+length/2;
+        offset+=length;
+    }
+    stream.close();
+    if(!cut) {
+        log<<"SKIP  No fragmented draft available for truncation test"<<std::endl;
+        return;
+    }
+    fs::resize_file(test.movie(),cut);
+    test.frames=0;
+    test.saveInfo();
+    Session recovered;
+    recovered.restore(test.dir,device);
+    expect(recovered.frames>0 && recovered.frames<frameCount,"Incomplete draft recovery returned an invalid length");
+    expect(fs::file_size(test.movie())==cut,"Recovery altered the source file");
+    log<<"PASS  Recovered "<<recovered.frames<<" readable frames after a partial fragment"<<std::endl;
+}
+
 std::string utf8(const std::wstring& text) {
     if (text.empty()) return {};
     const int size = WideCharToMultiByte(CP_UTF8,0,text.c_str(),-1,nullptr,0,nullptr,nullptr);
@@ -447,6 +480,16 @@ int verify(const fs::path& output) {
             expect(job.done.load() && fs::is_regular_file(target),"Export did not finish");
             inspectMovie(device.Get(),target,portrait ? height : width,portrait ? width : height,false,report);
         }
+        const auto firstMovie=output/L"landscape.mp4";
+        auto originalSize=fs::file_size(firstMovie);
+        auto originalTime=fs::last_write_time(firstMovie);
+        ExportJob cancelled;
+        cancelled.cancel=true;
+        cancelled.run(restored,Style{},firstMovie);
+        expect(cancelled.done && !cancelled.progress && fs::file_size(firstMovie)==originalSize &&
+               fs::last_write_time(firstMovie)==originalTime,"Cancelled export replaced the destination");
+        report<<"PASS  Cancel preserves an existing destination"<<std::endl;
+        verifyInterruption(device.Get(),session,report);
         const auto temporary = session.dir;
         session.discard();
         expect(!fs::exists(temporary),"Test draft was not removed");
