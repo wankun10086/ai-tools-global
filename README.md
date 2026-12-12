@@ -10,6 +10,7 @@ Small tools for the repetitive work nobody enjoys. 解决那些不得不做、�
 
 - [TernCue](https://github.com/wankun10086/terncue) 的源码、MIT 许可证和下载包在公开仓库中提供。
 - DemoFrame 在独立的私有仓库维护。内测期间，官网仅展示双语介绍和演示素材。
+- PageRiff 独立维护和部署。内测期间，官网只保留介绍及五份 TernCue 公开设计样稿，详情页可用 `?study=swiss` 等参数直达选定样稿。产品站承担设计生成、资源管理和 Agent 接入。
 
 ## 本地开发
 

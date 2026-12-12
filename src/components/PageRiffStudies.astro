@@ -3,6 +3,19 @@ import expand from '@phosphor-icons/core/assets/regular/arrow-up-right.svg?url';
 import { root, type Lang } from '../lib/site';
 interface Props { lang: Lang }
 const zh = Astro.props.lang==='zh';
+const lessons = zh ? [
+  '先让观众看到字幕落在画面上的效果，再介绍软件。适合有代表性场景的产品。',
+  '一条承诺占据主视觉，编号帮助读者快速核对功能。标题越简短，层次越清楚。',
+  '把字幕内容与时间码并排摆在眼前。熟悉 SRT 的用户可以直接检查输出。',
+  '从创作者的工作场景切入，用章节讲清一次字幕返工。适合需要解释使用背景的产品。',
+  '把第一步放进首屏，让访客先对照翻译前后的字幕，再考虑下载。'
+] : [
+  'Show the subtitles in context before introducing the tool. This works best with a scene that shows why timing matters.',
+  'Give one promise most of the page. A numbered index lets visitors scan the features that support it.',
+  'Put the timecodes next to the translated lines. Editors who know SRT can check the output at a glance.',
+  'Start with the creator’s situation and explain a revision in chapters. Give the reader a reason to care about the workflow.',
+  'Show the first task on the opening screen. Visitors can compare a translation with its source before deciding to download.'
+];
 const studies = [
   ['cinema','Cinema','电影','A red train sets the scene for the subtitles.','红色火车为字幕演示拉开序幕。'],
   ['swiss','Swiss','瑞士','Bold typography puts the promise first.','醒目排版突出产品承诺。'],
@@ -31,6 +44,7 @@ const studies = [
           <img src={file} alt="" width="1200" height="800" loading="lazy" />
           {name}
         </label>
+        <p class="lesson" data-for={id}>{lessons[i]}</p>
       </>)}
     </div>
   </fieldset>
@@ -38,12 +52,23 @@ const studies = [
 <script>
   const studies=document.querySelectorAll<HTMLInputElement>('[name="pageriff-study"]');
   const initial=new URL(location.href).searchParams.get('study');
+  const detailLinks=document.querySelectorAll<HTMLAnchorElement>('#pageriff .tool-title a, #pageriff .actions .primary:not(.launch,.guide,.download)');
+  function remember(study:HTMLInputElement) {
+    for(const link of detailLinks) {
+      const url=new URL(link.href);
+      if(study.defaultChecked) url.searchParams.delete('study');
+      else url.searchParams.set('study',study.value);
+      link.href=url.href;
+    }
+  }
   for(const study of studies) {
     if(study.value===initial) study.checked=true;
+    if(study.checked) remember(study);
     study.addEventListener('change',()=>{
       const url=new URL(location.href);
       if(study.defaultChecked) url.searchParams.delete('study');
       else url.searchParams.set('study',study.value);
+      remember(study);
       history.replaceState(history.state,'',url);
     });
   }
@@ -58,6 +83,8 @@ const studies = [
   .page {display:none;grid-column:1/-1;grid-row:1;cursor:zoom-in}
   input:checked+.page {display:block}
   .page>img,label img {width:100%;height:auto;border:1px solid #c6c2b6}
+  .lesson {display:none;grid-row:3;grid-column:1/-1;line-height:1.4;margin:.7em 0 0;color:#54544b;font-size:clamp(14px,1.2vw,18px);min-height:2.8em}
+  input:checked+.page+label+.lesson {display:block}
   .caption,.enlarge {display:flex;align-items:center}
   .caption {min-height:44px;justify-content:space-between;font-variant-numeric:tabular-nums;font-size:clamp(15px,1.35vw,19px)}
   b {color:var(--accent)}

@@ -27,6 +27,9 @@ function verifyStudies(entry,path) {
     assert.equal(radio.length,1,path);
     const label=studies.find('label[for="'+radio.attr('id')+'"]');
     assert(label.text().trim().length>0,path);
+    const lesson=label.next('.lesson');
+    assert.equal(lesson.attr('data-for'),id,path);
+    assert(lesson.text().trim().length>20,path);
     assert.equal(label.find('img').attr('src'),image,path);
     const frame=studies.find('#'+radio.attr('aria-controls'));
     assert.equal(frame.attr('href'),image,path);
