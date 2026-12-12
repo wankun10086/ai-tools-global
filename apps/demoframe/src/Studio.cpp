@@ -1,4 +1,5 @@
 #include "Studio.h"
+#include "FrameClock.h"
 #include <windowsx.h>
 #include <dwmapi.h>
 #include <commdlg.h>
@@ -198,6 +199,7 @@ void Studio::startSegment() {
 }
 void Studio::pause() {
     if(phase==Recording) {
+        if(origin) FrameClock::idle(*session,safe.Get(),clockUs()-origin,true);
         phase=Paused;mouse.stop();raw.Reset();safe.Reset();
         session->pointer({session->timeAt(session->frames),0,0,-1});
     }else if(phase==Paused) {
@@ -207,10 +209,13 @@ void Studio::pause() {
 }
 void Studio::stop() {
     if(!compact()) return;
+    const auto elapsed=(phase==Recording&&origin)?clockUs()-origin:0;
     bool abort=phase==Countdown;
     phase=Setup;
     showCompact(false);
     if(abort) {notice=L"Countdown cancelled.";return;}
+    if(elapsed && elapsed-session->timeAt(session->frames)<100000)
+        FrameClock::idle(*session,safe.Get(),elapsed,true);
     closeSource();mouse.stop();
     if(!session) return;
     if(!session->frames) {session->discard();session.reset();return;}
@@ -657,13 +662,14 @@ void Studio::tick() {
             else session->pointer(mouse.sample(source,masks,now-origin));
             sampleAt=now+8000;
         }
-        const bool due=recording && (!origin || now-origin>=session->timeAt(session->frames));
-        if(due || (!recording && now>=pollAt)) {
-            pollAt=now+33333;
+        if(now>=pollAt) {
+            pollAt=now+(recording?2000:33333);
             int64_t qpc=0;
             bool fresh=false;
             if(phase==Countdown || phase==Paused) capture.validate();
-            else fresh=capture.poll(raw,qpc);
+            else fresh=capture.poll(raw,qpc,!recording);
+            if(recording && !fresh && lastCapture && now-lastCapture>30000 && now>=paintAt)
+                capture.validate();
             if(fresh && !recording) {
                 if(!lastCapture) notice=fps==30?L"30 fps selected. You can change it under Frame rate.":L"";
                 lastCapture=qpc;
@@ -676,7 +682,7 @@ void Studio::tick() {
                 notice=reason;dirty=true;return;
             }
             if(phase==Setup && !safe && now-tickAt>5000000) throw std::runtime_error("No readable frames. Check permissions or select a different window.");
-            if(due) {
+            if(recording) {
                 // A new capture pool and a QPC fence keep pre-roll and paused images
                 // out of both the video and the input track, even on a static desktop.
                 if(!origin) {
@@ -688,20 +694,11 @@ void Studio::tick() {
                     origin=std::min(now,qpc)-session->timeAt(session->frames);
                     mouse.start(hwnd);
                 }
-                if(now-origin-session->timeAt(session->frames)>1500000) {
-                    stop();notice=L"Encoder fell behind. Saved the completed portion. Try 30 fps.";return;
-                }
-                // Keep old presentation slots on the previous protected frame.
-                // protect() reuses its target, so catch up before replacing it.
                 if(fresh) {
-                    const auto boundary=std::min(qpc,now)-origin-500000/fps;
-                    while(safe && session->timeAt(session->frames)<boundary)
-                        session->append(safe.Get());
-                    safe=renderer.protect(raw.Get(),masks,sourceW,sourceH);
+                    FrameClock::accept(*session,renderer,safe,raw.Get(),qpc-origin);
                     raw.Reset();
                     lastCapture=qpc;
-                }
-                if(session->timeAt(session->frames)<=now-origin) session->append(safe.Get());
+                } else FrameClock::idle(*session,safe.Get(),now-origin);
             }
         }
         if(phase==Countdown && now>=tickAt) start();

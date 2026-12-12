@@ -30,7 +30,7 @@ public:
     // Independent of the WGC pool, reused on the next poll. Protect or copy
     // the returned pixels on this thread before requesting another frame.
     // A false result with a nonempty problem() requires a new capture session.
-    bool poll(Microsoft::WRL::ComPtr<ID3D11Texture2D>& texture, int64_t& qpcUs);
+    bool poll(Microsoft::WRL::ComPtr<ID3D11Texture2D>& texture, int64_t& qpcUs, bool latest=true);
     std::wstring problem() const;
     int width() const;
     int height() const;

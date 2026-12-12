@@ -228,8 +228,9 @@ struct Capture::State {
         session.StartCapture();
     }
 
-    bool next(ComPtr<ID3D11Texture2D>& texture, int64_t& qpcUs) {
-        if (!valid()) return false;
+    bool next(ComPtr<ID3D11Texture2D>& texture, int64_t& qpcUs, bool drain) {
+        if (!issue.empty()) return false;
+        if (closed->load()) return fail(lost);
         Direct3D11CaptureFrame latest{nullptr};
         // Bound this loop even when the display refresh rate exceeds the poll rate.
         for (int i = 0; i < bufferCount; ++i) {
@@ -242,8 +243,13 @@ struct Capture::State {
                 return fail(changed);
             }
             latest = std::move(frame);
+            if (!drain) break;
         }
-        if (!latest) return false;
+        if (!latest) {
+            if(drain) valid();
+            return false;
+        }
+        if (!valid()) { latest.Close(); return false; }
         const auto time = std::chrono::duration_cast<std::chrono::microseconds>(
             latest.SystemRelativeTime()).count();
         if (time < earliestFrameUs) {
@@ -342,10 +348,10 @@ void Capture::restart() {
 
 void Capture::stop() { state_.reset(); }
 
-bool Capture::poll(ComPtr<ID3D11Texture2D>& texture, int64_t& qpcUs) {
+bool Capture::poll(ComPtr<ID3D11Texture2D>& texture, int64_t& qpcUs,bool latest) {
     if (!state_) return false;
     try {
-        return state_->next(texture, qpcUs);
+        return state_->next(texture, qpcUs, latest);
     } catch (const winrt::hresult_error&) {
         return state_->fail(L"Windows stopped delivering capture frames. Select the source again.");
     }

@@ -1,5 +1,6 @@
 #include "Session.h"
 #include "capture/Capture.h"
+#include "FrameClock.h"
 #include <dxgi1_2.h>
 
 #include <d3d11_1.h>
@@ -335,26 +336,33 @@ void runLive(int seconds,Session& session,std::ostream& log) {
         Sleep(8);
     }
     if(!frame || cap.width()!=width || cap.height()!=height) throw std::runtime_error("WGC did not capture the test window.");
-    auto safe=renderer.protect(frame.Get(),regions,width,height);
+    ComPtr<ID3D11Texture2D> safe;
     session.begin(device.Get(),width,height,rate,regions);
     int wanted=seconds*rate,received=0;
-    const auto origin=clockUs();
-    for(int i=0;i<wanted;++i) {
-        waitUntil(origin+session.timeAt(i));
-        if(clockUs()-origin-session.timeAt(i)>1500000) throw std::runtime_error("Test source overload.");
-        source.submit(pattern,i);
-        // Sample at a fixed offset after presentation, allowing one compositor refresh.
-        waitUntil(origin+session.timeAt(i)+10000);
-        if(cap.poll(frame,qpc)) {
+    int64_t origin=0,first=0;
+    cap.restart();
+    const auto start=clockUs();
+    int submitted=0;
+    while(session.frames<wanted) {
+        const auto now=clockUs();
+        if(now-start>session.timeAt(wanted)+3000000) throw std::runtime_error("Source timed out.");
+        if(submitted<wanted && (!submitted || (first && now>=first+session.timeAt(submitted)))) {
+            source.submit(pattern,submitted++);
+            if(submitted%600==0) log<<"Submitted "<<submitted<<"  fresh WGC updates "<<received<<std::endl;
+        }
+        if(cap.poll(frame,qpc,false)) {
             if(qpc<previous) throw std::runtime_error("Non-monotonic capture timestamp.");
             previous=qpc; ++received;
-            safe=renderer.protect(frame.Get(),regions,width,height);
-        } else if(!cap.problem().empty()) throw std::runtime_error("WGC source invalidated.");
-        session.append(safe.Get());
-        if(i%600==599) log<<"Submitted "<<i+1<<"  fresh WGC updates "<<received<<std::endl;
+            if(!origin) {origin=qpc;first=now;}
+            FrameClock::accept(session,renderer,safe,frame.Get(),qpc-origin);
+        } else {
+            if(!cap.problem().empty()) throw std::runtime_error("WGC source invalidated.");
+            if(origin) FrameClock::idle(session,safe.Get(),now-origin);
+        }
+        Sleep(2);
     }
     cap.stop();
-    log<<"Source frames: "<<wanted<<"  WGC updates: "<<received<<"  recording seconds: "
+    log<<"Source frames: "<<submitted<<"  WGC updates: "<<received<<"  recording seconds: "
         <<(clockUs()-origin)*1e-6<<std::endl;
     session.finish();
     int decoded=0,unique=0,repeats=0,bad=0,leaks=0,prior=-1;
