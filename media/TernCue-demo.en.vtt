@@ -1,0 +1,40 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.400 line:32% align:center
+Translate SRT files on Windows with TernCue.
+
+00:00:04.950 --> 00:00:07.650 line:2% position:47% size:53% align:center
+Press Ctrl+O or drop a UTF-8 SRT file into TernCue.
+
+00:00:07.700 --> 00:00:09.950 line:2% position:47% size:53% align:center
+Try the built-in sample without a key.
+
+00:00:10.350 --> 00:00:12.100 line:2% position:47% size:53% align:center
+Choose a language and provider.
+
+00:00:12.150 --> 00:00:14.200 line:2% position:47% size:53% align:center
+Check the URL and enter your API key.
+
+00:00:14.250 --> 00:00:16.450 line:2% position:47% size:53% align:center
+Click Translate. Your provider bills for usage.
+
+00:00:16.850 --> 00:00:19.150 line:2% position:46% size:49% align:center
+Review the offline sample side by side.
+
+00:00:19.200 --> 00:00:21.400 line:2% position:46% size:49% align:center
+Click a translation to edit it.
+
+00:00:21.800 --> 00:00:24.950 line:2% position:46% size:49% align:center
+Save both languages or just the translation.
+
+00:00:25.000 --> 00:00:27.650 line:2% position:46% size:49% align:center
+Both files keep the same timecodes.
+
+00:00:28.100 --> 00:00:31.200 line:5% position:61% size:59% align:center
+Bilingual subtitle preview
+
+00:00:36.000 --> 00:00:38.450 line:21% align:center
+Get TernCue for Windows on GitHub.
+
+00:00:38.500 --> 00:00:40.950 line:21% align:center
+The desktop app is free. Model usage is billed separately.

@@ -1,0 +1,40 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.400 line:32% align:center
+用 TernCue 在 Windows 上翻译 SRT 字幕。
+
+00:00:04.950 --> 00:00:07.650 line:3% position:47% size:53% align:center
+按 Ctrl+O 或拖入 UTF-8 字幕文件。
+
+00:00:07.700 --> 00:00:09.950 line:3% position:47% size:53% align:center
+试用内置样例无需密钥。
+
+00:00:10.350 --> 00:00:12.100 line:3% position:47% size:53% align:center
+选择目标语言和服务商。
+
+00:00:12.150 --> 00:00:14.200 line:3% position:47% size:53% align:center
+核对地址，输入自己的 API 密钥。
+
+00:00:14.250 --> 00:00:16.450 line:3% position:47% size:53% align:center
+点击翻译，模型用量由服务商计费。
+
+00:00:16.850 --> 00:00:19.150 line:3% position:46% size:49% align:center
+在离线样例中逐句对照原文和译文。
+
+00:00:19.200 --> 00:00:21.400 line:3% position:46% size:49% align:center
+点击译文即可编辑。
+
+00:00:21.800 --> 00:00:24.950 line:3% position:46% size:49% align:center
+另存为双语字幕或纯译文字幕。
+
+00:00:25.000 --> 00:00:27.650 line:3% position:46% size:49% align:center
+原文与双语字幕的时间码完全一致。
+
+00:00:28.100 --> 00:00:31.200 line:5% position:61% size:59% align:center
+双语字幕预览
+
+00:00:36.000 --> 00:00:38.450 line:21% align:center
+从 GitHub 下载 Windows 版 TernCue。
+
+00:00:38.500 --> 00:00:40.950 line:21% align:center
+桌面应用免费，模型用量另计费。

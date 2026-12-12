@@ -1,0 +1,11 @@
+1
+00:01:20,000 --> 00:01:23,000
+We left before sunrise.
+
+2
+00:01:24,000 --> 00:01:27,000
+The last train crosses at dusk.
+
+3
+00:01:28,000 --> 00:01:31,000
+Then the valley goes quiet.
