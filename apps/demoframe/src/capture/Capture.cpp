@@ -225,6 +225,13 @@ struct Capture::State {
             captureDevice(device.Get()), DirectXPixelFormat::B8G8R8A8UIntNormalized, bufferCount, size);
         session = pool.CreateCaptureSession(item);
         session.IsCursorCaptureEnabled(false);
+        // Do not throttle the producer at exactly the output rate. A jittery
+        // 60 Hz source on a 120 Hz display can otherwise lose alternating
+        // compositor updates before our output clock ever sees them.
+        if (auto timing=session.try_as<IGraphicsCaptureSession5>()) {
+            try { timing.MinUpdateInterval(std::chrono::milliseconds(4)); }
+            catch (const winrt::hresult_error&) { /* retain system default */ }
+        }
         session.StartCapture();
     }
 

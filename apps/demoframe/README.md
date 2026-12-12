@@ -6,7 +6,7 @@ A local, silent screen recorder for Windows 11 x64. Choose a window or one SDR d
 
 ## Build from source
 
-Use a Windows 11 x64 machine with Visual Studio 2022 C++ build tools, a Windows 11 SDK including C++/WinRT, and CMake 3.24 or newer. The recording and export pipeline uses the Windows media features. N editions require the Media Feature Pack. The default build links the C++ runtime statically. A separate test executable contains the synthetic media generators.
+Use a Windows 11 x64 machine with Visual Studio 2022 C++ build tools, a Windows 11 SDK (10.0.26100 or newer) including C++/WinRT, and CMake 3.24 or newer. The recording and export pipeline uses the Windows media features. N editions require the Media Feature Pack. The default build links the C++ runtime statically. A separate test executable contains the synthetic media generators.
 
 From an x64 Native Tools prompt at the repository root, with Ninja on PATH, run
 
