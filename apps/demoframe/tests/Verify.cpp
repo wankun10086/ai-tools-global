@@ -34,11 +34,17 @@ void verifyMotion() {
     MotionTrack track;
     auto at = [&](int64_t t) { return track.sample(events,t,style,16.f/9,9.f/16); };
     expect(at(0).zoom == 1.f && at(100'000).button == 1,"Click timestamp mismatch");
-    expect(at(260'000).zoom > 1.f && at(260'000).zoom < style.zoomScale,"Missing zoom ramp");
+    expect(at(50'000).zoom > 1.f && at(50'000).button == 0 &&
+           at(260'000).zoom < style.zoomScale && at(420'000).zoom == style.zoomScale,
+           "Missing 100 ms anticipation or 420 ms zoom ramp");
+    expect(at(419'999).button == 1 && at(420'000).button == 0,"Wrong click ripple lifetime");
     expect(std::abs(at(2'500'000).zoom - style.zoomScale) < .001f,"Zoom released too early");
-    expect(at(2'700'000).zoom > 1 && at(2'950'000).zoom == 1,"Idle zoom did not release");
+    expect(at(2'700'000).zoom > at(2'950'000).zoom && at(2'950'000).zoom > 1 &&
+           at(3'100'000).zoom == 1,"Idle zoom did not ease out over 600 ms");
     expect(at(3'400'000).button == 2 && at(3'450'000).cursorX < 0 &&
-           at(3'455'000).button == 0 && at(3'455'000).cursorX == .8f,"Hidden path was bridged");
+           at(3'455'000).button == 0 && at(3'755'000).cursorX == .8f &&
+           std::abs(at(3'455'000).centerX-at(3'450'000).centerX) < .01f,
+           "Hidden path was bridged or caused a camera jump");
     for (int64_t t = 0; t < 4'000'000; t += 10'000) {
         auto m = at(t);
         expect(m.centerX-.5f*m.width >= -.001f && m.centerX+.5f*m.width <= 1.001f &&
@@ -48,8 +54,24 @@ void verifyMotion() {
                                  std::abs(m.centerY-m.cursorY) <= .5f*m.height+.001f),
                "Cursor outside portrait crop");
     }
+    style.portrait = true;
+    expect(at(600'000).zoom == 1.f && at(600'000).width < .33f,"Portrait applied a second zoom");
     style.zoom = style.fill = false;
     expect(at(600'000).width == 1.f && at(600'000).height == 1.f,"Fit mode cropped content");
+    const std::vector<Pointer> sequence{{0,.5f,.5f,0},{500'000,.5f,.5f,1},
+        {1'000'000,.58f,.6f,0},{1'250'000,.43f,.6f,1},{1'750'000,.705f,.6f,0}};
+    style.portrait = false;
+    style.zoom = true;
+    auto shot = [&](int64_t t) { return track.sample(sequence,t,style,16.f/9,16.f/9); };
+    expect(shot(400'000).zoom == 1.f && shot(450'000).zoom > 1.f,
+           "Zoom anticipation not aligned to the next click");
+    expect(shot(1'000'000).centerX == .5f && shot(1'400'000).centerX == .5f &&
+           shot(1'400'000).centerY == .5f && shot(1'400'000).zoom == style.zoomScale,
+           "Repeated actions moved the camera inside the safe area");
+    const auto mid = shot(1'830'000);
+    expect(mid.centerX > shot(1'750'000).centerX && mid.centerX < shot(2'100'000).centerX &&
+           std::abs(mid.cursorX-mid.centerX) <= .30f*mid.width+.001f &&
+           mid.centerX == shot(1'830'000).centerX,"Damped pan or reverse seek mismatch");
 }
 
 struct Frames {

@@ -6,7 +6,7 @@ endif()
 add_executable(DemoFrame WIN32
   src/Main.cpp src/Canvas.cpp src/Studio.cpp src/Session.cpp
   src/capture/Capture.cpp src/media/Media.cpp src/render/Renderer.cpp
-  tests/Verify.cpp)
+  tests/Verify.cpp tests/StudioCheck.cpp tests/Soak.cpp)
 target_compile_features(DemoFrame PRIVATE cxx_std_20)
 target_include_directories(DemoFrame PRIVATE src)
 target_compile_definitions(DemoFrame PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE WINVER=0x0A00 _WIN32_WINNT=0x0A00)
@@ -17,4 +17,6 @@ target_link_libraries(DemoFrame PRIVATE windowsapp d3d11 d3dcompiler dxgi d2d1 d
 target_link_options(DemoFrame PRIVATE /DYNAMICBASE /NXCOMPAT /HIGHENTROPYVA)
 enable_testing()
 add_test(NAME video-pipeline COMMAND DemoFrame --verify verification)
-set_tests_properties(video-pipeline PROPERTIES TIMEOUT 170)
+add_test(NAME window-privacy COMMAND DemoFrame --verify-window verification)
+add_test(NAME recorder-lifecycle COMMAND DemoFrame --verify-studio verification)
+set_tests_properties(video-pipeline window-privacy recorder-lifecycle PROPERTIES TIMEOUT 170 RUN_SERIAL TRUE)

@@ -32,6 +32,14 @@ constexpr int bufferCount = 3;
 constexpr auto changed = L"Capture size, display or scale changed. Select the source and check your masks again.";
 constexpr auto lost = L"Capture source closed, minimized or unavailable. Select the source again.";
 
+int64_t qpcMicroseconds() {
+    LARGE_INTEGER counter{}, frequency{};
+    QueryPerformanceFrequency(&frequency);
+    QueryPerformanceCounter(&counter);
+    return (counter.QuadPart / frequency.QuadPart) * 1'000'000LL +
+           (counter.QuadPart % frequency.QuadPart) * 1'000'000LL / frequency.QuadPart;
+}
+
 bool windowBounds(HWND window, RECT& bounds) {
     // GetWindowRect includes invisible resize margins and may return DPI-virtualized pixels.
     return IsWindowVisible(window) && !IsIconic(window) &&
@@ -93,6 +101,7 @@ BOOL CALLBACK addWindow(HWND window, LPARAM data) {
 
 struct Geometry {
     RECT bounds{};
+    HMONITOR displayHandle{};
     DWORD pid{};
     DWORD tid{};
     UINT dpi{};
@@ -115,6 +124,7 @@ struct Geometry {
         MONITORINFOEXW info{};
         if (!monitor || !monitorInfo(monitor, info) ||
             FAILED(GetScaleFactorForMonitor(monitor, &scale))) return false;
+        displayHandle = monitor;
         if (!source.window) bounds = info.rcMonitor;
         std::wmemcpy(display, info.szDevice, CCHDEVICENAME);
         DEVMODEW mode{};
@@ -127,6 +137,8 @@ struct Geometry {
     bool matches(const Geometry& other) const {
         // Moving a fixed-size window on the same monitor preserves source-local masks.
         return pid == other.pid && tid == other.tid && dpi == other.dpi &&
+               displayHandle == other.displayHandle &&
+               (pid || (bounds.left == other.bounds.left && bounds.top == other.bounds.top)) &&
                std::wcscmp(display, other.display) == 0 && scale == other.scale &&
                orientation == other.orientation &&
                bounds.right - bounds.left == other.bounds.right - other.bounds.left &&
@@ -173,6 +185,8 @@ struct Capture::State {
     std::wstring issue;
     ComPtr<ID3D11Device> device;
     ComPtr<ID3D11DeviceContext> context;
+    ComPtr<ID3D11Texture2D> frameCopy;
+    int64_t earliestFrameUs{};
     GraphicsCaptureItem item{nullptr};
     Direct3D11CaptureFramePool pool{nullptr};
     GraphicsCaptureSession session{nullptr};
@@ -201,6 +215,19 @@ struct Capture::State {
         return true;
     }
 
+    void openStream() {
+        const auto size = item.Size();
+        if (size.Width != width || size.Height != height) {
+            fail(changed);
+            throw std::runtime_error("Capture dimensions changed. Select the source again.");
+        }
+        pool = Direct3D11CaptureFramePool::CreateFreeThreaded(
+            captureDevice(device.Get()), DirectXPixelFormat::B8G8R8A8UIntNormalized, bufferCount, size);
+        session = pool.CreateCaptureSession(item);
+        session.IsCursorCaptureEnabled(false);
+        session.StartCapture();
+    }
+
     bool next(ComPtr<ID3D11Texture2D>& texture, int64_t& qpcUs) {
         if (!valid()) return false;
         Direct3D11CaptureFrame latest{nullptr};
@@ -219,29 +246,37 @@ struct Capture::State {
         if (!latest) return false;
         const auto time = std::chrono::duration_cast<std::chrono::microseconds>(
             latest.SystemRelativeTime()).count();
+        if (time < earliestFrameUs) {
+            latest.Close();
+            return false;
+        }
         const auto access = latest.Surface().as<IDirect3DDxgiInterfaceAccess>();
         ComPtr<ID3D11Texture2D> input;
         winrt::check_hresult(access->GetInterface(IID_PPV_ARGS(input.GetAddressOf())));
         D3D11_TEXTURE2D_DESC desc{};
         input->GetDesc(&desc);
         if (desc.Width != static_cast<UINT>(width) || desc.Height != static_cast<UINT>(height) ||
-            desc.Format != DXGI_FORMAT_B8G8R8A8_UNORM || desc.SampleDesc.Count != 1) {
+            desc.Format != DXGI_FORMAT_B8G8R8A8_UNORM || desc.SampleDesc.Count != 1 ||
+            desc.ArraySize != 1 || desc.MipLevels != 1) {
             latest.Close();
             return fail(changed);
         }
-        desc.Usage = D3D11_USAGE_DEFAULT;
-        desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
-        desc.MiscFlags = 0;
-        desc.CPUAccessFlags = 0;
-        ComPtr<ID3D11Texture2D> result;
-        winrt::check_hresult(device->CreateTexture2D(&desc, nullptr, result.GetAddressOf()));
-        context->CopyResource(result.Get(), input.Get());
+        // This texture is for the synchronous privacy pass only. The encoder
+        // consumes a separate protected texture and never retains frameCopy.
+        if (!frameCopy) {
+            desc.Usage = D3D11_USAGE_DEFAULT;
+            desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+            desc.MiscFlags = 0;
+            desc.CPUAccessFlags = 0;
+            winrt::check_hresult(device->CreateTexture2D(&desc, nullptr, frameCopy.GetAddressOf()));
+        }
+        context->CopyResource(frameCopy.Get(), input.Get());
         latest.Close();
         if (closed->load()) return fail(lost);
         if (FAILED(device->GetDeviceRemovedReason())) {
             return fail(L"The graphics device was lost. Restart recording.");
         }
-        texture = std::move(result);
+        texture = frameCopy;
         qpcUs = time;
         return true;
     }
@@ -275,14 +310,33 @@ void Capture::start(ID3D11Device* device, const Source& source) {
         if (size.Width <= 0 || size.Height <= 0) throw std::runtime_error("Invalid capture dimensions.");
         s->width = size.Width;
         s->height = size.Height;
-        s->pool = Direct3D11CaptureFramePool::CreateFreeThreaded(
-            captureDevice(device), DirectXPixelFormat::B8G8R8A8UIntNormalized, bufferCount, size);
-        s->session = s->pool.CreateCaptureSession(s->item);
-        s->session.IsCursorCaptureEnabled(false);
-        s->session.StartCapture();
+        s->openStream();
         state_ = std::move(s);
     } catch (const winrt::hresult_error&) {
         throw std::runtime_error("Windows could not start capture. Check screen capture permissions and the selected source.");
+    }
+}
+
+bool Capture::validate() { return state_ && state_->valid(); }
+
+void Capture::restart() {
+    const auto boundary = qpcMicroseconds();
+    if (!validate()) throw std::runtime_error("Capture source changed or unavailable. Check the masks again.");
+    auto& s = *state_;
+    try {
+        // Never resolve the HWND or HMONITOR into a new item here. A recycled
+        // handle must not silently switch to a different capture target.
+        s.session.Close();
+        s.session = nullptr;
+        s.pool.Close();
+        s.pool = nullptr;
+        s.frameCopy.Reset();
+        s.earliestFrameUs = boundary;
+        s.openStream();
+        if (!validate()) throw std::runtime_error("Capture source changed during restart. Check the masks again.");
+    } catch (const winrt::hresult_error&) {
+        s.fail(L"Capture could not resume. Select the source and check your masks again.");
+        throw std::runtime_error("Windows could not restart capture. Select the source again.");
     }
 }
 
@@ -351,6 +405,11 @@ Pointer Mouse::sample(const Source& source, const std::vector<Mask>& masks,
     } else {
         MONITORINFOEXW info{};
         if (!source.monitor || !monitorInfo(source.monitor, info)) return hidden;
+        // Display affinity hides our control strip from the image, but Raw
+        // Input still reports clicks on it. Suppress those samples as well.
+        DWORD pid{};
+        const HWND hit = WindowFromPoint(pt);
+        if (!hit || !GetWindowThreadProcessId(hit, &pid) || pid == GetCurrentProcessId()) return hidden;
         bounds = info.rcMonitor;
     }
     if (!PtInRect(&bounds, pt)) return hidden;

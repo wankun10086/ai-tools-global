@@ -23,8 +23,12 @@ public:
     Capture& operator=(const Capture&) = delete;
 
     void start(ID3D11Device* device, const Source& source);
+    // Preserve the original capture item and geometry, discard all queued frames.
+    void restart();
+    bool validate();
     void stop();
-    // On success the texture belongs to the caller, independent of the WGC pool.
+    // Independent of the WGC pool, reused on the next poll. Protect or copy
+    // the returned pixels on this thread before requesting another frame.
     // A false result with a nonempty problem() requires a new capture session.
     bool poll(Microsoft::WRL::ComPtr<ID3D11Texture2D>& texture, int64_t& qpcUs);
     std::wstring problem() const;

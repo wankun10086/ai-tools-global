@@ -56,8 +56,9 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int) {
     int argc=0;
     auto argv=CommandLineToArgvW(GetCommandLineW(),&argc);
     const std::wstring flag=argc>1?argv[1]:L"",folder=argc>2?argv[2]:L"verification";
+    const int seconds=argc>3?_wtoi(argv[3]):10;
     LocalFree(argv);
-    const bool diagnostic=flag==L"--verify"||flag==L"--verify-window";
+    const bool diagnostic=flag==L"--verify"||flag==L"--verify-window"||flag==L"--verify-studio"||flag==L"--soak";
     HRESULT ro=RoInitialize(RO_INIT_MULTITHREADED);
     HRESULT mf=MFStartup(MF_VERSION);
     int result=1;
@@ -67,6 +68,8 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int) {
         df::check(mf,"Initialize Media Foundation");
         if(flag==L"--verify") result=df::verify(df::fs::absolute(folder));
         else if(flag==L"--verify-window") result=df::verifyWindow(df::fs::absolute(folder));
+        else if(flag==L"--verify-studio") result=df::verifyStudio(df::fs::absolute(folder));
+        else if(flag==L"--soak") result=df::soak(df::fs::absolute(folder),seconds);
         else {
             df::Studio studio;
             studio.init(instance);

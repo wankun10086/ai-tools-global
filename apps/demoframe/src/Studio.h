@@ -12,7 +12,7 @@ class Studio {
         Back, Play, Seek, Wide, Tall, Fit, Zoom, Magnify, PointerSize, Mark,
         Save, Cancel, ThemeOne, ThemeTwo, ThemeThree, ThemeFour, ThemeFive
     };
-    enum Drag { NoDrag, NewMask, MoveMask, ResizeMask, Scrub };
+    enum Drag { NoDrag, NewMask, MoveMask, ResizeMask, Scrub, MoveBar };
     struct Hit { Box box; Action action; };
     HWND hwnd{};
     Canvas ui;
@@ -22,7 +22,9 @@ class Studio {
     Mouse mouse;
     Source source;
     bool full=false,armed=false,dirty=true,ready=false,inDialog=false,playing=false,exported=false;
-    bool validSource=false,canExclude=false;
+    bool validSource=false,canExclude=false,keepDraft=false;
+    POINT barOffset{};
+    int64_t segmentBoundary=0;
     int fps=60,selected=-1,shortcut=0;
     bool shortcutOk=false;
     Phase phase=Setup;
@@ -52,6 +54,7 @@ class Studio {
     void chooseDraft();
     void countdown();
     void start();
+    void startSegment();
     void pause();
     void stop();
     void openReview();
@@ -76,10 +79,13 @@ class Studio {
     LRESULT message(UINT,WPARAM,LPARAM);
     static LRESULT CALLBACK dispatch(HWND,UINT,WPARAM,LPARAM);
 public:
+    friend int verifyStudio(const fs::path&);
     ~Studio();
     void init(HINSTANCE);
     void tick();
     int run();
 };
 int verifyWindow(const fs::path& output);
+int verifyStudio(const fs::path& output);
+int soak(const fs::path& output,int seconds);
 }

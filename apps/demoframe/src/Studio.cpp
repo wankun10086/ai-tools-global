@@ -165,17 +165,21 @@ void Studio::countdown() {
 void Studio::start() {
     session=std::make_unique<Session>();
     session->begin(device.Get(),sourceW,sourceH,fps,masks);
-    mouse.start(hwnd);
-    phase=Recording; origin=clockUs();sampleAt=pollAt=0;
+    startSegment();
+}
+void Studio::startSegment() {
+    raw.Reset();safe.Reset();
+    segmentBoundary=clockUs();
+    capture.restart();
+    phase=Recording; origin=0;sampleAt=pollAt=0;
     dirty=true;
 }
 void Studio::pause() {
     if(phase==Recording) {
-        phase=Paused;mouse.stop();
+        phase=Paused;mouse.stop();raw.Reset();safe.Reset();
         session->pointer({session->timeAt(session->frames),0,0,-1});
     }else if(phase==Paused) {
-        mouse.start(hwnd);origin=clockUs()-session->timeAt(session->frames);
-        phase=Recording;sampleAt=pollAt=0;
+        startSegment();
     }
     dirty=true;
 }
@@ -187,8 +191,8 @@ void Studio::stop() {
     if(abort) {notice=L"Countdown cancelled.";return;}
     closeSource();mouse.stop();
     if(!session) return;
-    session->finish();
     if(!session->frames) {session->discard();session.reset();return;}
+    session->finish();
     openReview();
 }
 void Studio::chooseDraft() {
@@ -209,12 +213,13 @@ void Studio::chooseDraft() {
     if(n>0){
         closeSource();
         session=std::make_unique<Session>();session->restore(list.at(n-1),device.Get()); openReview();
+        keepDraft=true;
     }
 }
 bool Studio::releaseDraft() {
     if(!session) return true;
-    bool keep=!exported;
-    if(!exported) {
+    bool keep=keepDraft;
+    if(!exported && !keepDraft) {
         DialogGuard modal(inDialog);
         int choice=MessageBoxW(hwnd,L"Keep this local draft for later?\n\nChoose No to permanently delete this draft.",L"DemoFrame",MB_YESNOCANCEL|MB_ICONQUESTION);
         if(choice==IDCANCEL) return false;
@@ -229,7 +234,7 @@ bool Studio::releaseDraft() {
 void Studio::openReview() {
     style=Style{}; style.fill=false;
     reader=std::make_unique<VideoReader>(); reader->open(device.Get(),session->movie().wstring());
-    index=0;playing=false;exported=false;
+    index=0;playing=false;exported=false;keepDraft=false;
     if(!reader->next(safe)) throw std::runtime_error("This draft has no readable frames.");
     phase=Review; notice=L"";
     renderOutput();
@@ -273,7 +278,7 @@ void Studio::save() {
         if(fs::equivalent(p,Session::root())) throw std::runtime_error("Choose a destination outside the drafts folder.");
         if(p==p.root_path()) break;
     }
-    job=std::make_unique<ExportJob>();notice.clear();
+    exported=false;job=std::make_unique<ExportJob>();notice.clear();
     worker=std::jthread([this,options=style]{job->run(*session,options,destination);});
     phase=Exporting;
 }
@@ -468,12 +473,12 @@ void Studio::draw() {
         std::wstring details=review?(style.portrait?L"1080 × 1920":L"1920 × 1080"):L"1080p";
         details+=L"    ·    "+std::to_wstring(review?session->fps:fps)+L" fps    ·    MP4";
         if(!review) details+=L"    ·    ~14.4 GB / hour";
-        else if(exported) details+=L"    ·    Draft clears on close";
+        else if(exported) details+=keepDraft?L"    ·    Draft kept":L"    ·    Draft clears on close";
         ui.text({27,589,737,31},notice.empty()?details:notice,14,notice.empty()?ink:accent,true);
-        std::wstring lower=review?(exported?L"Export again or keep the draft below.":L"Export multiple versions from this recording."):
+        std::wstring lower=review?(exported?(keepDraft?L"Your local draft will be kept.":L"Export again or choose Keep draft before closing."):L"Export multiple versions from this recording."):
             shortcutOk?L"Record / pause    "+std::wstring(shortcuts[shortcut]):L"Set shortcuts using the settings menu.";
         ui.text({27,616,530,25},lower,13,muted);
-        if(exported && review) button({607,603,164,35},Drafts,L"Keep draft");
+        if(exported && review) button({607,603,164,35},Drafts,keepDraft?L"Draft kept":L"Keep draft",false,!keepDraft);
         button({790,596,224,46},review?Save:StartStop,review?L"Export MP4":L"Start recording",
                 true,review||(safe&&!armed),review?L"\uE74E":L"\uE7C8");
     }
@@ -497,7 +502,7 @@ void Studio::doAction(Action a) {
     case Pause: pause();return;
     case Settings: settings();return;
     case Drafts:
-        if(phase==Review) {exported=false;notice=L"Draft will be kept. Choose Yes when closing.";}
+        if(phase==Review) {keepDraft=true;notice=L"Draft will be kept on this PC.";}
         else chooseDraft();
         return;
     case Rate: {
@@ -613,7 +618,7 @@ void Studio::tick() {
             worker.join();
             phase=Review;
             if(!job->error.empty()) notice=job->error;
-            else if(job->progress==100) {exported=true;notice=L"Saved  ·  "+destination.filename().wstring()+L"   ·   Draft clears on close";}
+            else if(job->progress==100) {exported=true;notice=L"Saved  ·  "+destination.filename().wstring()+(keepDraft?L"":L"   ·   Draft clears on close");}
             else notice=L"Export cancelled. Your draft is intact.";
             job.reset();dirty=true;
         }else if(now>=paintAt) {paintAt=now+80000;dirty=true;}
@@ -623,30 +628,54 @@ void Studio::tick() {
         seek(target);
     }else if(validSource) {
         bool recording=phase==Recording;
-        if(recording && now>=sampleAt) {
+        if(recording && origin && now>=sampleAt) {
             session->pointer(mouse.sample(source,masks,now-origin));sampleAt=now+8000;
         }
-        const bool due=recording && now-origin>=session->timeAt(session->frames);
+        const bool due=recording && (!origin || now-origin>=session->timeAt(session->frames));
         if(due || (!recording && now>=pollAt)) {
             pollAt=now+33333;
             int64_t qpc=0;
-            if(capture.poll(raw,qpc)) {
+            bool fresh=false;
+            if(phase==Countdown || phase==Paused) capture.validate();
+            else fresh=capture.poll(raw,qpc);
+            if(fresh && !recording) {
                 if(!lastCapture) notice.clear();
                 lastCapture=qpc;
                 renderSafe();
-                if(compact()) dirty=false;
             }
             if(!capture.problem().empty()) {
                 auto reason=capture.problem();
                 if(compact()) stop();
-                closeSource();notice=reason;dirty=true;return;
+                if(phase==Setup) closeSource();
+                notice=reason;dirty=true;return;
             }
-            if(!safe && now-tickAt>5000000) throw std::runtime_error("No readable frames. Check permissions or select a different window.");
+            if(phase==Setup && !safe && now-tickAt>5000000) throw std::runtime_error("No readable frames. Check permissions or select a different window.");
             if(due) {
+                // A new capture pool and a QPC fence keep pre-roll and paused images
+                // out of both the video and the input track, even on a static desktop.
+                if(!origin) {
+                    if(!fresh || qpc<segmentBoundary) {
+                        raw.Reset();
+                        if(now-segmentBoundary>3000000) throw std::runtime_error("No fresh frame after starting capture.");
+                        return;
+                    }
+                    origin=std::min(now,qpc)-session->timeAt(session->frames);
+                    mouse.start(hwnd);
+                }
                 if(now-origin-session->timeAt(session->frames)>1500000) {
                     stop();notice=L"Encoder fell behind. Saved the completed portion. Try 30 fps.";return;
                 }
-                session->append(safe.Get());
+                // Keep old presentation slots on the previous protected frame.
+                // protect() reuses its target, so catch up before replacing it.
+                if(fresh) {
+                    const auto boundary=std::min(qpc,now)-origin-500000/fps;
+                    while(safe && session->timeAt(session->frames)<boundary)
+                        session->append(safe.Get());
+                    safe=renderer.protect(raw.Get(),masks,sourceW,sourceH);
+                    raw.Reset();
+                    lastCapture=qpc;
+                }
+                if(session->timeAt(session->frames)<=now-origin) session->append(safe.Get());
             }
         }
         if(phase==Countdown && now>=tickAt) start();
@@ -662,7 +691,7 @@ void Studio::fail(const std::wstring& message) {
     }
     if(phase==Setup) {
         try{mouse.stop();closeSource();}catch(...){}
-        if(session) {try {session->finish();} catch(...) {} session.reset();}
+        if(session) {try {if(!session->frames && session->writer) session->discard(); else session->finish();} catch(...) {} session.reset();}
     }
     notice=message;
 }
@@ -683,7 +712,7 @@ LRESULT Studio::message(UINT msg,WPARAM wp,LPARAM lp) {
         if(!inDialog && drag==NoDrag) doAction(wp==1?StartStop:Pause);
         return 0;
     case WM_INPUT:
-        if(phase==Recording){
+        if(phase==Recording && origin){
             int action=mouse.onInput(lp);
             if(action>0) session->pointer(mouse.sample(source,masks,clockUs()-origin,action));
         }
@@ -692,14 +721,22 @@ LRESULT Studio::message(UINT msg,WPARAM wp,LPARAM lp) {
         if(inDialog || phase==Exporting) break;
         if(wp==VK_ESCAPE){
             if(phase==Countdown) stop();
-            armed=false;ReleaseCapture();dirty=true;
+            if(drag==NewMask && selected>=0) {masks.pop_back();selected=int(masks.size())-1;}
+            if(drag==MoveMask || drag==ResizeMask) masks.at(selected)=original;
+            drag=NoDrag;armed=false;ReleaseCapture();
+            if(phase==Setup) renderSafe();
+            dirty=true;
         }else if(wp==VK_SPACE && phase==Review)doAction(Play);
         else if(wp==VK_DELETE && phase==Setup && drag==NoDrag) doAction(Remove);
         return 0;
     case WM_MOUSEMOVE:case WM_LBUTTONDOWN:
         if(!ready || inDialog) break;
         if(compact() && msg==WM_LBUTTONDOWN && GET_X_LPARAM(lp)/ui.scale<127) {
-            SendMessageW(hwnd,WM_NCLBUTTONDOWN,HTCAPTION,GetMessagePos());return 0;
+            barOffset={GET_X_LPARAM(lp),GET_Y_LPARAM(lp)};drag=MoveBar;SetCapture(hwnd);return 0;
+        }
+        if(drag==MoveBar) {
+            POINT p{};GetCursorPos(&p);
+            SetWindowPos(hwnd,nullptr,p.x-barOffset.x,p.y-barOffset.y,0,0,SWP_NOACTIVATE|SWP_NOSIZE|SWP_NOZORDER);return 0;
         }
         input(GET_X_LPARAM(lp)/ui.scale,GET_Y_LPARAM(lp)/ui.scale,msg==WM_LBUTTONDOWN);
         return 0;
