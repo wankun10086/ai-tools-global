@@ -13,3 +13,8 @@
 - 复现与影响：构建记录脚本初版在没有 `BUILD_LOG.md` 的历史上执行 `-Status`，Git 报 unknown revision，无法从 0 开始计数。首次在官网仓库复现，同一脚本的修复已同步。
 - 根因与修复：PowerShell 解析函数参数时消耗了裸 `--`。调用 Git 包装函数时将路径分隔符写成字符串 `'--'`。
 - 回归：在尚无构建日志的分支执行 `pwsh -File scripts/Build.ps1 -Status`，已验证显示 0/2。
+
+### 2026-12-12 | BUILD-002 | 已修复 | Windows 测试仓库换行符导致校验失败
+
+- 复现与影响：第一版隔离测试关闭了 Git 换行转换，Windows 生成的 CRLF 文件触发 `git diff --cached --check`，测试仓库首次提交中断。未影响产品构建。
+- 处理与回归：只在临时测试仓库设置 `core.autocrlf=input`。运行 `pwsh -File scripts/Test-Build.ps1` 检查首次启动、分支隔离、失败保留、断网补推和下一组计数。

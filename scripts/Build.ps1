@@ -76,7 +76,9 @@ try {
     Write-Host "$branch $($pending.Count)/2 pending"
     if ($PSCmdlet.ParameterSetName -eq 'Status') { return }
 
-    $expected = 'https://github.com/wankun10086/ai-tools-global.git'
+    $plan = Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'BuildPlan.psd1')
+    $expected = $plan.Origin
+    if (!$expected -or !$plan.Steps.Count) { throw 'Incomplete build plan.' }
     if ((Invoke-RepoGit remote get-url origin) -ne $expected -or
         ((Invoke-RepoGit remote get-url --push --all origin) -join '') -ne $expected) {
         throw 'Unexpected origin. Verify the repository before recording a build.'
@@ -86,7 +88,10 @@ try {
     Assert-ReviewedInputs
     $tree = Invoke-RepoGit write-tree
     $slot = $pending.Count + 1
-    Invoke-BuildStep 'Website build and link checks' 'npm' @('run','build')
+    foreach ($step in $plan.Steps) {
+        if ($step.Unless -and (Test-Path -LiteralPath $step.Unless)) { continue }
+        Invoke-BuildStep $step.Name $step.Program $step.Arguments
+    }
 
     Assert-ReviewedInputs
     if ((Invoke-RepoGit write-tree) -ne $tree -or (Invoke-RepoGit rev-parse HEAD) -ne $base -or

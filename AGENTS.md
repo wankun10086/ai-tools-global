@@ -9,6 +9,8 @@
 
 ## 每两次成功构建同步到 GitHub
 
+调整构建流程后，运行 `pwsh -File scripts/Test-Build.ps1` 验证失败处理、计数和重试。该测试仅使用临时本地仓库，不向 GitHub 推送。
+
 - 各仓库、各分支独立计数，跨会话保留。新增工具也采用同样的流程。每次更新先查 [BUG_LOG.md](BUG_LOG.md)，复核相关的历史问题。用 `pwsh -File scripts/Build.ps1 -Status` 查看进度。
 - 检查工作区和暂存区，只按路径暂存本次源码、配置、测试、文档及已脱敏的日志。复核 `git diff --cached` 和待推送的提交，排除密钥、环境文件、构建产物和无关改动。
 - 维护更新统一执行 `pwsh -File scripts/Build.ps1 -Message "说明本次改动或验证目的"`。构建和配套检查全通过算一次。失败不计数、不清零。子命令、单独测试、打包、部署和 CI 不重复计数。
