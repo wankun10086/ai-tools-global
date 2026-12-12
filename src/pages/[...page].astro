@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Film from '../components/Film.astro';
+import RecordingSamples from '../components/RecordingSamples.astro';
 import Actions from '../components/Actions.astro';
 import Catalog from '../components/Catalog.astro';
 import Changes from '../components/Changes.astro';
@@ -30,7 +31,8 @@ const labels:Record<string,string>={
 const heading= home || product ? data.name : labels[path];
 const title= home ? (zh?'Reedbench · Windows 实用工具':'Reedbench · Independent Windows tools') :
   (product ? data.name+' · '+copy.category+' · '+data.platform : heading)+' | Reedbench';
-const description = home || product ? copy.headline+' '+copy.description+' '+copy.cost :
+const description = home ? tools.map(t=>t.data.name+' · '+t.data[lang].summary).join(' ') :
+  product ? copy.headline+' '+copy.description+' '+copy.cost :
   heading + (zh?'。了解 Reedbench 的独立桌面工具。':'. Independent desktop software by Reedbench.');
 const schema=product ? {
   '@context':'https://schema.org','@type':'SoftwareApplication',name:data.name,
@@ -39,12 +41,12 @@ const schema=product ? {
   ...(feature.id==='terncue' && {offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}})
 } : undefined;
 ---
-<Layout {lang} {path} {title} {description} {schema}>
+<Layout {lang} {path} {title} {description} {schema} image={product?.data.image}>
   {(home || product) ? <>
     <section class="lead">
       <div class="intro">
-        <div class="eyebrow">{data.platform} <span>/</span> {copy.category}</div>
-        <h1>{data.name}</h1>
+        <div class:list={['eyebrow',{'compact':copy.category.length>12}]}>{data.platform} <span>/</span> {copy.category}</div>
+        <h1 class:list={{'long-name':data.name.length>8}}>{data.name}</h1>
         <p class="headline">{copy.headline}</p>
         <p class="desc">{copy.description}</p>
         <Actions tool={feature} {lang} />
@@ -68,10 +70,11 @@ const schema=product ? {
       </section>
     </>}
     {product && <>
-      <section class="section columns">
+      {feature.id==='demoframe' && <RecordingSamples {lang} />}
+      <section class="section columns" id="steps">
         <div>
-          <h2>{zh?'开始使用':'Getting started'}</h2>
-          <a class="textlink" href={release(feature)}>{zh?'发布记录':'Release notes'} · {data.version}</a>
+          <h2>{data.status==='private-beta' ? (zh?'使用步骤':'How it works') : (zh?'开始使用':'Getting started')}</h2>
+          {data.github && <a class="textlink" href={release(feature)}>{zh?'发布记录':'Release notes'} · {data.version}</a>}
         </div>
         <div>
           <ol>{copy.steps.map(step=><li>{step}</li>)}</ol>
@@ -95,7 +98,11 @@ const schema=product ? {
       </section>}
       <section class="section columns">
         <h2>{zh?'使用须知':'Before you start'}</h2>
-        <div>{copy.notes.map(note=><p>{note}</p>)}<a class="textlink" href={data.github+'/issues'}>{zh?'报告问题或建议':'Report an issue or suggest a feature'}</a></div>
+        <div>
+          {copy.notes.map(note=><p>{note}</p>)}
+          {data.github && <a class="textlink" href={data.github+'/issues'}>{zh?'报告问题或建议':'Report an issue or suggest a feature'}</a>}
+          {feature.id==='demoframe' && <a class="textlink" href={link(lang,'privacy/#demoframe')}>{zh?'草稿里保存了什么？':'What stays in a draft?'}</a>}
+        </div>
       </section>
     </>}
   </> : <article class="reading">

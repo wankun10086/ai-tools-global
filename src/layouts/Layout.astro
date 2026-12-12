@@ -3,8 +3,8 @@ import '@fontsource/libre-caslon-display/latin-400.css';
 import '@fontsource-variable/source-sans-3';
 import '../styles/site.css';
 import { link, root, langTag, languages, type Lang } from '../lib/site';
-interface Props { lang: Lang; path:string; title:string; description:string; schema?: Record<string, unknown>; }
-const {lang, path, title, description, schema} = Astro.props;
+interface Props { lang: Lang; path:string; title:string; description:string; image?:string; schema?: Record<string, unknown>; }
+const {lang, path, title, description, image='media/train.webp', schema} = Astro.props;
 const zh = lang === 'zh';
 const to = (p = '') => link(lang, p);
 const absolute = (path:string) => new URL(path, Astro.site).href;
@@ -31,7 +31,7 @@ const nav = [
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={absolute(to(path))} />
-    <meta property="og:image" content={absolute(root+'media/train.webp')} />
+    <meta property="og:image" content={absolute(root+image)} />
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,'\\u003c')} />}
   </head>
   <body>
@@ -55,8 +55,8 @@ const nav = [
         <a href={to('privacy/')}>{zh?'隐私政策':'Privacy'}</a>
         <a href={to('terms/')}>{zh?'使用条款':'Terms'}</a>
         <a href={root+'licenses.txt'}>{zh?'素材许可':'Licenses'}</a>
-        <a href="https://github.com/wankun10086/terncue/issues">{zh?'反馈与联系':'Contact'}</a>
-        <a href="https://github.com/wankun10086/terncue">GitHub</a>
+        <a href={to('about/#contact')}>{zh?'反馈与联系':'Contact'}</a>
+        <a href="https://github.com/wankun10086/terncue">{zh?'TernCue 源码':'TernCue on GitHub'}</a>
       </div>
     </footer>
     <script>

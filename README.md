@@ -17,9 +17,11 @@ npm run dev
 
 ## 上架与更新
 
-1. 先在产品公开仓库发布版本。桌面工具把安装包放到 GitHub Releases，使用固定文件名。需要验证 TernCue 下载时执行 `node scripts/check-release.mjs`，它会匿名读取 ZIP 并核对 SHA-256。
+1. 公开产品先在产品公开仓库发布版本。桌面工具把安装包放到 GitHub Releases，使用固定文件名。需要验证 TernCue 下载时执行 `node scripts/check-release.mjs`，它会匿名读取 ZIP 并核对 SHA-256。
 2. 在 `src/content/tools/` 复制一份 JSON，以英文小写短横线命名。填写双语用途、费用、安装说明、版本、日期和公开仓库，配图放在 `public/media/`。类型支持 desktop、extension、skill、mcp。没有安装包时省略 asset，项目 README 需要有 installation 锚点。
 3. 仅一款工具设置 featured。版本更新时把最新记录放到 changes 第一项，同步修改 version。首页、详情、更新、站点地图都会使用该资料，达到六款时显示搜索和分类。中英路径保持对应关系。
+
+邀请内测的工具可参考 `demoframe.json`，设置 `"status": "private-beta"`，省略 `github` 和 `asset`。页面和结构化数据会隐藏下载入口。DemoFrame 的双语介绍位于 `/tools/demoframe/` 和 `/zh/tools/demoframe/`。网站仅使用模拟数据样片的网页压缩版和界面图。原始样片、草稿和内测安装包留在本地。公开发布后将状态改为 `public`，补充公开仓库和版本文件名，并更新两种语言的内测说明。
 
 ## 部署
 

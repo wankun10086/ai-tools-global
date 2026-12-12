@@ -1,5 +1,5 @@
 ---
-import {link, productPath, formatted, type Tool, type Lang} from '../lib/site';
+import {betaLabel, link, productPath, formatted, release, type Tool, type Lang} from '../lib/site';
 interface Props { lang:Lang; tools:Tool[]; compact?:boolean; }
 const {lang,tools,compact}=Astro.props;
 const changes = tools.flatMap(tool=>tool.data.changes.map(change=>({tool,change})))
@@ -9,7 +9,10 @@ const changes = tools.flatMap(tool=>tool.data.changes.map(change=>({tool,change}
   {changes.slice(0,compact?3:undefined).map(({tool,change})=>
     <li>
       <time datetime={change.date}>{formatted(change.date,lang)}</time>
-      <div><a href={link(lang,productPath(tool))}>{tool.data.name}</a> <a class="version" href={tool.data.github+'/releases/tag/'+change.version}>{change.version}</a>
+      <div><a href={link(lang,productPath(tool))}>{tool.data.name}</a>
+        {tool.data.github
+          ? <a class="version" href={release(tool,change.version)}>{change.version}</a>
+          : <span class="version">{change.version} · {betaLabel(lang)}</span>}
         <p>{change[lang]}</p></div>
     </li>
   )}

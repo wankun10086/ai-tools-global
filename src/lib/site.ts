@@ -6,10 +6,14 @@ export const langTag = (lang: Lang) => lang === 'zh' ? 'zh-Hans' : 'en';
 export const root = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 export const link = (lang: Lang, path = '') => root + (lang === 'zh' ? 'zh/' : '') + path;
 export const productPath = (tool: Tool) => 'tools/' + tool.id + '/';
-export const release = (tool: Tool) => tool.data.github + '/releases/tag/' + tool.data.version;
-export const download = (tool: Tool) => tool.data.asset
-  ? tool.data.github + '/releases/download/' + tool.data.version + '/' + tool.data.asset
-  : tool.data.github + '#installation';
+export const betaLabel = (lang: Lang) => lang === 'zh' ? '邀请内测' : 'Private beta';
+export const release = (tool: Tool, version = tool.data.version) =>
+  tool.data.github && tool.data.github + '/releases/tag/' + version;
+export function download({data}: Tool) {
+  if (!data.github) return undefined;
+  return data.asset ? data.github + '/releases/download/' + data.version + '/' + data.asset
+    : data.github + '#installation';
+}
 export const formatted = (day:string, lang:Lang) => new Date(day).toLocaleDateString(
   lang === 'zh' ? 'zh-CN' : 'en-GB', { day:'numeric', month:'short', year:'numeric', timeZone:'UTC' });
 export async function catalog() {

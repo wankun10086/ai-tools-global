@@ -1,0 +1,37 @@
+---
+import { root, type Lang } from '../lib/site';
+interface Props {lang: Lang}
+const zh = Astro.props.lang==='zh';
+const clips = [
+  {format:'landscape', label:zh?'横屏 · 点击时放大':'Landscape · Zoom on click', ratio:'16:9', width:1280, height:720},
+  {format:'portrait', label:zh?'竖屏 · 跟随鼠标':'Portrait · Follow cursor', ratio:'9:16', width:720, height:1280}
+];
+---
+<section class="section" id="demo" aria-labelledby="sample-title">
+  <h2 id="sample-title">{zh?'一次录制，两种画幅':'One take, two formats'}</h2>
+  <p>{zh?'点击「30D」时，横屏画面放大图表，竖屏画面则跟着鼠标移动。':'Watch the cursor select “30D”. The landscape video zooms in on the chart. The portrait crop moves to keep the pointer in view.'}</p>
+  <p class="cost">{zh?'每段 6 秒 · 无声 · 使用模拟数据':'6 seconds each · Silent · Sample data'}</p>
+  <div class="samples">
+    {clips.map(({format,label,ratio,width,height})=>
+      <figure>
+        <video controls playsinline preload="none" width={width} height={height} aria-label={label}
+          poster={root+'media/demoframe-'+format+'.webp'} style={{aspectRatio:width+'/'+height}}>
+          <source src={root+'media/demoframe-'+format+'.mp4'} type="video/mp4" />
+        </video>
+        <figcaption><span>{label}</span><span class="timing">{ratio}</span></figcaption>
+      </figure>
+    )}
+  </div>
+</section>
+<style>
+  h2 {text-wrap:balance}
+  h2:lang(zh-Hans) {word-break:keep-all;overflow-wrap:anywhere}
+  .cost {margin-top:.45em;max-width:none}
+  .samples {display:grid;grid-template-columns:256fr 81fr;gap:1.3em;margin-top:1.2em}
+  figure {min-width:0}
+  figcaption {gap:.6em}
+  @media (max-width:900px) {
+    .samples {grid-template-columns:1fr}
+    figure:last-child {width:min(100%,360px);justify-self:center}
+  }
+</style>

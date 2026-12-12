@@ -12,7 +12,19 @@ test('Published content has unique slugs, complete translations and one lead',()
     assert.match(t.zh.description,/[\u4e00-\u9fff]/);
     assert.equal(t.version,t.changes[0].version);
     assert.equal(new Set(t.changes.map(c=>c.version)).size,t.changes.length);
-    assert.match(t.github,/^https:\/\/github\.com\/[^/]+\/[^/]+$/);
+    if(t.status==='private-beta') {
+      assert.equal(t.github,undefined);
+      assert.equal(t.asset,undefined);
+    } else {
+      assert.match(t.github,/^https:\/\/github\.com\/[^/]+\/[^/]+$/);
+    }
+  }
+});
+test('Both DemoFrame orientations have web video and poster assets',()=>{
+  for(const format of ['landscape','portrait']) {
+    const path='public/media/demoframe-'+format;
+    assert.equal(readFileSync(path+'.mp4').toString('ascii',4,8),'ftyp');
+    assert.equal(readFileSync(path+'.webp').toString('ascii',8,12),'WEBP');
   }
 });
 test('Bilingual sample keeps cue numbers, timestamps and original text',()=>{

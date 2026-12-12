@@ -1,4 +1,4 @@
-// Publish compiled, public, zero-price project documentation only. Never check out site source in the public repository.
+// Publish the static Reedbench preview only. Never check out site source in the public repository.
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -37,7 +37,7 @@ cpSync('dist',temp,{recursive:true,filter:p=>!p.endsWith('_headers')});
 writeFileSync(join(temp,'.nojekyll'),'');
 run('add','--all');
 if(run('status','--porcelain')) {
-  run('commit','-m','Preview the free TernCue documentation');
+  run('commit','-m','Update bilingual Reedbench tool previews');
   run('push','origin','gh-pages');
 }
 assert.equal(run('rev-parse','HEAD'),run('ls-remote','origin',pages).split(/\s/)[0]);

@@ -1,6 +1,6 @@
 ---
 import arrow from '@phosphor-icons/core/assets/regular/arrow-up-right.svg?url';
-import { link, productPath, type Lang, type Tool } from '../lib/site';
+import { betaLabel, link, productPath, type Lang, type Tool } from '../lib/site';
 interface Props { lang: Lang; tools:Tool[] }
 const {tools,lang} = Astro.props;
 const zh=lang==='zh';
@@ -19,7 +19,8 @@ const kinds={ desktop:zh?'桌面应用':'Desktop', extension:zh?'插件':'Extens
   <ul>
     {tools.map(t=><li data-kind={t.data.type} data-terms={[t.data.name, t.data[lang].category, t.data[lang].summary, t.data.platform].join(' ')}>
       <a class="tool-row" href={link(lang,productPath(t))}>
-        <strong>{t.data.name}</strong><span>{t.data[lang].summary}</span><span>{t.data.platform}</span>
+        <strong>{t.data.name}</strong><span>{t.data[lang].summary}</span>
+        <span>{t.data.platform}{t.data.status==='private-beta' && <small class="beta">{betaLabel(lang)}</small>}</span>
         <span class="more">{zh?'查看详情':'View details'}<img alt="" src={arrow} width="22" height="22" /></span>
       </a>
     </li>)}

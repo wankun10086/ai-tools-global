@@ -1,0 +1,49 @@
+{
+  "name": "DemoFrame",
+  "type": "desktop",
+  "platform": "Windows 11",
+  "status": "private-beta",
+  "version": "v0.1.0",
+  "published": "2026-12-12",
+  "image": "media/demoframe.webp",
+  "en": {
+    "category": "Screen recorder",
+    "summary": "Screen recording with cursor tracking and privacy masks.",
+    "headline": "Follow each click. Keep private details out of view.",
+    "description": "Record a window or display. DemoFrame masks the areas you mark before saving and follows your cursor when you export.",
+    "cost": "Private beta · By invitation only.",
+    "steps": [
+      "Choose a window or one display. Start with sample data and close any notifications that could appear in the recording.",
+      "Select Add mask and draw up to three rectangles over fixed details, such as an account name. Use a solid mask for private text.",
+      "Select Start recording. After the three-second countdown, walk through your demo. Stop, check the framing and export a landscape or portrait 1080p MP4."
+    ],
+    "notes": [
+      "Use Windows 11 x64 with HDR turned off. Recording and export work offline. This version records no audio or webcam video.",
+      "Masks stay where you draw them. DemoFrame does not detect sensitive text or follow it as you scroll. Blur may leave text readable. Check the whole video before sharing."
+    ]
+  },
+  "zh": {
+    "category": "录屏工具",
+    "summary": "鼠标跟随录屏，选区自动打码。",
+    "headline": "镜头跟着鼠标走，框选区域自动打码。",
+    "description": "录制窗口或单个屏幕，保存前自动遮挡你框选的账号等信息。同一份录制可导出横屏教程和竖屏短片。",
+    "cost": "邀请内测中，暂未开放下载。",
+    "steps": [
+      "选择一个窗口或一块屏幕。先用模拟数据试录，关闭可能弹出的通知。",
+      "点击「Add mask」，在预览中框选账号名等位置固定的信息，最多可选三处。敏感文字建议用纯色遮挡。",
+      "点击「Start recording」，倒计时三秒后开始演示。停止后检查构图，导出横屏或竖屏的 1080p MP4 视频。"
+    ],
+    "notes": [
+      "支持 Windows 11 x64，请关闭 HDR。录制和导出都在本机完成，当前版本不录音，也不采集摄像头画面。",
+      "打码区域固定在框选位置，不会自动识别敏感文字，也不会随滚动追踪内容。模糊处理后文字仍可能可辨，分享前请完整回看。"
+    ]
+  },
+  "changes": [
+    {
+      "date": "2026-12-12",
+      "version": "v0.1.0",
+      "en": "Record locally, mask up to three areas and export the same take in landscape or portrait.",
+      "zh": "支持本地录屏、最多三处固定区域打码，同一份录制可导出横竖两版。"
+    }
+  ]
+}

@@ -11,7 +11,21 @@ const outputs = readdirSync(dist, {recursive:true,withFileTypes:true})
 const paths = new Set(outputs);
 let links = 0;
 const html = outputs.filter(f=>f.endsWith('.html'));
-assert(html.length>=14,'Missing translated pages');
+const products = readdirSync('src/content/tools').filter(f=>f.endsWith('.json')).map(file=>({
+  id:file.slice(0,-5), ...JSON.parse(readFileSync(join('src/content/tools',file),'utf8'))
+}));
+for(const prefix of ['', 'zh/']) {
+  const home = load(readFileSync(join(dist,prefix,'index.html'),'utf8'));
+  const updates = load(readFileSync(join(dist,prefix,'updates/index.html'),'utf8'));
+  for(const {id} of products) {
+    const path=prefix+'tools/'+id+'/';
+    assert(paths.has(path+'index.html'),path);
+    const link='a[href="'+base+path+'"]';
+    assert.equal(home('#tools '+link).length,1,'Missing from catalog: '+path);
+    assert(updates('.changes '+link).length,'Missing from updates: '+path);
+  }
+}
+assert(html.length>=2*(6+products.length),'Missing translated pages');
 assert(paths.has('sitemap-index.xml') && paths.has('robots.txt'));
 for (const path of outputs) {
   assert(!/(^|\/)(\.env|\.git|docs\/|src\/|node_modules\/)|\.(?:map|cs|md|ts|json|csv|ps1)$/i.test(path), 'Unexpected artifact: '+path);
@@ -26,9 +40,27 @@ for (const path of outputs) {
   assert.equal($('[data-switch]').length,2,path);
   if (process.env.INDEX_SITE !== 'true') assert.equal($('meta[name=robots]').attr('content'),'noindex',path);
   if (path.includes('tools/')) {
+    const tool = products.find(t=>path.endsWith('tools/'+t.id+'/index.html'));
+    assert(tool,path);
     const schema = JSON.parse($('script[type="application/ld+json"]').text());
-    assert.equal(schema.downloadUrl,$('.download').attr('href'));
+    assert.equal(schema.name,tool.name);
+    assert.equal($('meta[property="og:image"]').attr('content'),location.origin+base+tool.image);
+    if(tool.status==='private-beta') {
+      assert(!('downloadUrl' in schema || 'offers' in schema),path);
+      assert.equal($('main .download, main a[href*="github.com"], main [download]').length,0,path);
+    } else {
+      assert(schema.downloadUrl.startsWith(tool.github),path);
+      assert.equal(schema.downloadUrl,$('.download').attr('href'));
+    }
+    if(tool.id==='demoframe') {
+      if(tool.status==='private-beta') assert($('a.primary[href$="#demo"]').length,path);
+      for(const format of ['landscape','portrait']) {
+        const file=base+'media/demoframe-'+format;
+        assert.equal($('#demo video[controls][poster="'+file+'.webp"] source[src="'+file+'.mp4"]').length,1,path);
+      }
+    }
   }
+  assert(!output.includes('ai-tools-global') && !output.includes('undefined/'),path);
   assert(!output.includes('localhost:4321') || location.hostname==='localhost',path+' contains a development address');
   for (const el of $('a, img, link, script[src], video, source, track')) {
     for (const val of [$(el).attr('href'),$(el).attr('src'),$(el).attr('poster'), ...($(el).attr('srcset')||'').split(',').map(s=>s.trim().split(' ')[0])]) {

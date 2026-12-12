@@ -1,15 +1,24 @@
 ---
 import arrow from '@phosphor-icons/core/assets/regular/arrow-up-right.svg?url';
 import save from '@phosphor-icons/core/assets/regular/download-simple.svg?url';
+import play from '@phosphor-icons/core/assets/regular/play.svg?url';
 import github from 'simple-icons/icons/github.svg?url';
-import { download, type Lang, type Tool } from '../lib/site';
+import { download, link, productPath, type Lang, type Tool } from '../lib/site';
 interface Props { lang: Lang; tool: Tool }
 const {tool,lang}=Astro.props;
 const zh = lang==='zh';
+const hasSamples = tool.id==='demoframe';
+const section = hasSamples ? '#demo' : '#steps';
+const target = Astro.url.pathname === link(lang,productPath(tool)) ? section : link(lang,productPath(tool))+section;
 const label = tool.data.asset ? (zh?'下载 '+tool.data.platform+' 版':'Get for '+tool.data.platform) : (zh?'安装说明':'Installation guide');
 ---
 <div class="actions">
-  <a class="download" href={download(tool)}><img src={save} width="28" height="28" alt="" />{label}</a>
-  <a class="github" href={tool.data.github}><img src={github} width="27" height="27" alt="" /><span>GitHub</span><img width="23" height="23" src={arrow} alt=""/></a>
+  {tool.data.github ? <>
+    <a class="primary download" href={download(tool)}><img src={save} width="28" height="28" alt="" />{label}</a>
+    <a class="github" href={tool.data.github}><img src={github} width="27" height="27" alt="" /><span>GitHub</span><img width="23" height="23" src={arrow} alt=""/></a>
+  </> : <a class="primary" href={target}>
+    <img src={hasSamples ? play : arrow} width="28" height="28" alt="" />
+    {hasSamples ? (zh?'观看录屏样片':'Watch samples') : (zh?'了解用法':'How it works')}
+  </a>}
   <p class="cost">{tool.data[lang].cost}</p>
 </div>
