@@ -1,12 +1,36 @@
-# AI 工具出海
+# Reedbench · AI 工具出海
 
-面向海外用户的 AI 工具项目。
+独立工具官网，默认英文，在 `/zh/` 提供简体中文。官网使用 Astro、TypeScript 和内容集合，编译输出到 `dist/`。首款公开软件的源码、MIT 许可和下载包见 [TernCue](https://github.com/wankun10086/terncue)。公开站点不需要模型密钥。
 
 ## 本地开发
+
+使用 `.node-version` 中的 Node 版本和 npm。
 
 ```sh
 git clone https://github.com/wankun10086/ai-tools-global.git
 cd ai-tools-global
+npm ci
+npm run dev
 ```
 
-项目目前处于初始化阶段。请将本地密钥保存在 `.env` 或 `.env.local` 中，提交 `.env.example` 时仅填写示例值。
+访问 [本地首页](http://127.0.0.1:4321/)。执行 `npm test` 校验样例和内容，`npm run check` 检查类型。执行 `npm run build` 生成静态站并检查每一页的内部链接、语言、下载入口与搜索元数据。遵守 [提交规则](AGENTS.md)，每次构建后立即提交本次改动并推送，核对 HEAD 与远程分支。不要提交密钥、编译目录和无关文件。
+
+## 上架与更新
+
+1. 先在产品公开仓库发布版本。桌面工具把安装包放到 GitHub Releases，使用固定文件名。需要验证 TernCue 下载时执行 `node scripts/check-release.mjs`，它会匿名读取 ZIP 并核对 SHA-256。
+2. 在 `src/content/tools/` 复制一份 JSON，以英文小写短横线命名。填写双语用途、费用、安装说明、版本、日期和公开仓库，配图放在 `public/media/`。类型支持 desktop、extension、skill、mcp。没有安装包时省略 asset，项目 README 需要有 installation 锚点。
+3. 仅一款工具设置 featured。版本更新时把最新记录放到 changes 第一项，同步修改 version。首页、详情、更新、站点地图都会使用该资料，达到六款时显示搜索和分类。中英路径保持对应关系。
+
+## 部署
+
+**Cloudflare Pages** 是正式站首选。导入此私有仓库，仅授权需要的仓库，选择 main、构建命令 `npm run build`、输出目录 `dist`，Node 版本按 `.node-version`。不填 SITE_URL 时使用 Cloudflare 提供的 CF_PAGES_URL。所有预览页默认 noindex，但持链接者仍可访问。不要在 public 目录放入内部材料。
+
+绑定自有域名后再在生产环境设置 `SITE_URL=https://实际域名/` 和 `INDEX_SITE=true`，核验 canonical、语言对应地址及 sitemap-index.xml，再启用 Cloudflare Web Analytics 和 Search Console。部署前更新隐私披露。预览环境继续禁用索引。
+
+**免费工具临时预览** 使用 TernCue 的 gh-pages 分支，只放编译结果，禁止在此预览站收款或部署后台。使用 PowerShell 设置 `$env:SITE_URL='https://wankun10086.github.io/terncue/'`，保持 INDEX_SITE 未设置。构建、提交并核对主分支后，运行 `node scripts/publish-preview.mjs`。该脚本只推送静态预览分支，不写入 TernCue 的 main。切回本地开发前删除当前进程的 SITE_URL 环境变量。
+
+## 资料
+
+- [首发执行手册](docs/launch/README.md) · [英文访谈与渠道素材](docs/launch/fieldwork.md) · [指标模板](docs/launch/metrics.csv)
+- [设计复核](design-qa.md) · [41 秒演示](public/media/TernCue-demo.mp4)
+- 字体为 Libre Caslon Display 和 Source Sans 3，使用 Fontsource 自托管。图标来自 Phosphor 与 Simple Icons。火车场景及芦苇标志为本项目生成素材，软件界面来自 TernCue。

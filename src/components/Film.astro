@@ -1,0 +1,41 @@
+---
+import { root, type Lang } from '../lib/site';
+interface Props { lang: Lang; }
+const zh=Astro.props.lang==='zh';
+---
+<figure class="film" aria-label={zh?'字幕效果预览':'Subtitle comparison'}>
+  <div class="still">
+    <img width="1586" height="992" src={root+'media/train.webp'} srcset={root+'media/train-sm.webp 820w, '+root+'media/train.webp 1586w'} sizes="(max-width: 760px) 100vw, (max-width: 1350px) 62vw, 832px" fetchpriority="high" alt={zh?'一列红色火车穿过雾中的山谷':'A red train crosses a river in a misty valley'} />
+    <div class="subtitles" aria-live="polite" aria-atomic="true">
+      <span lang="en">The last train crosses at dusk.</span>
+      <span lang="zh-Hans" id="translation">末班车在黄昏时驶过。</span>
+    </div>
+  </div>
+  <figcaption>
+    <span class="timing">00:01:24,000 <span>→</span> 00:01:27,000</span>
+    <div role="group" aria-label={zh?'字幕模式':'Subtitle mode'}>
+      <button data-mode="original" aria-pressed="false" aria-controls="translation">{zh?'原文':'Original'}</button>
+      <span aria-hidden="true">/</span>
+      <button data-mode="bilingual" aria-pressed="true" aria-controls="translation">{zh?'双语':'Bilingual'}</button>
+    </div>
+  </figcaption>
+</figure>
+<script>
+  const translation = document.getElementById('translation');
+  const controls = document.querySelectorAll<HTMLButtonElement>('button[data-mode]');
+  function setMode(original:boolean) {
+    if (!translation) return;
+    translation.hidden=original;
+    for (const control of controls) {
+      control.setAttribute('aria-pressed',String((control.dataset.mode==='original')===original));
+    }
+  }
+  setMode(new URL(location.href).searchParams.get('mode')==='original');
+  for (const control of controls) control.addEventListener('click', ()=>{
+    const original=control.dataset.mode==='original';
+    setMode(original);
+    const url = new URL(location.href);
+    if(original) url.searchParams.set('mode','original'); else url.searchParams.delete('mode');
+    history.replaceState(null,'',url);
+  });
+</script>

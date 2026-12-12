@@ -20,3 +20,10 @@ coverage/
 .vscode/
 .DS_Store
 Thumbs.db
+.astro/
+.assets-temp/
+.preview/
+.wrangler/
+.dev.vars*
+.local/
+test-results/

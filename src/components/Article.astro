@@ -1,0 +1,50 @@
+---
+import {link,root,type Lang} from '../lib/site';
+interface Props {lang: Lang; path:string;}
+const {lang,path}=Astro.props;
+const zh=lang==='zh';
+const issues='https://github.com/wankun10086/terncue/issues';
+---
+<div class="prose">
+  {path==='about/' && <>
+    <p>{zh?'Reedbench 是一家独立软件工作室，为创作者制作小巧、实用的 Windows 工具。':'Reedbench is an independent software studio building small Windows tools for creators.'}</p>
+    <h2>{zh?'从三行字幕开始':'Three lines of subtitles'}</h2>
+    <p>{zh?'改动一句对白后，已经校好的字幕还能保留吗？我们从这个问题开始，先把最基础的一步做好，让译文和原来的每个时间码对齐。':'When you change a line of dialogue, how much editing do you have to redo? We started with a small part of that problem. TernCue ties each translation to the timing in the original file.'}</p>
+    <p>{zh?'你可以先打开内置样例，再决定是否接入自己的模型服务。免费版源代码和版本记录都在 GitHub 上公开。':'Try the built-in sample before connecting a model. You can inspect the source and release history on GitHub.'}</p>
+    <a href={link(lang,'tools/terncue/')}>{zh?'了解 TernCue':'Explore TernCue'}</a>
+    <h2>{zh?'反馈与联系':'Talk to us'}</h2>
+    <p>{zh?'经常为系列视频改字幕？欢迎分享最费时间的步骤。请只提供虚构的例句，避免在公开讨论中上传私有字幕或 API 密钥。':'If you revise subtitles for a series, tell us which step takes longest. Please use made-up examples. Issues are public, so keep private transcripts and API keys out of them.'}</p>
+    <a href={issues}>{zh?'在 GitHub 反馈':'Share feedback on GitHub'}</a>
+  </>}
+  {path==='privacy/' && <>
+    <p>{zh?'更新于 2026 年 12 月 12 日':'Updated 12 December 2026'}</p>
+    <h2>{zh?'浏览本站':'On this website'}</h2>
+    <p>{zh?'网站的字幕示例在浏览器内切换，无需注册、上传文件或填写密钥。托管方可能处理访问所需的 IP 地址、浏览器信息和请求日志。下载和反馈链接会打开 GitHub。':'The subtitle comparison runs in your browser. No upload, account or API key is needed. The hosting provider may process your IP address, browser details and request logs to serve the site. Downloads and feedback use GitHub.'}</p>
+    <h2>{zh?'使用 TernCue':'In TernCue'}</h2>
+    <p>{zh?'样例可以离线查看。对自己的文件发起翻译时，应用会将字幕文本与条目标识发送至你选择的服务，并用你的密钥完成身份验证。请先确认服务商地址、数据保留政策和计费方式。':'The sample works offline. When you request a translation, TernCue sends subtitle text and cue identifiers to the provider you select and authenticates with your key. Check the destination, retention policy and charges before you proceed.'}</p>
+    <p>{zh?'应用不会将密钥持久保存，也不会将原始文件转交给 Reedbench。你导出的文件由你在本地管理。':'The app does not persist your API key or relay your files through Reedbench. You control your exported files on your own computer.'}</p>
+    <p><a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">{zh?'GitHub 隐私声明':'GitHub privacy statement'}</a> · <a href={issues}>{zh?'联系我们':'Contact'}</a></p>
+  </>}
+  {path==='terms/' && <>
+    <p>{zh?'更新于 2026 年 12 月 12 日':'Updated 12 December 2026'}</p>
+    <h2>{zh?'软件与内容':'Software and content'}</h2>
+    <p>{zh?'TernCue 免费版依照公开仓库内的 MIT 许可证提供。请只处理你有权使用且有权发给模型服务商的内容。':'The free edition of TernCue is distributed under the MIT license in its public repository. Only process content you have permission to use and share with your provider.'}</p>
+    <p>{zh?'应用免费。外部模型的用量、服务条款和计费由你与服务商约定。本站当前不收取软件费用或提供订阅。':'The app is free. Your model provider sets its own terms and usage fees. This website currently sells no subscriptions or paid licenses.'}</p>
+    <h2>{zh?'发布前请检查':'Review before publishing'}</h2>
+    <p>{zh?'模型生成的翻译可能有误。请保留原件，复核人名、术语和时间轴。Reedbench 独立开发，与所提到的模型服务商没有隶属关系。':'Model translations may contain mistakes. Keep an original copy and check names, terminology and timing. Reedbench is independent of the model providers named here.'}</p>
+    <a href="https://github.com/wankun10086/terncue">{zh?'查看源码及许可证':'Source and license'}</a>
+  </>}
+  {path==='guides/translate-srt/' && <>
+    <p>{zh?'用三条火车字幕练习。只需要一个 UTF-8 编码的 SRT 文件，无需上传视频。':'Try three lines from a train journey. All you need is a UTF-8 SRT file. The video stays on your computer.'}</p>
+    <div class="linklist"><a href={root+'samples/last-train.srt'} download>{zh?'下载原文':'Download original SRT'}</a><a href={root+'samples/last-train.bilingual.srt'} download>{zh?'下载双语示例':'Download bilingual SRT'}</a></div>
+    <h2>{zh?'1. 对照原文与译文':'1. Compare the two files'}</h2>
+    <p>{zh?'用文本编辑器打开这两个文件。找到第 2 条，双语文件只在原文下方多出一行中文。':'Open both files in a text editor. Find cue 2. The bilingual version adds a Chinese line directly below the English text.'}</p>
+    <pre lang="en">{'2\n00:01:24,000 --> 00:01:27,000\nThe last train crosses at dusk.\n末班车在黄昏时驶过。'}</pre>
+    <h2>{zh?'2. 在 Windows 上翻译':'2. Translate on Windows'}</h2>
+    <p><a href={link(lang,'tools/terncue/')}>{zh?'获取 TernCue':'Get TernCue'}</a>{zh?'，解压后打开内置样例。准备好后导入自己的文件，选择目标语言。使用 DeepSeek 时，在应用中填写自己的密钥。自定义接口需要支持 Chat Completions。':' and extract the ZIP. Open the built-in sample, then try your own file. Choose a language. For DeepSeek, enter your key in the app. A custom endpoint must support Chat Completions.'}</p>
+    <p>{zh?'检查目标地址后发起翻译。密钥和请求会直接发给所选的服务，可能产生费用。遇到限制时检查余额和模型名，再重试失败部分。':'Verify the destination before translating. Requests and your key go directly to the selected service and usage may cost money. If a request fails, check your quota and model name before retrying.'}</p>
+    <h2>{zh?'3. 验证时间轴':'3. Check the timing'}</h2>
+    <p>{zh?'另存为新文件。比较首尾两条的时间码和总条数，再把字幕导入剪辑软件，检查第 84 秒是否出现火车这句对白。用于 YouTube 时请使用无样式的 UTF-8 纯文本。':'Save the output to a new file. Compare the first and last timestamps and the number of cues. In the sample, the train line should appear at 84 seconds. For YouTube, use plain UTF-8 text without styling.'}</p>
+    <a href={'https://support.google.com/youtube/answer/2734698?hl='+(zh?'zh-Hans':'en')}>{zh?'YouTube 字幕格式说明':'YouTube caption formats'}</a>
+  </>}
+</div>

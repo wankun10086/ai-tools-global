@@ -1,0 +1,16 @@
+---
+import {link, productPath, formatted, type Tool, type Lang} from '../lib/site';
+interface Props { lang:Lang; tools:Tool[]; compact?:boolean; }
+const {lang,tools,compact}=Astro.props;
+const changes = tools.flatMap(tool=>tool.data.changes.map(change=>({tool,change})))
+  .sort((a,b)=>b.change.date.localeCompare(a.change.date));
+---
+<ul class="changes">
+  {changes.slice(0,compact?3:undefined).map(({tool,change})=>
+    <li>
+      <time datetime={change.date}>{formatted(change.date,lang)}</time>
+      <div><a href={link(lang,productPath(tool))}>{tool.data.name}</a> <a class="version" href={tool.data.github+'/releases/tag/'+change.version}>{change.version}</a>
+        <p>{change[lang]}</p></div>
+    </li>
+  )}
+</ul>
