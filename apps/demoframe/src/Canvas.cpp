@@ -8,6 +8,22 @@ Box Box::fit(float ratio) const {
 }
 void Canvas::init(HWND window,ID3D11Device* device) {
     hwnd=window;
+    ComPtr<ID2D1Factory1> f;
+    check(D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED,f.GetAddressOf()),"Create drawing factory");
+    check(DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED,__uuidof(IDWriteFactory),
+        reinterpret_cast<IUnknown**>(fonts.GetAddressOf())),"Load fonts");
+    // The source picker has no video. Leave the GPU and the encoder asleep
+    // until someone actually selects a source or opens a local recording.
+    if(!device) {
+        RECT r{};GetClientRect(window,&r);
+        auto opts=D2D1::RenderTargetProperties(D2D1_RENDER_TARGET_TYPE_SOFTWARE);
+        auto view=D2D1::HwndRenderTargetProperties(window,D2D1::SizeU(r.right,r.bottom));
+        check(f->CreateHwndRenderTarget(opts,view,&idle),"Create lightweight picker");
+        dc=idle;
+        dc->SetDpi(96,96);
+        check(dc->CreateSolidColorBrush(D2D1::ColorF(ink),&brush),"Create picker brush");
+        return;
+    }
     ComPtr<IDXGIDevice> gd; check(device->QueryInterface(IID_PPV_ARGS(&gd)),"Access graphics device");
     ComPtr<IDXGIAdapter> adapter; check(gd->GetAdapter(&adapter),"Access adapter");
     ComPtr<IDXGIFactory2> factory; check(adapter->GetParent(IID_PPV_ARGS(&factory)),"Create surface factory");
@@ -18,27 +34,29 @@ void Canvas::init(HWND window,ID3D11Device* device) {
     desc.BufferCount=2; desc.SwapEffect=DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL;
     check(factory->CreateSwapChainForHwnd(device,hwnd,&desc,nullptr,nullptr,&chain),"Create preview window");
     factory->MakeWindowAssociation(hwnd,DXGI_MWA_NO_ALT_ENTER);
-    ComPtr<ID2D1Factory1> f;
-    check(D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED,f.GetAddressOf()),"Create drawing factory");
     ComPtr<ID2D1Device> dd;
     check(f->CreateDevice(gd.Get(),&dd),"Create drawing device");
-    check(dd->CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE,&dc),"Create drawing context");
+    check(dd->CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE,&gpu),"Create drawing context");
+    dc=gpu;
     check(dc->CreateSolidColorBrush(D2D1::ColorF(ink),&brush),"Create brush");
-    check(DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED,__uuidof(IDWriteFactory),
-        reinterpret_cast<IUnknown**>(fonts.GetAddressOf())),"Load fonts");
 }
 void Canvas::begin(float designWidth) {
     RECT r{}; GetClientRect(hwnd,&r);
-    if(!target || width!=r.right || height!=r.bottom){
+    if(idle) {
+        if(width!=r.right || height!=r.bottom) {
+            width=std::max(1L,r.right);height=std::max(1L,r.bottom);
+            check(idle->Resize({UINT(width),UINT(height)}),"Resize picker");
+        }
+    } else if(!target || width!=r.right || height!=r.bottom){
         width=std::max(1L,r.right); height=std::max(1L,r.bottom);
-        dc->SetTarget(nullptr);target.Reset();
+        gpu->SetTarget(nullptr);target.Reset();
         check(chain->ResizeBuffers(0,width,height,DXGI_FORMAT_UNKNOWN,0),"Resize window");
         ComPtr<IDXGISurface> surface;
         check(chain->GetBuffer(0,IID_PPV_ARGS(&surface)),"Access preview surface");
         auto prop=D2D1::BitmapProperties1(D2D1_BITMAP_OPTIONS_TARGET|D2D1_BITMAP_OPTIONS_CANNOT_DRAW,
             D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM,D2D1_ALPHA_MODE_IGNORE));
-        check(dc->CreateBitmapFromDxgiSurface(surface.Get(),&prop,&target),"Create preview target");
-        dc->SetTarget(target.Get());
+        check(gpu->CreateBitmapFromDxgiSurface(surface.Get(),&prop,&target),"Create preview target");
+        gpu->SetTarget(target.Get());
     }
     scale=width/designWidth;
     dc->BeginDraw();
@@ -46,7 +64,8 @@ void Canvas::begin(float designWidth) {
     dc->Clear(D2D1::ColorF(page));
 }
 void Canvas::present(){
-    check(dc->EndDraw(),"Draw preview");check(chain->Present(0,0),"Present preview");
+    check(dc->EndDraw(),"Draw preview");
+    if(chain) check(chain->Present(0,0),"Present preview");
 }
 void Canvas::fill(Box r,Color c,float radius,float alpha) {
     brush->SetColor(D2D1::ColorF(c,alpha));
@@ -93,8 +112,8 @@ void Canvas::image(Box r,ID3D11Texture2D* frame) {
     auto prop=D2D1::BitmapProperties1(D2D1_BITMAP_OPTIONS_NONE,
         D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM,D2D1_ALPHA_MODE_IGNORE));
     ComPtr<ID2D1Bitmap1> bitmap;
-    check(dc->CreateBitmapFromDxgiSurface(surface.Get(),&prop,&bitmap),"Show frame");
+    check(gpu->CreateBitmapFromDxgiSurface(surface.Get(),&prop,&bitmap),"Show frame");
     auto box=r.rect();
-    dc->DrawBitmap(bitmap.Get(),&box,1.f,D2D1_INTERPOLATION_MODE_LINEAR,nullptr);
+    gpu->DrawBitmap(bitmap.Get(),&box,1.f,D2D1_INTERPOLATION_MODE_LINEAR,nullptr);
 }
 }

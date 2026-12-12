@@ -18,7 +18,9 @@ inline constexpr Color page=0x111216,panel=0x1a1b21,control=0x272830,border=0x34
 struct Canvas {
     HWND hwnd{};
     ComPtr<IDXGISwapChain1> chain;
-    ComPtr<ID2D1DeviceContext> dc;
+    ComPtr<ID2D1RenderTarget> dc;
+    ComPtr<ID2D1HwndRenderTarget> idle;
+    ComPtr<ID2D1DeviceContext> gpu;
     ComPtr<ID2D1Bitmap1> target;
     ComPtr<IDWriteFactory> fonts;
     ComPtr<ID2D1SolidColorBrush> brush;

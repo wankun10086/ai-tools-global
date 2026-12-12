@@ -71,8 +71,7 @@ int verifyStudio(const fs::path& folder) {
             }
         };
         pump(120);
-        log<<"Default fps: "<<app.fps<<std::endl;
-        snapshot(app.hwnd,app.device.Get(),folder/L"studio.bmp");
+        snapshot(app.hwnd,graphics().Get(),folder/L"studio.bmp");
         fake=CreateWindowExW(WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE,L"STATIC",L"",WS_POPUP|SS_BLACKRECT,
             24,24,960,540,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);
         require(fake!=nullptr,"Create test window");
@@ -83,6 +82,7 @@ int verifyStudio(const fs::path& folder) {
         };
         paint(RGB(230,20,20)); // Never allow pre-roll or pause red in a draft.
         app.source={fake,nullptr,L"QA sample"};app.setupSource();
+        log<<"Default fps: "<<app.fps<<std::endl;
         pump(400);require(app.safe.Get()!=nullptr,"No source preview");
         app.doAction(Studio::Add);
         auto r=app.video;

@@ -52,8 +52,6 @@ RECT area(HWND hwnd) {
 }
 }
 void Studio::init(HINSTANCE instance) {
-    device=graphics();
-    renderer.init(device.Get());
     WNDCLASSEXW wc{sizeof(wc)};
     wc.hInstance=instance;wc.lpfnWndProc=dispatch;wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);
     wc.lpszClassName=L"DemoFrameStudio";
@@ -68,7 +66,7 @@ void Studio::init(HINSTANCE instance) {
     if(!hwnd) throw std::runtime_error("Unable to create window.");
     BOOL dark=TRUE;DwmSetWindowAttribute(hwnd,DWMWA_USE_IMMERSIVE_DARK_MODE,&dark,sizeof(dark));
     COLORREF bar=RGB(17,18,22);DwmSetWindowAttribute(hwnd,DWMWA_CAPTION_COLOR,&bar,sizeof(bar));
-    ui.init(hwnd,device.Get());
+    ui.init(hwnd,nullptr);
     for(int i=0;i<int(std::size(keyPairs));++i) {
         shortcut=i;
         hotkeys();
@@ -76,12 +74,23 @@ void Studio::init(HINSTANCE instance) {
     }
     ready=true;
     ShowWindow(hwnd,SW_SHOWNORMAL);
-    notice=L"Checking 1080p encoding speed…";
-    draw();
-    fps=benchmark(device.Get(),60)?60:30;
-    notice=fps==30?L"30 fps recommended after the encoder test.":L"";
     if(!shortcutOk) notice=L"Shortcuts in use. Use the recording controls.";
     dirty=true;
+}
+void Studio::prepare(bool recording) {
+    if(!device) {
+        auto graphicsDevice=graphics();
+        renderer.init(graphicsDevice.Get());
+        Canvas preview;
+        preview.init(hwnd,graphicsDevice.Get());
+        ui=std::move(preview);
+        device=std::move(graphicsDevice);
+    }
+    if(recording && !rateSelected) {
+        notice=L"Checking 1080p encoding speed…";draw();
+        fps=benchmark(device.Get(),60)?60:30;
+        rateSelected=true;
+    }
 }
 Studio::~Studio() {
     if(job) job->cancel=true;
@@ -132,6 +141,7 @@ void Studio::closeSource() {
     canExclude=false;
 }
 void Studio::setupSource() {
+    prepare(true);
     if(source.monitor) {
         canExclude=SetWindowDisplayAffinity(hwnd,WDA_EXCLUDEFROMCAPTURE)!=0;
         if(!canExclude) throw std::runtime_error("Cannot exclude the controls. Choose Window instead.");
@@ -222,6 +232,7 @@ void Studio::chooseDraft() {
     int n=menu.pick(hwnd);
     if(n>0){
         closeSource();
+        prepare(false);
         session=std::make_unique<Session>();session->restore(list.at(n-1),device.Get()); openReview();
         keepDraft=true;
     }
@@ -517,7 +528,7 @@ void Studio::doAction(Action a) {
         return;
     case Rate: {
         Popup m;m.add(1,L"60 fps",fps==60);m.add(2,L"30 fps",fps==30);
-        int n=m.pick(hwnd); if(n) fps=n==1?60:30;
+        int n=m.pick(hwnd); if(n) {fps=n==1?60:30;rateSelected=true;}
         return;
     }
     case Add: armed=!armed;return;
@@ -649,7 +660,7 @@ void Studio::tick() {
             if(phase==Countdown || phase==Paused) capture.validate();
             else fresh=capture.poll(raw,qpc);
             if(fresh && !recording) {
-                if(!lastCapture) notice.clear();
+                if(!lastCapture) notice=fps==30?L"30 fps selected. You can change it under Frame rate.":L"";
                 lastCapture=qpc;
                 renderSafe();
             }

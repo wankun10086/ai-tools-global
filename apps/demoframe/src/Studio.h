@@ -26,7 +26,7 @@ class Studio {
     POINT barOffset{};
     int64_t segmentBoundary=0;
     int fps=60,selected=-1,shortcut=0;
-    bool shortcutOk=false;
+    bool shortcutOk=false,rateSelected=false;
     Phase phase=Setup;
     Drag drag=NoDrag;
     Style style;
@@ -48,6 +48,7 @@ class Studio {
     bool compact() const {return phase==Recording || phase==Paused || phase==Countdown;}
     void showCompact(bool compactMode);
     void setupSource();
+    void prepare(bool recording);
     void renderSafe();
     void closeSource();
     void choose();
