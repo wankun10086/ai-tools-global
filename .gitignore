@@ -24,6 +24,10 @@ Thumbs.db
 .assets-temp/
 .preview/
 .wrangler/
+/deploy/vps/data/
+/deploy/vps/config/
+/deploy/vps/site/
+/deploy/vps/*.tar.gz
 .dev.vars*
 .local/
 test-results/

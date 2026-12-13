@@ -1,0 +1,19 @@
+reedbench.20264096.xyz {
+	tls {
+		issuer acme {
+			# Cloudflare terminates TLS. Use HTTP-01 on port 80 for issuance and renewal.
+			disable_tlsalpn_challenge
+		}
+	}
+
+	root * /srv/current
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+	@assets path /_astro/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+	file_server
+}
