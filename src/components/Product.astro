@@ -1,12 +1,13 @@
 ---
+import { ui } from '../lib/ui';
 import RecordingSamples from './RecordingSamples.astro';
 import TernCueProcess from './TernCueProcess.astro';
 import ToolShowcase from './ToolShowcase.astro';
-import { link, root, release, download, type Tool, type Lang } from '../lib/site';
+import { link, root, release, download, languages, locales, langTag, type Tool, type Lang } from '../lib/site';
 interface Props { lang:Lang; tool:Tool }
 const {tool,lang}=Astro.props;
 const {data}=tool;
-const zh=lang==='zh';
+const t = ui[lang];
 const copy=data[lang];
 ---
 <ToolShowcase {tool} {lang} />
@@ -14,42 +15,42 @@ const copy=data[lang];
 {tool.id==='demoframe' && <RecordingSamples {lang} />}
 <section class="section columns" id="steps">
   <div>
-    <h2>{data.status==='private-beta' ? (zh?'使用步骤':'How it works') : (zh?'开始使用':'Getting started')}</h2>
-    {data.github && <a class="textlink" href={release(tool)}>{zh?'发布记录':'Release notes'} · {data.version}</a>}
+    <h2>{data.status==='private-beta' ? t.steps : t.start}</h2>
+    {data.github && <a class="textlink" href={release(tool)}>{t.release} · {data.version}</a>}
   </div>
   <div>
     <ol>{copy.steps.map(step=><li>{step}</li>)}</ol>
     {tool.id==='terncue' && <div class="linklist">
-      <a href={link(lang,'guides/translate-srt/')}>{zh?'分步教程':'Step-by-step guide'}</a>
-      <a href={root+'samples/last-train.srt'} download>{zh?'下载示例字幕':'Sample SRT'}</a>
+      <a href={link(lang,'guides/translate-srt/')}>{t.tutorial}</a>
+      <a href={root+'samples/last-train.srt'} download>{t.sampleSrt}</a>
       <a href={download(tool)+'.sha256'}>SHA-256</a>
     </div>}
   </div>
 </section>
 {tool.id==='terncue' && <section class="section columns" id="demo">
   <div>
-    <h2>{zh?'操作演示':'Watch the demo'}</h2>
-    <p class="cost">{zh?'41 秒 · 英文画面，含中文字幕':'41 seconds · Silent walkthrough'}</p>
+    <h2>{t.demo}</h2>
+    <p class="cost">{t.duration}</p>
   </div>
-  <video controls playsinline preload="none" poster={root+data.image} width="1600" height="900" aria-label={zh?'字幕翻译步骤':'Subtitle translation walkthrough'}>
+  <video controls playsinline preload="none" poster={root+data.image} width="1600" height="900" aria-label={t.walkthrough}>
     <source src={root+'media/TernCue-demo.mp4'} type="video/mp4" />
-    <track kind="captions" src={root+'media/TernCue-demo.zh-Hans.vtt'} srclang="zh-Hans" label="简体中文" default={zh} />
-    <track kind="captions" src={root+'media/TernCue-demo.en.vtt'} srclang="en" label="English" />
+    {languages.map(l => <track kind="captions" src={root+'media/TernCue-demo.'+langTag(l)+'.vtt'}
+      srclang={langTag(l)} label={locales[l].name} default={lang === l} />)}
   </video>
 </section>}
 <section class="section columns">
-  <h2>{zh?'使用须知':'Before you start'}</h2>
+  <h2>{t.before}</h2>
   <div>
     {copy.notes.map(note=><p>{note}</p>)}
-    {data.github && <a class="textlink" href={data.github+'/issues'}>{zh?'报告问题或建议':'Report an issue or suggest a feature'}</a>}
-    {tool.id==='demoframe' && <a class="textlink" href={link(lang,'privacy/#demoframe')}>{zh?'草稿里保存了什么？':'What stays in a draft?'}</a>}
+    {data.github && <a class="textlink" href={data.github+'/issues'}>{t.report}</a>}
+    {tool.id==='demoframe' && <a class="textlink" href={link(lang,'privacy/#demoframe')}>{t.draft}</a>}
     {tool.id==='pageriff' && <>
-      <p><a class="textlink" href={link(lang,'privacy/#pageriff')}>{zh?'设计需求和参考截图如何处理？':'What happens to my brief and screenshot?'}</a></p>
-      <p class="cost">{zh?'示例照片来自 Unsplash，摄影师为 ':'Sample photography on Unsplash by '}
+      <p><a class="textlink" href={link(lang,'privacy/#pageriff')}>{t.brief}</a></p>
+      <p class="cost">{t.photos}
         <a class="textlink" href="https://unsplash.com/photos/Q_gcvVqfYzA">Vincenzo Inzone</a>
-        {zh?'（火车）和 ':' (train) and '}
+        {t.trainCredit}
         <a class="textlink" href="https://unsplash.com/photos/DWp-OTxW2xo">Zhao Yangyang</a>
-        {zh?'（建筑）。':' (architecture).'}</p>
+        {t.architecture}</p>
     </>}
   </div>
 </section>

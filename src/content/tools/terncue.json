@@ -39,12 +39,63 @@
       "密钥仅保留在本次会话的内存中，应用直接将其发给服务商用于身份验证。模型调用可能产生费用。关闭应用前请先另存字幕。"
     ]
   },
+  "fr": {
+    "category": "Sous-titres",
+    "summary": "Traduction de sous-titres.",
+    "headline": "Traduisez vos SRT sans changer le minutage.",
+    "description": "Le modèle de votre choix traduit les dialogues. TernCue conserve les repères temporels sur votre PC et replace chaque réplique au bon moment.",
+    "cost": "Application gratuite. Utilisation du modèle facturée séparément.",
+    "steps": [
+      "Téléchargez le fichier ZIP pour Windows x64. Cette préversion n’est pas signée. Vérifiez l’empreinte SHA-256 du fichier à l’aide de celle publiée sur la page de téléchargement. Décompressez ensuite l’archive et ouvrez TernCue.exe.",
+      "Essayez l’exemple intégré sans clé. Pour traduire vos propres sous-titres, ouvrez un fichier .srt encodé en UTF-8 et choisissez la langue cible. Saisissez votre clé DeepSeek ou configurez un service compatible avec l’API Chat Completions.",
+      "Vérifiez l’adresse du fournisseur, puis lancez la traduction. Relisez et corrigez chaque réplique. Enregistrez un nouveau fichier SRT avec les deux langues ou uniquement la traduction."
+    ],
+    "notes": [
+      "L’exemple intégré est déjà traduit. Vous pouvez le modifier et l’exporter hors ligne. Pour traduire votre propre fichier, vérifiez l’adresse du fournisseur avant de saisir votre clé.",
+      "TernCue conserve la clé en mémoire le temps de la session et l’envoie directement au fournisseur pour vous authentifier. Des frais d’utilisation peuvent s’appliquer. Enregistrez vos sous-titres avant de quitter l’application."
+    ]
+  },
+  "de": {
+    "category": "Untertitel",
+    "summary": "Übersetzung von Untertiteln.",
+    "headline": "SRT übersetzen. Zeitcodes beibehalten.",
+    "description": "Das Modell Ihrer Wahl übersetzt die Dialoge. TernCue behält die Zeitcodes auf Ihrem PC und ordnet jeder Zeile die passende Übersetzung zu.",
+    "cost": "Kostenlose Desktop-App. Die Modellnutzung wird separat abgerechnet.",
+    "steps": [
+      "Laden Sie die ZIP-Datei für Windows x64 herunter. Diese Vorabversion ist nicht signiert. Vergleichen Sie die SHA-256-Prüfsumme mit der Angabe auf der Downloadseite. Entpacken Sie die Datei und öffnen Sie TernCue.exe.",
+      "Probieren Sie das integrierte Beispiel ohne Schlüssel aus. Für eigene Untertitel öffnen Sie eine UTF-8-kodierte .srt-Datei und wählen die Zielsprache. Geben Sie Ihren DeepSeek-Schlüssel ein oder richten Sie einen mit der Chat Completions API kompatiblen Dienst ein.",
+      "Prüfen Sie die Adresse des Anbieters und starten Sie die Übersetzung. Vergleichen und korrigieren Sie die Zeilen. Speichern Sie beide Sprachen oder nur die Übersetzung in einer neuen SRT-Datei."
+    ],
+    "notes": [
+      "Das Beispiel enthält bereits Übersetzungen und lässt sich offline bearbeiten und exportieren. Prüfen Sie bei eigenen Dateien die Adresse des Anbieters, bevor Sie Ihren Schlüssel eingeben.",
+      "TernCue hält den Schlüssel nur für diese Sitzung im Arbeitsspeicher und sendet ihn zur Authentifizierung direkt an den Anbieter. Für die Modellnutzung können Kosten anfallen. Speichern Sie Ihre Untertitel, bevor Sie die App schließen."
+    ]
+  },
+  "zh-hant": {
+    "category": "字幕翻譯",
+    "summary": "字幕翻譯工具。",
+    "headline": "翻譯 SRT 字幕，保留每個時間碼。",
+    "description": "你選的模型負責翻譯對白。TernCue 在本機保留時間軸，將每句譯文放回原來的位置。",
+    "cost": "桌面版應用程式免費，模型使用費由服務供應商另計。",
+    "steps": [
+      "下載 Windows x64 版 ZIP 壓縮檔。預覽版尚未加上數位簽章，請先比對版本發布頁上的 SHA-256 雜湊值，確認檔案無誤後再解壓縮並開啟 TernCue.exe。",
+      "試用內建範例不需要金鑰。要翻譯自己的字幕，請開啟 UTF-8 編碼的 .srt 檔案，選擇目標語言，然後輸入你的 DeepSeek 金鑰，或設定相容於 Chat Completions API 的服務端點。",
+      "確認服務供應商的網址後開始翻譯。逐句對照原文、修改譯文，再另存為雙語字幕或只含譯文的 SRT 檔案。"
+    ],
+    "notes": [
+      "內建範例已附上譯文，可離線校對和匯出。翻譯自己的檔案時，請先核對服務供應商的網址，再輸入金鑰。",
+      "TernCue 只會在本次工作階段將金鑰保留在記憶體中，並直接傳送給服務供應商以驗證身分。使用模型可能產生費用。關閉應用程式前，請先另存字幕。"
+    ]
+  },
   "changes": [
     {
       "date": "2026-12-12",
       "version": "v0.1.0",
       "en": "Open an SRT, compare translations and export bilingual subtitles with the original timing.",
-      "zh": "支持导入 SRT、对照校译，按原时间轴导出双语字幕。"
+      "zh": "支持导入 SRT、对照校译，按原时间轴导出双语字幕。",
+      "fr": "Ouvrez un fichier SRT, comparez la traduction à l’original et exportez les sous-titres bilingues en conservant le minutage.",
+      "de": "Öffnen Sie eine SRT-Datei, vergleichen Sie Original und Übersetzung und exportieren Sie zweisprachige Untertitel mit den ursprünglichen Zeitcodes.",
+      "zh-hant": "可匯入 SRT、對照原文校訂譯文，並依照原本的時間軸匯出雙語字幕。"
     }
   ]
 }

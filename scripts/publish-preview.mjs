@@ -40,7 +40,7 @@ cpSync('dist',temp,{recursive:true,filter:p=>!p.endsWith('_headers')});
 writeFileSync(join(temp,'.nojekyll'),'');
 run('add','--all');
 if(run('status','--porcelain')) {
-  run('commit','-m','Update bilingual Reedbench tool previews');
+  run('commit','-m','Update Reedbench tool previews');
   run('push','origin','gh-pages');
 }
 assert.equal(run('rev-parse','HEAD'),run('ls-remote','origin',pages).split(/\s/)[0]);

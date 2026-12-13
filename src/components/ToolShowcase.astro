@@ -1,4 +1,5 @@
 ---
+import { ui } from '../lib/ui';
 import Actions from './Actions.astro';
 import Film from './Film.astro';
 import PageRiffStudies from './PageRiffStudies.astro';
@@ -8,7 +9,7 @@ interface Props {lang:Lang; tool:Tool; home?:boolean}
 const {lang,tool,home=false}=Astro.props;
 const {data}=tool;
 const copy=data[lang];
-const zh=lang==='zh';
+const t = ui[lang];
 const titleClass=['tool-title',{'long-name':data.name.length>8}];
 ---
 <section class="lead" aria-labelledby={tool.id+'-title'}>
@@ -26,11 +27,11 @@ const titleClass=['tool-title',{'long-name':data.name.length>8}];
     home && tool.id==='demoframe' ? <RecordingSamples {lang} compact /> :
     <figure class="product-shot">
       <a href={root+data.image} target="_blank" rel="noopener">
-        <img src={root+data.image} alt={data.name+(zh?' 界面，打开大图':' interface, open full size')} />
+        <img src={root+data.image} alt={t.interface.replace('{name}', data.name)} />
       </a>
       <figcaption>
         <span>{data.name} · {data.version}</span>
-        {!home && tool.id==='terncue' && <a class="textlink" href="#demo">{zh?'观看演示':'Watch demo'}</a>}
+        {!home && tool.id==='terncue' && <a class="textlink" href="#demo">{t.watch}</a>}
       </figcaption>
     </figure>}
 </section>

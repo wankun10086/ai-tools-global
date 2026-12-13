@@ -38,12 +38,63 @@
       "发布前请逐项核对字体、图片和组件的许可范围。部分来源仅供参考。"
     ]
   },
+  "fr": {
+    "category": "Design web",
+    "summary": "Comparez cinq pages d’accueil pour un même produit.",
+    "headline": "Une idée, cinq pages d’accueil.",
+    "description": "Décrivez votre produit et comparez cinq maquettes. Transmettez à votre assistant de programmation la mise en page, les polices et les ressources de votre choix.",
+    "cost": "Bêta privée · Sur invitation uniquement.",
+    "steps": [
+      "Précisez à quoi sert votre logiciel, à qui il s’adresse et ce que vous souhaitez que les visiteurs fassent en premier. Pour donner un exemple, choisissez une maquette ou ajoutez une capture d’écran et indiquez ce qui vous plaît.",
+      "Comparez les cinq pages complètes sur ordinateur et sur mobile. Observez l’accroche, la place accordée au produit et ce qui se passe au premier clic.",
+      "Choisissez une maquette, ajustez les consignes et téléchargez le fichier JSON. Votre assistant de programmation peut aussi consulter directement la maquette choisie via PageRiff MCP."
+    ],
+    "notes": [
+      "Les cinq images présentent des propositions de page d’accueil pour TernCue. Sélectionnez une miniature pour changer de maquette, puis cliquez sur l’image pour l’agrandir.",
+      "Avant de publier, vérifiez la licence de chaque police, image et composant. Certaines ressources servent uniquement de référence."
+    ]
+  },
+  "de": {
+    "category": "Webdesign",
+    "summary": "Vergleichen Sie fünf Startseiten für dasselbe Produkt.",
+    "headline": "Eine Idee, fünf Startseiten.",
+    "description": "Beschreiben Sie Ihr Produkt und vergleichen Sie fünf Entwürfe. Geben Sie Layout, Schriften und Materialien Ihres Favoriten an Ihren Programmierassistenten weiter.",
+    "cost": "Geschlossene Beta · Nur auf Einladung.",
+    "steps": [
+      "Beschreiben Sie, was Ihre Software leistet, für wen sie gedacht ist und was Besucher zuerst tun sollen. Wählen Sie bei Bedarf ein Beispiel aus oder fügen Sie einen Screenshot hinzu. Geben Sie an, was Ihnen daran gefällt.",
+      "Vergleichen Sie alle fünf Seiten in der Desktop- und Mobilansicht. Achten Sie auf den Einstieg, die Platzierung des Produkts und darauf, was beim ersten Klick passiert.",
+      "Wählen Sie einen Entwurf, passen Sie die Anweisungen an und laden Sie den Entwurf als JSON-Datei herunter. Über PageRiff MCP kann Ihr Programmierassistent den gewählten Entwurf auch direkt abrufen."
+    ],
+    "notes": [
+      "Die fünf Bilder zeigen Entwürfe für die Startseite von TernCue. Wählen Sie zum Vergleichen ein Vorschaubild aus. Ein Klick auf das Hauptbild öffnet die vergrößerte Ansicht.",
+      "Prüfen Sie vor der Veröffentlichung die Lizenzen aller Schriften, Bilder und Komponenten. Einige Materialien dienen nur als Referenz."
+    ]
+  },
+  "zh-hant": {
+    "category": "網頁設計",
+    "summary": "比較同一款產品的五種首頁設計。",
+    "headline": "一個構想，五種首頁設計。",
+    "description": "描述你的產品，看看五種不同的呈現方式。挑出喜歡的版本，再把版面配置、字型和素材清單交給程式設計助理。",
+    "cost": "目前僅限受邀者參加測試。",
+    "steps": [
+      "說明軟體的用途、適用對象，以及你希望訪客先做的事。若有參考範例，可以選擇現有設計或加入螢幕截圖，並註明你喜歡的部分。",
+      "分別在電腦版與手機版預覽中比較五個完整頁面，看看每一版如何開場、在哪裡介紹產品，以及訪客第一次點選後會看到什麼。",
+      "選定設計後，編輯提示詞，再下載 JSON 格式的設計檔。程式設計助理也能透過 PageRiff MCP 直接讀取你選定的版本。"
+    ],
+    "notes": [
+      "這裡展示的是為 TernCue 設計的五款首頁。點選縮圖即可切換版本，點選主圖可放大檢視。",
+      "發布前請逐一確認字型、圖片和元件的授權範圍。部分素材僅供參考。"
+    ]
+  },
   "changes": [
     {
       "date": "2026-12-12",
       "version": "v0.1.0",
       "en": "Compare five homepage designs and pass the selected layout and resources to a coding agent.",
-      "zh": "比较五种首页设计，把选定的布局和资源交给编程助手。"
+      "zh": "比较五种首页设计，把选定的布局和资源交给编程助手。",
+      "fr": "Comparez cinq pages d’accueil et transmettez la mise en page et les ressources de votre choix à votre assistant de programmation.",
+      "de": "Vergleichen Sie fünf Startseiten und geben Sie Layout und Materialien des gewählten Entwurfs an Ihren Programmierassistenten weiter.",
+      "zh-hant": "比較五種首頁設計，將選定的版面配置和素材交給程式設計助理。"
     }
   ]
 }

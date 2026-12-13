@@ -7,6 +7,22 @@ const sample = JSON.parse(readFileSync('src/content/tools/terncue.json','utf8'))
 const { asset, github, ...base } = sample;
 const webUrl = 'https://app.example.org/';
 
+test('Product details and each release note require all five translations',()=>{
+  assert(productSchema.safeParse(sample).success);
+  for(const lang of ['en','zh','fr','de','zh-hant']) {
+    const missing=structuredClone(sample);
+    delete missing[lang];
+    assert.equal(productSchema.safeParse(missing).success,false,lang);
+    const incomplete={...sample,[lang]:{...sample[lang],headline:'   '}};
+    assert.equal(productSchema.safeParse(incomplete).success,false,lang);
+    const changes=structuredClone(sample.changes);
+    changes.push({...changes[0],version:'v0.0.1',[lang]:'  '});
+    assert.equal(productSchema.safeParse({...sample,changes}).success,false,lang);
+    delete changes.at(-1)[lang];
+    assert.equal(productSchema.safeParse({...sample,changes}).success,false,lang);
+  }
+});
+
 test('Templates link to a release and use document metadata',()=>{
   const doc = productSchema.parse({...base, github, type:'template', asset:'check.xlsx'});
   const file = github+'/releases/download/'+doc.version+'/check.xlsx';

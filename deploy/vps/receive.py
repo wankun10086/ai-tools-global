@@ -1,5 +1,6 @@
 """Forced SSH command for the unprivileged Reedbench publisher (Linux)."""
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -17,7 +18,11 @@ ORIGIN = "https://reedbench.20264096.xyz/"
 REPO = "https://github.com/wankun10086/ai-tools-global.git"
 MAX_BYTES = 128 * 1024 * 1024
 COMMAND = re.compile(r"publish ([0-9a-f]{40}) ([0-9a-f]{64}) ([1-9][0-9]{0,8})")
-ROUTE = r"(?:zh/)?(?:(?:about|privacy|terms|updates|(?:guides|tools)/[a-z0-9-]+)/)?"
+PREFIXES = ("", "zh/", "fr/", "de/", "zh-hant/")
+ROUTE = rf"(?:{'|'.join(PREFIXES)})(?:(?:about|privacy|terms|updates|(?:guides|tools)/[a-z0-9-]+)/)?"
+STATE = ".deploy-state.json"
+RELEASE = re.compile(r"releases/[0-9a-f]{7,40}")
+KEEP = 3
 ASSET = r"[A-Za-z0-9_][A-Za-z0-9_.-]*"
 PUBLIC = re.compile(
     rf"{ROUTE}index\.html|robots\.txt|licenses\.txt|favicon\.png|sitemap-(?:index|[0-9]+)\.xml"
@@ -95,7 +100,12 @@ def validate(root):
     robots = (root / "robots.txt").read_text(encoding="utf8").splitlines()
     require(robots == ["User-agent: *", "Allow: /", "Sitemap: " + ORIGIN + "sitemap-index.xml"],
             "Incorrect production robots.txt")
-    for prefix in ("", "zh/"):
+    paths = {path.relative_to(root).as_posix().removesuffix("index.html")
+             for path in root.rglob("index.html")}
+    english = {path for path in paths if not path.startswith(PREFIXES[1:])}
+    require("" in english and paths == {prefix + path for prefix in PREFIXES for path in english},
+            "Missing or mismatched translated routes")
+    for prefix in PREFIXES:
         page = Page()
         page.feed((root / prefix / "index.html").read_text(encoding="utf8"))
         page.close()
@@ -114,8 +124,7 @@ def validate(root):
         require(url and re.fullmatch(re.escape(ORIGIN) + r"sitemap-[0-9]+\.xml", url),
                 "Invalid sitemap URL")
         pages.extend(locations(url[len(ORIGIN):], "urlset", "url"))
-    expected = {ORIGIN + p.relative_to(root).as_posix().removesuffix("index.html")
-                for p in root.rglob("index.html")}
+    expected = {ORIGIN + path for path in paths}
     require(len(pages) == len(expected) and set(pages) == expected, "Sitemap does not match release")
 
 
@@ -131,7 +140,7 @@ def contents(root):
 
 
 def check_target(site, target):
-    require(re.fullmatch(r"releases/[0-9a-f]{7,40}", target)
+    require(RELEASE.fullmatch(target)
             and not (site / target).is_symlink() and (site / target).is_dir(),
             "Invalid release target")
 
@@ -142,23 +151,136 @@ def switch(site, temp, target):
     link.replace(site / "current")
 
 
+def identity(path):
+    info = path.lstat()
+    return [info.st_dev, info.st_ino]
+
+
+def sync_directory(path):
+    if os.name == "posix":
+        fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+
+def load_state(site):
+    # Only explicitly imported or confirmed releases are managed. Never infer age from mtime.
+    path = site / STATE
+    require(not path.is_symlink(), "Invalid deployment state")
+    state = json.loads(path.read_text(encoding="utf8")) if path.exists() else {"confirmed": []}
+    history = state["confirmed"]
+    queue = state.setdefault("cleanup", {})
+    require(isinstance(history, list) and isinstance(queue, dict)
+            and len(set(history)) == len(history) <= KEEP
+            and all(RELEASE.fullmatch(name) for name in [*history, *queue])
+            and not set(history).intersection(queue), "Invalid release history")
+    if "ids" not in state:
+        # Initial migration lists the admin-verified releases, oldest first.
+        state["ids"] = {}
+        for name in history:
+            check_target(site, name)
+            state["ids"][name] = identity(site / name)
+    require(set(state["ids"]) == set(history), "Missing release identity")
+    return state
+
+
+def save_state(site, temp, state):
+    # History and confirmation share one commit point, including after a hard stop.
+    staged = temp / "state"
+    with staged.open("w", encoding="ascii") as out:
+        staged.chmod(0o600)
+        json.dump(state, out)
+        out.flush()
+        os.fsync(out.fileno())
+    staged.replace(site / STATE)
+    sync_directory(site)
+
+
+def cleanup(site, temp, state):
+    """Best effort after a durable decision. A failed deletion stays queued for retry."""
+    if "pending" in state or not state["cleanup"]:
+        return
+    for name, expected in list(state["cleanup"].items()):
+        try:
+            active = os.readlink(site / "current")
+            check_target(site, active)
+            require(not (site / "releases").is_symlink() and RELEASE.fullmatch(name)
+                    and name != active and name not in state["confirmed"],
+                    "Protected release")
+            path = site / name
+            if path.is_symlink() or path.exists():
+                check_target(site, name)
+                require(identity(path) == expected and not path.is_mount(), "Replaced release")
+                for item in path.rglob("*"):
+                    require(not item.is_symlink() and not item.is_mount()
+                            and (item.is_dir() or (item.is_file() and
+                                 PUBLIC.fullmatch(item.relative_to(path).as_posix()))),
+                            "Unexpected release contents")
+                shutil.rmtree(path)
+            del state["cleanup"][name]
+        except (OSError, Refused):
+            print("Release cleanup deferred", file=sys.stderr, flush=True)
+    try:
+        save_state(site, temp, state)
+    except OSError:
+        print("Cleanup status update deferred", file=sys.stderr, flush=True)
+
+
 def recover(site, temp):
+    # The previous receiver had no ownership record for an unconfirmed directory.
     journal = site / ".pending"
+    state = load_state(site)
+    require(not journal.is_symlink(), "Invalid legacy journal")
     if journal.exists():
+        require("pending" not in state, "Conflicting transaction records")
         previous, candidate = journal.read_text(encoding="ascii").splitlines()
+        pending = {"previous": previous, "candidate": candidate}
+    else:
+        pending = state.get("pending")
+    if pending:
+        previous, candidate = pending["previous"], pending["candidate"]
         check_target(site, previous)
         active = os.readlink(site / "current")
-        require(active in (candidate, previous), "Unexpected active release")
+        require(RELEASE.fullmatch(candidate) and active in (candidate, previous),
+                "Unexpected active release")
         if active != previous:
             switch(site, temp, previous)
-        journal.unlink()
+        if journal.exists():
+            journal.unlink()
+        else:
+            if pending["created"] and candidate != previous and candidate not in state["confirmed"]:
+                state["cleanup"][candidate] = pending["id"]
+            del state["pending"]
+            save_state(site, temp, state)
         print("Rolled back unconfirmed release", file=sys.stderr, flush=True)
+    cleanup(site, temp, state)
+    return state
+
+
+def confirm(site, temp, state):
+    pending = state.pop("pending")
+    name = pending["candidate"]
+    require(os.readlink(site / "current") == name, "Unexpected active release")
+    check_target(site, name)
+    require(pending["id"] == identity(site / name), "Replaced release")
+    history = state["confirmed"]
+    if name in history:
+        history.remove(name)
+    history.append(name)
+    state["ids"][name] = pending["id"]
+    state["cleanup"].pop(name, None)
+    if len(history) > KEEP:
+        expired = history.pop(0)
+        state["cleanup"][expired] = state["ids"].pop(expired)
+    save_state(site, temp, state)
 
 
 def receive(site, temp, command, source, output):
     """Caller owns the exclusive lock. The transaction ends only after CONFIRM."""
     require(not (site / "releases").is_symlink(), "Invalid releases directory")
-    recover(site, temp)
+    state = recover(site, temp)
     match = COMMAND.fullmatch(command)
     require(match, "Expected publish command")
     commit, digest, length = match.groups()
@@ -185,23 +307,24 @@ def receive(site, temp, command, source, output):
     candidate = "releases/" + commit
     release = site / candidate
     require(not release.is_symlink(), "Unexpected release link")
-    if release.exists():
+    exists = release.exists()
+    if exists:
         require(release.is_dir() and contents(root) == contents(release),
                 "Release already exists with different content")
     check_head(commit)
-    if not release.exists():
-        root.rename(release)
-
-    journal = temp / "pending"
-    journal.write_text(previous + "\n" + candidate + "\n", encoding="ascii")
+    state["pending"] = {"previous": previous, "candidate": candidate, "created": not exists,
+                        "id": identity(release if exists else root)}
     try:
-        journal.replace(site / ".pending")
+        save_state(site, temp, state)
+        if not exists:
+            root.rename(release)
+            sync_directory(release.parent)
         switch(site, temp, candidate)
         signal.alarm(180)
         print("READY", commit, file=output, flush=True)
         require(source.readline(64) == f"CONFIRM {commit}\n".encode(), "Missing confirmation")
         signal.alarm(0)
-        (site / ".pending").unlink()
+        confirm(site, temp, state)
     finally:
         signal.alarm(0)
         recover(site, temp)

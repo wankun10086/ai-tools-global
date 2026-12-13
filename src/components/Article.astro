@@ -1,66 +1,67 @@
 ---
-import {link,root,type Lang} from '../lib/site';
+import { langTag, link, root, type Lang } from '../lib/site';
+import { articles } from '../lib/articles';
 interface Props {lang: Lang; path:string;}
 const {lang,path}=Astro.props;
-const zh=lang==='zh';
+const { about, privacy, terms, guide, updated } = articles[lang];
 const issues='https://github.com/wankun10086/terncue/issues';
 ---
 <div class="prose">
   {path==='about/' && <>
-    <p>{zh?'Reedbench 是一家独立软件工作室。我们从具体的工作步骤入手，让你少花时间逐行核对字幕、反复调整录屏画面。':'Reedbench is an independent software studio. We build small tools to cut down on repetitive work, from checking subtitle timing to reframing a screen recording.'}</p>
-    <h2>{zh?'从三行字幕开始':'Three lines of subtitles'}</h2>
-    <p>{zh?'改动一句对白后，已经校好的字幕还能保留吗？我们从这个问题开始，先把最基础的一步做好，让译文和原来的每个时间码对齐。':'When you change a line of dialogue, how much editing do you have to redo? We started with a small part of that problem. TernCue ties each translation to the timing in the original file.'}</p>
-    <p>{zh?'你可以先打开内置样例，再决定是否接入自己的模型服务。免费版源代码和版本记录都在 GitHub 上公开。':'Try the built-in sample before connecting a model. You can inspect the source and release history on GitHub.'}</p>
-    <a href={link(lang,'tools/terncue/')}>{zh?'了解 TernCue':'Explore TernCue'}</a>
-    <h2>{zh?'录一段产品演示':'Recording a product demo'}</h2>
-    <p>{zh?'演示操作时，观众要看清你点了哪里，画面里的账号却不该出镜。DemoFrame 可以在保存前遮挡你框选的位置，导出时镜头跟着鼠标移动。':'Viewers need to see where you click. They rarely need to see your account name. DemoFrame masks the areas you mark before saving a recording, then follows the cursor on export.'}</p>
-    <a href={link(lang,'tools/demoframe/')}>{zh?'了解 DemoFrame':'Explore DemoFrame'}</a>
-    <h2>{zh?'给产品设计首页':'Designing a product homepage'}</h2>
-    <p>{zh?'介绍字幕工具时，访客应该先看到带字幕的电影画面，还是排好时间码的字幕文件？我们用 PageRiff 为 TernCue 设计了五个不同的开场。':'Should a subtitle app lead with a scene from a film or a few lines of timecoded text? We used PageRiff to try five different openings for TernCue.'}</p>
-    <a href={link(lang,'tools/pageriff/')}>{zh?'比较五版首页':'Compare the five designs'}</a>
-    <h2 id="contact">{zh?'反馈与联系':'Talk to us'}</h2>
-    <p>{zh?'如果你在内测 DemoFrame 或 PageRiff，请通过邀请渠道反馈。请勿发送含有私人信息的录屏、草稿或截图。':'If you test DemoFrame or PageRiff, use your invitation channel for feedback. Keep recordings, drafts and screenshots containing personal data private.'}</p>
-    <p>{zh?'经常为系列视频改字幕？欢迎分享最费时间的步骤。请只提供虚构的例句，避免在公开讨论中上传私有字幕或 API 密钥。':'If you revise subtitles for a series, tell us which step takes longest. Please use made-up examples. Issues are public, so keep private transcripts and API keys out of them.'}</p>
-    <a href={issues}>{zh?'在 GitHub 反馈 TernCue 问题':'Send TernCue feedback on GitHub'}</a>
+    <p>{about.intro}</p>
+    <h2>{about.subtitles}</h2>
+    <p>{about.timing}</p>
+    <p>{about.sample}</p>
+    <a href={link(lang,'tools/terncue/')}>{about.exploreTernCue}</a>
+    <h2>{about.recording}</h2>
+    <p>{about.masking}</p>
+    <a href={link(lang,'tools/demoframe/')}>{about.exploreDemoFrame}</a>
+    <h2>{about.design}</h2>
+    <p>{about.openings}</p>
+    <a href={link(lang,'tools/pageriff/')}>{about.compare}</a>
+    <h2 id="contact">{about.contact}</h2>
+    <p>{about.beta}</p>
+    <p>{about.feedback}</p>
+    <a href={issues}>{about.report}</a>
   </>}
   {path==='privacy/' && <>
-    <p>{zh?'更新于 2026 年 12 月 12 日':'Updated 12 December 2026'}</p>
-    <h2>{zh?'浏览本站':'On this website'}</h2>
-    <p>{zh?'网站的字幕示例在浏览器内切换，无需注册、上传文件或填写密钥。托管方可能处理访问所需的 IP 地址、浏览器信息和请求日志。下载和反馈链接会打开 GitHub。':'The subtitle comparison runs in your browser. No upload, account or API key is needed. The hosting provider may process your IP address, browser details and request logs to serve the site. Downloads and feedback use GitHub.'}</p>
-    <h2>{zh?'使用 TernCue':'In TernCue'}</h2>
-    <p>{zh?'样例可以离线查看。对自己的文件发起翻译时，应用会将字幕文本与条目标识发送至你选择的服务，并用你的密钥完成身份验证。请先确认服务商地址、数据保留政策和计费方式。':'The sample works offline. When you request a translation, TernCue sends subtitle text and cue identifiers to the provider you select and authenticates with your key. Check the destination, retention policy and charges before you proceed.'}</p>
-    <p>{zh?'应用不会将密钥持久保存，也不会将原始文件转交给 Reedbench。你导出的文件由你在本地管理。':'The app does not persist your API key or relay your files through Reedbench. You control your exported files on your own computer.'}</p>
-    <h2 id="demoframe">{zh?'使用 DemoFrame':'In DemoFrame'}</h2>
-    <p>{zh?'DemoFrame 在本机录制和导出，不上传录屏。应用先在内存中处理你指定的遮挡区域，再将视频写入草稿。遮挡位置固定，页面滚动后隐私内容可能移出选区。':'DemoFrame records and exports locally without uploading recordings. It applies the masks you choose in memory before writing the draft video. Masks stay fixed, so scrolling can move private details outside them.'}</p>
-    <p>{zh?'草稿保存在电脑上的 ': 'Drafts are stored on your PC under '}<code>%LOCALAPPDATA%\DemoFrame\Sessions</code>{zh?'，包括打码后的视频、录制设置及选区外的鼠标位置和点击记录。草稿可能包含导出时裁掉的画面，请妥善保管。':'. They include the masked video, recording settings and pointer positions and clicks outside masked areas. Keep drafts private. They can show more than the cropped export.'}</p>
-    <h2 id="pageriff">{zh?'浏览 PageRiff 示例':'PageRiff design studies'}</h2>
-    <p>{zh?'本站的五版首页示例是静态图片。切换时，网址会记录所选版本。查看示例无需上传图片，也不会调用模型。':'The five homepage studies on this site are static images. Your selection appears in the page URL. Comparing them requires no uploads or model calls.'}</p>
-    <p>{zh?'受邀用户在独立的 PageRiff 应用中使用 AI 编排时，设计需求和选用的参考截图可能发送至模型服务商。请先移除私人信息。应用在浏览器中保存访问凭据，请勿公开。':'When invited testers use AI planning in the separate PageRiff app, the brief and optional reference screenshot may go to a model provider. Remove private details first. Keep the access token stored in your browser private.'}</p>
-    <p>{zh?'在线保存的设计需要凭据才能读取。创建对比分享链接后，持有链接的任何人都能查看产品文案和五个方案。在线设计和分享链接七天后失效。已下载的副本由持有人管理。':'Saved designs require an access token. Anyone with a comparison link you create can view the product copy and five designs. Hosted designs and shared links expire after seven days. Recipients control any copies they download.'}</p>
-    <p><a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">{zh?'GitHub 隐私声明':'GitHub privacy statement'}</a> · <a href={link(lang,'about/#contact')}>{zh?'联系我们':'Contact'}</a></p>
+    <p>{updated}</p>
+    <h2>{privacy.website}</h2>
+    <p>{privacy.hosting}</p>
+    <h2>{privacy.terncue}</h2>
+    <p>{privacy.provider}</p>
+    <p>{privacy.files}</p>
+    <h2 id="demoframe">{privacy.demoframe}</h2>
+    <p>{privacy.recordings}</p>
+    <p>{privacy.draftsBeforePath}<code>%LOCALAPPDATA%\DemoFrame\Sessions</code>{privacy.draftsAfterPath}</p>
+    <h2 id="pageriff">{privacy.pageriff}</h2>
+    <p>{privacy.studies}</p>
+    <p>{privacy.planning}</p>
+    <p>{privacy.sharing}</p>
+    <p><a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">{privacy.github}</a> · <a href={link(lang,'about/#contact')}>{privacy.contact}</a></p>
   </>}
   {path==='terms/' && <>
-    <p>{zh?'更新于 2026 年 12 月 12 日':'Updated 12 December 2026'}</p>
-    <h2>{zh?'软件与内容':'Software and content'}</h2>
-    <p>{zh?'TernCue 免费版依照公开仓库内的 MIT 许可证提供。请只处理你有权使用且有权发给模型服务商的内容。':'The free edition of TernCue is distributed under the MIT license in its public repository. Only process content you have permission to use and share with your provider.'}</p>
-    <p>{zh?'外部模型的用量、服务条款和计费由你与服务商约定。本站当前不收取软件费用或提供订阅。':'Your model provider sets its own terms and usage fees. This website currently sells no subscriptions or paid licenses.'}</p>
-    <p>{zh?'DemoFrame 目前仅限受邀用户测试。请只录制有权分享的内容，发布前回看录屏，确认遮挡区域覆盖了敏感信息。':'DemoFrame is in private beta. Record only content you have permission to share. Review the recording before publishing to check that masks covered sensitive details.'}</p>
-    <p>{zh?'PageRiff 目前仅限受邀用户测试。请选择有权使用和提交的参考图，创建分享链接前请检查产品文案。字体、图片和组件各有使用条件，请按来源说明核对。':'PageRiff is in private beta. Only submit references you have permission to use and share. Review the product copy before creating a comparison link. Check each source for the terms that apply to its fonts, images and components.'}</p>
-    <h2>{zh?'发布前请检查':'Review before publishing'}</h2>
-    <p>{zh?'模型生成的翻译可能有误。请保留原件，复核人名、术语和时间轴。Reedbench 独立开发，与所提到的模型服务商没有隶属关系。':'Model translations may contain mistakes. Keep an original copy and check names, terminology and timing. Reedbench is independent of the model providers named here.'}</p>
-    <a href="https://github.com/wankun10086/terncue">{zh?'查看 TernCue 源码及许可证':'TernCue source and license'}</a>
+    <p>{updated}</p>
+    <h2>{terms.software}</h2>
+    <p>{terms.license}</p>
+    <p>{terms.charges}</p>
+    <p>{terms.demoframe}</p>
+    <p>{terms.pageriff}</p>
+    <h2>{terms.review}</h2>
+    <p>{terms.accuracy}</p>
+    <a href="https://github.com/wankun10086/terncue">{terms.source}</a>
   </>}
   {path==='guides/translate-srt/' && <>
-    <p>{zh?'用三条火车字幕练习。只需要一个 UTF-8 编码的 SRT 文件，无需上传视频。':'Try three lines from a train journey. All you need is a UTF-8 SRT file. The video stays on your computer.'}</p>
-    <div class="linklist"><a href={root+'samples/last-train.srt'} download>{zh?'下载原文':'Download original SRT'}</a><a href={root+'samples/last-train.bilingual.srt'} download>{zh?'下载双语示例':'Download bilingual SRT'}</a></div>
-    <h2>{zh?'1. 对照原文与译文':'1. Compare the two files'}</h2>
-    <p>{zh?'用文本编辑器打开这两个文件。找到第 2 条，双语文件只在原文下方多出一行中文。':'Open both files in a text editor. Find cue 2. The bilingual version adds a Chinese line directly below the English text.'}</p>
+    <p>{guide.intro}</p>
+    <div class="linklist"><a href={root+'samples/last-train.srt'} download>{guide.original}</a><a href={root+'samples/last-train.bilingual.srt'} download>{guide.bilingual}</a></div>
+    <h2>{guide.compare}</h2>
+    <p>{guide.difference}</p>
     <pre lang="en">{'2\n00:01:24,000 --> 00:01:27,000\nThe last train crosses at dusk.\n末班车在黄昏时驶过。'}</pre>
-    <h2>{zh?'2. 在 Windows 上翻译':'2. Translate on Windows'}</h2>
-    <p><a href={link(lang,'tools/terncue/')}>{zh?'获取 TernCue':'Get TernCue'}</a>{zh?'，解压后打开内置样例。准备好后导入自己的文件，选择目标语言。使用 DeepSeek 时，在应用中填写自己的密钥。自定义接口需要支持 Chat Completions。':' and extract the ZIP. Open the built-in sample, then try your own file. Choose a language. For DeepSeek, enter your key in the app. A custom endpoint must support Chat Completions.'}</p>
-    <p>{zh?'检查目标地址后发起翻译。密钥和请求会直接发给所选的服务，可能产生费用。遇到限制时检查余额和模型名，再重试失败部分。':'Verify the destination before translating. Requests and your key go directly to the selected service and usage may cost money. If a request fails, check your quota and model name before retrying.'}</p>
-    <h2>{zh?'3. 验证时间轴':'3. Check the timing'}</h2>
-    <p>{zh?'另存为新文件。比较首尾两条的时间码和总条数，再把字幕导入剪辑软件，检查第 84 秒是否出现火车这句对白。用于 YouTube 时请使用无样式的 UTF-8 纯文本。':'Save the output to a new file. Compare the first and last timestamps and the number of cues. In the sample, the train line should appear at 84 seconds. For YouTube, use plain UTF-8 text without styling.'}</p>
-    <a href={'https://support.google.com/youtube/answer/2734698?hl='+(zh?'zh-Hans':'en')}>{zh?'YouTube 字幕格式说明':'YouTube caption formats'}</a>
+    <h2>{guide.translate}</h2>
+    <p><a href={link(lang,'tools/terncue/')}>{guide.getTernCue}</a>{guide.setup}</p>
+    <p>{guide.translation}</p>
+    <h2>{guide.check}</h2>
+    <p>{guide.timing}</p>
+    <a href={'https://support.google.com/youtube/answer/2734698?hl='+langTag(lang)}>{guide.youtube}</a>
   </>}
 </div>

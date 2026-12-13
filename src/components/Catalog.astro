@@ -1,34 +1,34 @@
 ---
+import { ui } from '../lib/ui';
 import arrow from '@phosphor-icons/core/assets/regular/arrow-down.svg?url';
 import ToolShowcase from './ToolShowcase.astro';
-import { tagline, type Lang, type Tool } from '../lib/site';
+import { type Lang, type Tool } from '../lib/site';
 interface Props { lang: Lang; tools:Tool[] }
 const {tools,lang} = Astro.props;
-const zh=lang==='zh';
-const kinds={ desktop:zh?'桌面应用':'Desktop', extension:zh?'插件':'Extensions', skill:'Skills',mcp:'MCP',
-  template:zh?'数字模板':'Templates', web:zh?'网页工具':'Web apps' };
+const t = ui[lang];
+const kinds = {desktop:t.desktop, extension:t.extension, skill:'Skills', mcp:'MCP', template:t.template, web:t.web};
 ---
 <section id="tools" class="catalog">
   <div class="tool-index">
-    <h1>{tagline[lang]}</h1>
-    {tools.length<6 && <nav aria-label={zh?'跳转到工具':'Jump to tool'}>
+    <h1>{t.tagline}</h1>
+    {tools.length<6 && <nav aria-label={t.jump}>
       {tools.map(t=><a href={'#'+t.id}>{t.data.name}<span>{t.data[lang].category}</span><img src={arrow} width="16" height="16" alt="" /></a>)}
     </nav>}
   </div>
   {tools.length>=6 && <form class="filters" role="search">
-    <input type="search" name="q" placeholder={zh?'搜索工具':'Search tools'} aria-label={zh?'搜索工具':'Search tools'} />
-    <select name="type" aria-label={zh?'工具类型':'Tool type'}>
-      <option value="">{zh?'全部类型':'All types'}</option>
+    <input type="search" name="q" placeholder={t.search} aria-label={t.search} />
+    <select name="type" aria-label={t.type}>
+      <option value="">{t.all}</option>
       {[...new Set(tools.map(t=>t.data.type))].map(type=><option value={type}>{kinds[type]}</option>)}
     </select>
-    <button type="reset">{zh?'清除':'Clear'}</button>
+    <button type="reset">{t.clear}</button>
   </form>}
   <ul>
     {tools.map(t=><li id={t.id} data-kind={t.data.type} data-terms={[t.data.name, kinds[t.data.type], t.data[lang].category, t.data[lang].summary, t.data.platform].join(' ')}>
       <ToolShowcase tool={t} {lang} home />
     </li>)}
   </ul>
-  <p hidden id="empty" role="status">{zh?'没有符合条件的工具。':'No tools match those filters.'}</p>
+  <p hidden id="empty" role="status">{t.empty}</p>
 </section>
 <script>
   const filters = document.querySelector<HTMLFormElement>('.filters');

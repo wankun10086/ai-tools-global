@@ -19,8 +19,11 @@ export const productSchema = z.strictObject({
   version: z.string().regex(/^v[\d.]+$/),
   published: z.iso.date(),
   image: z.string().regex(/^media\/[\w.-]+$/),
-  en: localized, zh: localized,
-  changes: z.array(z.object({ date: z.iso.date(), version: text, en: text, zh: text })).min(1)
+  en: localized, zh: localized, fr: localized, de: localized, 'zh-hant': localized,
+  changes: z.array(z.object({
+    date: z.iso.date(), version: text,
+    en: text, zh: text, fr: text, de: text, 'zh-hant': text
+  })).min(1)
 }).refine(t => t.status === 'private-beta' ? !t.github && !t.asset && !t.webUrl : !!t.github,
   'Public tools need a GitHub repository. Omit github, asset and webUrl for private betas.')
   .refine(t => t.type === 'web' ? !t.asset : !t.webUrl,

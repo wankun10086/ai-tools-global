@@ -1,18 +1,16 @@
 ---
-import '@fontsource/libre-caslon-display/latin-400.css';
+import '@fontsource/libre-caslon-display/400.css';
 import '@fontsource-variable/source-sans-3';
 import '../styles/site.css';
-import { link, root, langTag, languages, type Lang } from '../lib/site';
+import globe from '@phosphor-icons/core/assets/regular/globe.svg?url';
+import { ui } from '../lib/ui';
+import { link, root, langTag, languages, locales, type Lang } from '../lib/site';
 interface Props { lang: Lang; path:string; title:string; description:string; image?:string; schema?: Record<string, unknown>; }
 const {lang, path, title, description, image='media/train.webp', schema} = Astro.props;
-const zh = lang === 'zh';
+const t = ui[lang];
 const to = (p = '') => link(lang, p);
 const absolute = (path:string) => new URL(path, Astro.site).href;
-const nav = [
-  ['#tools', zh ? '工具' : 'Tools'],
-  ['updates/', zh ? '更新' : 'Updates'],
-  ['about/', zh ? '关于' : 'About']
-];
+const nav = [['#tools', t.tools], ['updates/', t.updatesNav], ['about/', t.aboutNav]];
 ---
 <!doctype html>
 <html lang={langTag(lang)}>
@@ -35,39 +33,61 @@ const nav = [
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,'\\u003c')} />}
   </head>
   <body>
-    <a class="skip" href="#main">{zh?'跳到正文':'Skip to content'}</a>
+    <a class="skip" href="#main">{t.skip}</a>
     <header class="wrap masthead">
       <a class="brand" href={to()}><img src={root+'media/reeds.png'} alt="" width="42" height="58" />Reedbench</a>
-      <nav aria-label={zh?'主导航':'Main'}>{nav.map(([target,label])=>
+      <nav aria-label={t.main}>{nav.map(([target,label])=>
         <a href={to(target)} aria-current={path===target?'page':undefined}>{label}</a>
       )}</nav>
-      <div class="languages" aria-label={zh?'语言':'Language'}>
-        <a data-switch href={link('en',path)} lang="en" aria-current={!zh?'page':undefined}>EN</a>
-        <span aria-hidden="true">/</span>
-        <a data-switch href={link('zh',path)} lang="zh-Hans" aria-current={zh?'page':undefined}>中文</a>
-      </div>
+      <details class="languages">
+        <summary aria-label={t.language + ' · ' + locales[lang].name}>
+          <img src={globe} width="20" height="20" alt="" />
+          {locales[lang].name}
+        </summary>
+        <ul>
+          {languages.map(l => <li>
+            <a data-switch href={link(l,path)} lang={langTag(l)} hreflang={langTag(l)}
+               aria-current={lang === l ? 'page' : undefined}>{locales[l].name}</a>
+          </li>)}
+        </ul>
+      </details>
     </header>
     <main class="wrap" id="main"><slot /></main>
     <footer class="wrap">
       <span>© 2026 Reedbench</span>
       <div>
-        <a href={to('guides/translate-srt/')}>{zh?'字幕指南':'SRT guide'}</a>
-        <a href={to('privacy/')}>{zh?'隐私政策':'Privacy'}</a>
-        <a href={to('terms/')}>{zh?'使用条款':'Terms'}</a>
-        <a href={root+'licenses.txt'}>{zh?'素材许可':'Licenses'}</a>
-        <a href={to('about/#contact')}>{zh?'反馈与联系':'Contact'}</a>
-        <a href="https://github.com/wankun10086/terncue">{zh?'TernCue 源码':'TernCue on GitHub'}</a>
+        <a href={to('guides/translate-srt/')}>{t.guide}</a>
+        <a href={to('privacy/')}>{t.privacy}</a>
+        <a href={to('terms/')}>{t.terms}</a>
+        <a href={root+'licenses.txt'}>{t.licenses}</a>
+        <a href={to('about/#contact')}>{t.contact}</a>
+        <a href="https://github.com/wankun10086/terncue">{t.code}</a>
       </div>
     </footer>
     <script>
-      for (const anchor of document.querySelectorAll<HTMLAnchorElement>('a[data-switch]')) {
-        anchor.addEventListener('click', () => {
+      const menu = document.querySelector<HTMLDetailsElement>('.languages')!;
+      function updateLinks() {
+        for (const anchor of menu.querySelectorAll<HTMLAnchorElement>('a[data-switch]')) {
           const url = new URL(anchor.href);
           url.hash = location.hash;
           url.search = location.search;
           anchor.href = url.href;
-        });
+        }
       }
+      menu.addEventListener('toggle', updateLinks);
+      menu.addEventListener('click', updateLinks);
+      document.addEventListener('click', e => {
+        if (!menu.contains(e.target as Node)) menu.open = false;
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && menu.open) {
+          menu.open = false;
+          menu.querySelector('summary')?.focus();
+        }
+      });
+      menu.addEventListener('focusout', e => {
+        if (e.relatedTarget && !menu.contains(e.relatedTarget as Node)) menu.open = false;
+      });
     </script>
   </body>
 </html>

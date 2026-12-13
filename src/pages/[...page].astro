@@ -4,35 +4,35 @@ import Product from '../components/Product.astro';
 import Catalog from '../components/Catalog.astro';
 import Changes from '../components/Changes.astro';
 import Article from '../components/Article.astro';
-import { catalog, languages, productPath, link, tagline, type Tool, type Lang } from '../lib/site';
+import { catalog, languages, productPath, link, prefix, langTag, type Tool, type Lang } from '../lib/site';
+import { ui } from '../lib/ui';
 import { productMetadata } from '../lib/product';
 export async function getStaticPaths() {
   const tools = await catalog();
   const paths=['', 'updates/', 'about/', 'privacy/', 'terms/', 'guides/translate-srt/', ...tools.map(productPath)];
   return languages.flatMap(lang=>paths.map(path=>({
-    params:{page:((lang==='zh'?'zh/':'')+path).slice(0,-1)||undefined},
+    params:{page:(prefix(lang)+path).slice(0,-1)||undefined},
     props:{lang,path,tools}
   })));
 }
 interface Props {lang:Lang; path:string; tools:Tool[]}
 const {lang,path,tools}=Astro.props;
-const zh=lang==='zh';
+const t=ui[lang];
 const home = !path;
 const product = tools.find(t=>productPath(t)===path);
-const labels:Record<string,string>={
-  'updates/':zh?'更新记录':'Updates', 'about/':zh?'关于 Reedbench':'About Reedbench',
-  'privacy/':zh?'隐私政策':'Privacy policy', 'terms/':zh?'使用条款':'Terms of use',
-  'guides/translate-srt/':zh?'翻译 SRT 字幕，保留原时间轴':'How to translate SRT subtitles without changing timestamps'
+const labels: Record<string,string> = {
+  'updates/': t.updates, 'about/': t.about, 'privacy/': t.privacy,
+  'terms/': t.terms, 'guides/translate-srt/': t.guideTitle
 };
 const heading=labels[path];
-const title= home ? (zh?'Reedbench · 解决重复工作的实用工具':'Reedbench · Small tools for repetitive work') :
+const title= home ? 'Reedbench · '+t.homeTitle :
   (product ? product.data.name+' · '+product.data[lang].category+' · '+product.data.platform : heading)+' | Reedbench';
-const description = home ? tagline[lang]+' '+tools.map(t=>t.data.name+' · '+t.data[lang].summary).join(' ') :
+const description = home ? t.tagline+' '+tools.map(t=>t.data.name+' · '+t.data[lang].summary).join(' ') :
   product ? [product.data[lang].headline,product.data[lang].description,product.data[lang].cost].join(' ') :
-  heading + (zh?'。了解 Reedbench 的实用工具。':'. Independent tools by Reedbench.');
+  heading + t.description;
 const schema=product ? {
   '@context':'https://schema.org', ...productMetadata(product.data), name:product.data.name,
-  description, url:new URL(link(lang,path), Astro.site).href,
+  description, inLanguage:langTag(lang), url:new URL(link(lang,path), Astro.site).href,
   ...(product.id==='terncue' && product.data.status==='public' && {offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}})
 } : undefined;
 ---

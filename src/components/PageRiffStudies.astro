@@ -1,50 +1,98 @@
 ---
 import expand from '@phosphor-icons/core/assets/regular/arrow-up-right.svg?url';
 import { root, type Lang } from '../lib/site';
+import { ui } from '../lib/ui';
 interface Props { lang: Lang }
-const zh = Astro.props.lang==='zh';
-const lessons = zh ? [
-  '先让观众看到字幕落在画面上的效果，再介绍软件。适合有代表性场景的产品。',
-  '一条承诺占据主视觉，编号帮助读者快速核对功能。标题越简短，层次越清楚。',
-  '把字幕内容与时间码并排摆在眼前。熟悉 SRT 的用户可以直接检查输出。',
-  '从创作者的工作场景切入，用章节讲清一次字幕返工。适合需要解释使用背景的产品。',
-  '把第一步放进首屏，让访客先对照翻译前后的字幕，再考虑下载。'
-] : [
-  'Show the subtitles in context before introducing the tool. This works best with a scene that shows why timing matters.',
-  'Give one promise most of the page. A numbered index lets visitors scan the features that support it.',
-  'Put the timecodes next to the translated lines. Editors who know SRT can check the output at a glance.',
-  'Start with the creator’s situation and explain a revision in chapters. Give the reader a reason to care about the workflow.',
-  'Show the first task on the opening screen. Visitors can compare a translation with its source before deciding to download.'
-];
-const studies = [
-  ['cinema','Cinema','电影','A red train sets the scene for the subtitles.','红色火车为字幕演示拉开序幕。'],
-  ['swiss','Swiss','瑞士','Bold typography puts the promise first.','醒目排版突出产品承诺。'],
-  ['code','Code','代码','The subtitle file takes center stage.','用字幕文件直观展示翻译效果。'],
-  ['editorial','Editorial','杂志','An architectural photograph opens the story.','建筑摄影为长文叙事开场。'],
-  ['demo','Demo','体验','Start with the translation interface.','从翻译界面开始了解产品。']
-].map(([id,en,cn,alt,altZh],i)=>({
-  id, name:zh?cn:en, description:zh?altZh:alt, number:'0'+(i+1), file:root+'media/pageriff-'+id+'.webp'
-}));
+const { lang } = Astro.props;
+const t = ui[lang];
+const ids = ['cinema', 'swiss', 'code', 'editorial', 'demo'] as const;
+type Study = [name: string, description: string, lesson: string];
+const copy: Record<Lang, Record<typeof ids[number], Study>> = {
+  en: {
+    cinema: ['Cinema', 'A red train sets the scene for the subtitles.',
+      'Show the subtitles in context before introducing the tool. This works best with a scene that shows why timing matters.'],
+    swiss: ['Swiss', 'Bold typography puts the promise first.',
+      'Give one promise most of the page. A numbered index lets visitors scan the features that support it.'],
+    code: ['Code', 'The subtitle file takes center stage.',
+      'Put the timecodes next to the translated lines. Editors who know SRT can check the output at a glance.'],
+    editorial: ['Editorial', 'An architectural photograph opens the story.',
+      'Start with the creator’s situation and explain a revision in chapters. Give the reader a reason to care about the workflow.'],
+    demo: ['Demo', 'Start with the translation interface.',
+      'Show the first task on the opening screen. Visitors can compare a translation with its source before deciding to download.']
+  },
+  fr: {
+    cinema: ['Cinéma', 'Un train rouge sert de décor aux sous-titres.',
+      'Montrez les sous-titres à l’écran avant de présenter l’outil. Choisissez une scène où l’on voit toute l’importance du minutage.'],
+    swiss: ['Suisse', 'Une typographie imposante met en avant la promesse du produit.',
+      'Donnez la vedette à une seule promesse. Une liste numérotée permet de repérer les fonctionnalités qui la concrétisent.'],
+    code: ['Code', 'Le fichier de sous-titres occupe le devant de la scène.',
+      'Placez les repères temporels à côté des répliques traduites. Les personnes qui connaissent le format SRT peuvent ainsi vérifier le résultat d’un coup d’œil.'],
+    editorial: ['Revue', 'Une photo d’architecture ouvre le récit.',
+      'Partez d’une situation vécue par un vidéaste. Racontez en quelques chapitres comment il corrige ses sous-titres pour montrer l’intérêt de chaque étape.'],
+    demo: ['Démo', 'La page s’ouvre sur l’interface de traduction.',
+      'Proposez un premier essai dès le haut de la page. Les visiteurs peuvent comparer la traduction à l’original avant de décider de télécharger l’application.']
+  },
+  de: {
+    cinema: ['Kino', 'Ein roter Zug bildet die Kulisse für die Untertitel.',
+      'Zeigen Sie die Untertitel im Bild, bevor Sie das Programm vorstellen. Wählen Sie eine Szene, in der es besonders auf den richtigen Zeitpunkt ankommt.'],
+    swiss: ['Schweiz', 'Markante Schrift rückt das Produktversprechen in den Vordergrund.',
+      'Geben Sie einem einzigen Versprechen viel Platz. Eine nummerierte Liste zeigt auf einen Blick, mit welchen Funktionen das Produkt es einlöst.'],
+    code: ['Code', 'Die Untertiteldatei steht im Mittelpunkt.',
+      'Stellen Sie die Zeitcodes direkt neben die übersetzten Zeilen. Wer das SRT-Format kennt, kann das Ergebnis sofort prüfen.'],
+    editorial: ['Magazin', 'Eine Architekturaufnahme eröffnet die Geschichte.',
+      'Beginnen Sie mit einer Szene aus dem Alltag einer Filmemacherin. Erzählen Sie in kurzen Kapiteln, wie sie die Untertitel überarbeitet und was ihr dabei hilft.'],
+    demo: ['Demo', 'Die Seite zeigt zuerst die Übersetzungsansicht.',
+      'Lassen Sie Besucher gleich beim Öffnen der Seite den ersten Schritt ausprobieren. So können sie Original und Übersetzung vergleichen, bevor sie sich für den Download entscheiden.']
+  },
+  zh: {
+    cinema: ['电影', '红色火车为字幕演示拉开序幕。',
+      '先让观众看到字幕落在画面上的效果，再介绍软件。适合有代表性场景的产品。'],
+    swiss: ['瑞士', '醒目排版突出产品承诺。',
+      '一条承诺占据主视觉，编号帮助读者快速核对功能。标题越简短，层次越清楚。'],
+    code: ['代码', '用字幕文件直观展示翻译效果。',
+      '把字幕内容与时间码并排摆在眼前。熟悉 SRT 的用户可以直接检查输出。'],
+    editorial: ['杂志', '建筑摄影为长文叙事开场。',
+      '从创作者的工作场景切入，用章节讲清一次字幕返工。适合需要解释使用背景的产品。'],
+    demo: ['体验', '从翻译界面开始了解产品。',
+      '把第一步放进首屏，让访客先对照翻译前后的字幕，再考虑下载。']
+  },
+  'zh-hant': {
+    cinema: ['電影', '紅色列車為字幕示範揭開序幕。',
+      '先讓觀眾看看字幕在畫面上的效果，再介紹軟體。選一個能突顯字幕出現時機有多重要的片段。'],
+    swiss: ['瑞士', '醒目的字體凸顯產品的核心訴求。',
+      '把版面留給一個明確的訴求，再用編號列出相關功能，讓訪客快速瀏覽。標題愈簡短，層次愈清楚。'],
+    code: ['程式碼', '透過字幕檔直接呈現翻譯成果。',
+      '將時間碼與譯文並排顯示。熟悉 SRT 格式的使用者一眼就能核對結果。'],
+    editorial: ['雜誌', '以建築攝影為故事開場。',
+      '從創作者的工作情境切入，分幾個章節說明如何修改字幕，讓讀者了解每個步驟的用意。'],
+    demo: ['體驗', '從翻譯介面開始認識產品。',
+      '讓訪客一開啟網頁就能試做第一步，先對照原文與譯文，再決定是否下載。']
+  }
+};
+const studies = ids.map((id, i) => {
+  const [name, description, lesson] = copy[lang][id];
+  return { id, name, description, lesson, number: '0'+(i+1), file: root+'media/pageriff-'+id+'.webp' };
+});
 ---
 <figure class="film studies">
   <fieldset>
-    <legend>{zh?'切换 TernCue 的五版首页设计':'Compare five TernCue homepage designs'}</legend>
+    <legend>{t.compare}</legend>
     <div class="sheet">
-      {studies.map(({id,name,description,number,file},i)=><>
+      {studies.map(({id,name,description,lesson,number,file},i)=><>
         <input type="radio" name="pageriff-study" value={id} id={'study-'+id}
           aria-controls={'page-'+id} checked={i===0} style={{gridColumn:i+1}} />
         <a class="page" id={'page-'+id} href={file} target="_blank" rel="noopener">
           <img src={file} alt={'TernCue · '+name+' — '+description} width="1200" height="800" loading="lazy" />
           <span class="caption">
             <span><b>{number}</b> / 05 · TernCue</span>
-            <span class="enlarge">{zh?'打开大图':'Full size'}<img src={expand} width="18" height="18" alt="" /></span>
+            <span class="enlarge">{t.fullSize}<img src={expand} width="18" height="18" alt="" /></span>
           </span>
         </a>
         <label for={'study-'+id} style={{gridColumn:i+1}}>
           <img src={file} alt="" width="1200" height="800" loading="lazy" />
           {name}
         </label>
-        <p class="lesson" data-for={id}>{lessons[i]}</p>
+        <p class="lesson" data-for={id}>{lesson}</p>
       </>)}
     </div>
   </fieldset>
@@ -89,7 +137,7 @@ const studies = [
   .caption {min-height:44px;justify-content:space-between;font-variant-numeric:tabular-nums;font-size:clamp(15px,1.35vw,19px)}
   b {color:var(--accent)}
   .enlarge {gap:.3em}
-  label {min-height:44px;cursor:pointer;text-align:center;font-size:clamp(14px,1.35vw,19px);padding-bottom:.32em;border-bottom:1px solid var(--rule)}
+  label {min-height:44px;cursor:pointer;text-align:center;font-size:clamp(14px,1.35vw,19px);padding-bottom:.32em;border-bottom:1px solid var(--rule);hyphens:auto;overflow-wrap:anywhere}
   label img {margin-bottom:.3em}
   label:hover,input:checked+.page+label {color:var(--accent)}
   input:checked+.page+label {font-weight:650;box-shadow:inset 0 -2px;border-color:currentColor}

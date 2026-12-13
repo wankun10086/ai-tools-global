@@ -38,12 +38,63 @@
       "打码区域固定在框选位置，不会自动识别敏感文字，也不会随滚动追踪内容。模糊处理后文字仍可能可辨，分享前请完整回看。"
     ]
   },
+  "fr": {
+    "category": "Capture vidéo",
+    "summary": "Capture vidéo avec suivi du pointeur et masquage des données privées.",
+    "headline": "Suivez le pointeur. Masquez les données privées.",
+    "description": "Filmez une fenêtre ou un écran. DemoFrame masque les zones sélectionnées avant la sauvegarde. À l’export, le cadrage suit le pointeur.",
+    "cost": "Bêta privée · Sur invitation uniquement.",
+    "steps": [
+      "Choisissez une fenêtre ou un écran. Faites un essai avec des données fictives et désactivez les notifications qui risquent d’apparaître à l’écran.",
+      "Cliquez sur « Add mask » et tracez jusqu’à trois rectangles sur les éléments fixes, comme un nom de compte. Pour les textes confidentiels, utilisez un masque opaque.",
+      "Cliquez sur « Start recording ». Après le compte à rebours de trois secondes, faites votre démonstration. Arrêtez l’enregistrement, vérifiez le cadrage et exportez la vidéo en MP4 1080p, au format paysage ou portrait."
+    ],
+    "notes": [
+      "Utilisez Windows 11 x64 et désactivez le HDR. L’enregistrement et l’export fonctionnent hors ligne. Cette version ne capture ni le son ni l’image de la webcam.",
+      "Les masques restent fixes. DemoFrame ne détecte pas les textes sensibles et ne les suit pas lors du défilement. Un texte flouté peut rester lisible. Visionnez toute la vidéo avant de la partager."
+    ]
+  },
+  "de": {
+    "category": "Bildschirmvideo",
+    "summary": "Bildschirmaufnahmen mit beweglichem Bildausschnitt und Masken für private Daten.",
+    "headline": "Dem Mauszeiger folgen. Privates ausblenden.",
+    "description": "DemoFrame nimmt ein Fenster oder einen Bildschirm auf und verdeckt markierte Bereiche vor dem Speichern. Beim Export folgt der Bildausschnitt dem Mauszeiger.",
+    "cost": "Geschlossene Beta · Nur auf Einladung.",
+    "steps": [
+      "Wählen Sie ein Fenster oder einen Bildschirm aus. Machen Sie eine Probeaufnahme mit Beispieldaten und deaktivieren Sie Benachrichtigungen, die im Bild erscheinen könnten.",
+      "Klicken Sie auf „Add mask“ und ziehen Sie bis zu drei Rechtecke über feststehende Angaben wie einen Kontonamen. Verwenden Sie für vertrauliche Texte eine undurchsichtige Maske.",
+      "Klicken Sie auf „Start recording“. Nach drei Sekunden beginnt die Aufnahme. Führen Sie Ihre Demo vor, stoppen Sie die Aufnahme und prüfen Sie den Bildausschnitt. Exportieren Sie das Video als MP4 in 1080p im Quer- oder Hochformat."
+    ],
+    "notes": [
+      "Verwenden Sie Windows 11 x64 mit deaktiviertem HDR. Aufnahme und Export funktionieren offline. Diese Version nimmt weder Ton noch Webcam-Bilder auf.",
+      "Die Masken bleiben an ihrer Position. DemoFrame erkennt vertrauliche Texte nicht automatisch und folgt ihnen beim Scrollen nicht. Auch weichgezeichneter Text kann lesbar bleiben. Sehen Sie sich das ganze Video an, bevor Sie es teilen."
+    ]
+  },
+  "zh-hant": {
+    "category": "螢幕錄影",
+    "summary": "錄製螢幕畫面，跟隨滑鼠游標並遮住私人資訊。",
+    "headline": "畫面跟著游標走，框選要遮住的資訊。",
+    "description": "錄製單一視窗或螢幕畫面。DemoFrame 會在儲存前遮住你框選的帳號等資訊。同一段錄影可匯出成橫向教學影片或直向短片。",
+    "cost": "目前僅限受邀測試，尚未開放下載。",
+    "steps": [
+      "選擇一個視窗或螢幕。先用範例資料試錄，並關閉可能跳出的通知。",
+      "按一下「Add mask」，在預覽畫面中框選帳號名稱等位置固定的資訊，最多可選三個區域。建議使用不透明的純色遮罩蓋住敏感文字。",
+      "按一下「Start recording」，倒數三秒後開始示範。停止錄影後，檢查畫面構圖，再匯出橫向或直向的 1080p MP4 影片。"
+    ],
+    "notes": [
+      "請使用 Windows 11 x64 並關閉 HDR。錄影和匯出都能離線完成。此版本不會錄音，也不會擷取網路攝影機的畫面。",
+      "遮罩會固定在你框選的位置。DemoFrame 不會自動辨識敏感文字，也不會在捲動頁面時跟著文字移動。模糊處理後的文字仍可能看得清楚，分享前請先看完整段影片。"
+    ]
+  },
   "changes": [
     {
       "date": "2026-12-12",
       "version": "v0.1.0",
       "en": "Record locally, mask up to three areas and export the same take in landscape or portrait.",
-      "zh": "支持本地录屏、最多三处固定区域打码，同一份录制可导出横竖两版。"
+      "zh": "支持本地录屏、最多三处固定区域打码，同一份录制可导出横竖两版。",
+      "fr": "Enregistrez sur votre ordinateur, masquez jusqu’à trois zones fixes et exportez la même prise en paysage ou en portrait.",
+      "de": "Nehmen Sie lokal auf, verdecken Sie bis zu drei feste Bereiche und exportieren Sie dieselbe Aufnahme im Quer- oder Hochformat.",
+      "zh-hant": "可在本機錄製螢幕畫面、遮住最多三個固定區域，並將同一段錄影匯出成橫向與直向影片。"
     }
   ]
 }

@@ -2,6 +2,8 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import assert from 'node:assert/strict';
 import { load } from 'cheerio';
+import { langTag, languages, locales, prefix as languagePrefix } from '../src/lib/locales.ts';
+import { ui } from '../src/lib/ui.ts';
 
 const dist = 'dist';
 const location = new URL(process.env.SITE_URL || process.env.CF_PAGES_URL || 'http://localhost:4321/');
@@ -37,17 +39,21 @@ function verifyStudies(entry,path) {
     assert(frame.find('img').first().attr('alt').includes('TernCue'),path);
   }
 }
-for(const prefix of ['', 'zh/']) {
+for(const lang of languages) {
+  const prefix = languagePrefix(lang);
   const home = load(readFileSync(join(dist,prefix,'index.html'),'utf8'));
   const updates = load(readFileSync(join(dist,prefix,'updates/index.html'),'utf8'));
   assert.equal(home('#tools .lead').length,products.length);
-  assert.equal(home('#tools h1').text(),prefix?'解决那些不得不做、却总在重复的工作。':'Small tools for the repetitive work nobody enjoys.');
-  for(const {id,name,status} of products) {
+  assert.equal(home('#tools h1').text(),ui[lang].tagline);
+  for(const product of products) {
+    const {id,name,status}=product;
     const path=prefix+'tools/'+id+'/';
     assert(paths.has(path+'index.html'),path);
     const link='a[href="'+base+path+'"]';
     const entry=home('#tools #'+id+' .lead');
     assert.equal(entry.find('h2 '+link).text(),name,path);
+    assert.equal(entry.find('.headline').text(),product[lang].headline,path);
+    assert(updates('.changes').text().includes(product.changes[0][lang]),path);
     assert(entry.find('figure').length && entry.find('.primary').length,path);
     if(products.length<6) assert(home('.tool-index a[href="#'+id+'"]').length,path);
     if(status==='private-beta') {
@@ -63,12 +69,21 @@ for(const prefix of ['', 'zh/']) {
       assert.equal(entry.find('button[data-mode]').length,2,path);
       assert(entry.find('a[href="'+base+path+'#how-it-works"]').length,path);
       const detail=load(readFileSync(join(dist,path,'index.html'),'utf8'));
+      const tracks = detail('#demo track[kind=captions]');
+      assert.equal(tracks.length,languages.length,path);
+      assert.equal(tracks.filter('[default]').length,1,path);
+      assert.equal(tracks.filter('[default]').attr('srclang'),langTag(lang),path);
+      for(const l of languages) {
+        const track=tracks.filter('[srclang="'+langTag(l)+'"]');
+        assert.equal(track.attr('label'),locales[l].name,path);
+        assert.equal(track.attr('src'),base+'media/TernCue-demo.'+langTag(l)+'.vtt',path);
+      }
       assert.equal(detail('#how-it-works input[type=radio]').length,3,path);
     }
     assert(updates('.changes '+link).length,'Missing from updates: '+path);
   }
 }
-assert(html.length>=2*(6+products.length),'Missing translated pages');
+assert.equal(html.length,languages.length*(6+products.length),'Unexpected number of translated pages');
 assert(paths.has('sitemap-index.xml') && paths.has('robots.txt'));
 for (const path of outputs) {
   assert(!/(^|\/)(\.env|\.git|docs\/|src\/|node_modules\/)|\.(?:map|cs|md|ts|json|csv|ps1)$/i.test(path), 'Unexpected artifact: '+path);
@@ -78,15 +93,31 @@ for (const path of outputs) {
   const current = new URL(base+path.replace(/index\.html$/,''), location.origin);
   assert.equal($('link[rel=canonical]').attr('href'),current.href,path);
   assert.equal($('h1').length,1,path);
-  assert.equal($('html').attr('lang'),path.startsWith('zh/')?'zh-Hans':'en',path);
-  assert.equal($('link[hreflang]').length,3,path);
-  assert.equal($('[data-switch]').length,2,path);
+  const lang=languages.find(l => l!=='en' && path.startsWith(languagePrefix(l))) ?? 'en';
+  const prefix=languagePrefix(lang);
+  const page=path.slice(prefix.length).replace(/index\.html$/,'');
+  assert.equal($('html').attr('lang'),langTag(lang),path);
+  assert.equal($('link[hreflang]').length,languages.length+1,path);
+  assert.equal($('link[hreflang="x-default"]').attr('href'),location.origin+base+page,path);
+  assert.equal($('[data-switch]').length,languages.length,path);
+  assert.equal($('[data-switch][aria-current]').length,1,path);
+  assert.equal($('[data-switch][aria-current]').attr('lang'),langTag(lang),path);
+  for(const l of languages) {
+    const tag=langTag(l);
+    const href=base+languagePrefix(l)+page;
+    const option=$('a[data-switch][hreflang="'+tag+'"]');
+    assert.equal(option.text(),locales[l].name,path);
+    assert.equal(option.attr('href'),href,path);
+    assert.equal($('link[rel=alternate][hreflang="'+tag+'"]').attr('href'),location.origin+href,path);
+  }
   if (process.env.INDEX_SITE !== 'true') assert.equal($('meta[name=robots]').attr('content'),'noindex',path);
   if (path.includes('tools/')) {
     const tool = products.find(t=>path.endsWith('tools/'+t.id+'/index.html'));
     assert(tool,path);
     const schema = JSON.parse($('script[type="application/ld+json"]').text());
     assert.equal(schema.name,tool.name);
+    assert.equal(schema.inLanguage,langTag(lang),path);
+    assert.equal($('main .lead .headline').text(),tool[lang].headline,path);
     assert.equal(schema['@type'],tool.type==='template'?'DigitalDocument':tool.type==='web'?'WebApplication':'SoftwareApplication',path);
     assert.equal($('meta[property="og:image"]').attr('content'),location.origin+base+tool.image);
     if(tool.status==='private-beta') {
@@ -106,7 +137,6 @@ for (const path of outputs) {
     }
     if(tool.id==='pageriff') {
       verifyStudies($('main .lead'),path);
-      const prefix=path.startsWith('zh/')?'zh/':'';
       assert.equal($('main a[href="'+base+prefix+'privacy/#pageriff"]').length,1,path);
       if(tool.status==='private-beta') assert.equal($('main .primary').attr('href'),'#steps',path);
     }

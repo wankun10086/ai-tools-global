@@ -1,30 +1,87 @@
 ---
-import { type Lang } from '../lib/site';
+import { langTag, type Lang } from '../lib/site';
+import { ui } from '../lib/ui';
 interface Props {lang:Lang}
-const zh=Astro.props.lang==='zh';
+const { lang } = Astro.props;
+const t = ui[lang];
+const target = lang === 'en' ? 'zh' : lang;
+const subtitles = {
+  zh: '末班车在黄昏时驶过。',
+  'zh-hant': '末班車在黃昏時駛過。',
+  fr: 'Le dernier train passe au crépuscule.',
+  de: 'Der letzte Zug fährt in der Dämmerung vorbei.'
+};
+type Step = [heading: string, body: string];
+type Process = { steps: [Step, Step, Step], prompt: string, note: string };
+const copy: Record<Lang, Process> = {
+  en: {
+    steps: [
+      ['Read the SRT locally. ', 'TernCue separates each cue into its number, timecodes and dialogue. The original number and timecodes stay on your PC. No video upload is needed.'],
+      ['Translate in batches. ', 'TernCue sends dialogue and temporary IDs to DeepSeek or a compatible service you choose, up to 16 cues at a time. It includes your target language and translation instructions and leaves out file paths.'],
+      ['Match each line to its cue. ', 'TernCue checks the number, order, IDs and format of the translations before accepting a batch. A manual retry fills only empty lines, preserving your edits.']
+    ],
+    prompt: 'Switch between the source and both export formats for cue 2.',
+    note: 'Both exports show this line from 84 to 87 seconds. The translation is prefilled. Switching views makes no model request.'
+  },
+  fr: {
+    steps: [
+      ['Lecture du SRT sur votre PC. ', 'TernCue sépare le numéro, les repères temporels et le texte de chaque sous-titre. Le numéro d’origine et les repères restent sur votre ordinateur. Vous n’avez pas besoin d’envoyer la vidéo.'],
+      ['Traduction par lots. ', 'TernCue envoie les dialogues et des identifiants temporaires à DeepSeek ou au service compatible de votre choix, par lots de 16 sous-titres maximum. Chaque requête précise la langue cible et vos consignes de traduction. Les chemins des fichiers restent sur votre PC.'],
+      ['Vérification et insertion des traductions. ', 'TernCue vérifie le nombre, l’ordre, les identifiants et le format des traductions avant de valider le lot et de replacer chaque réplique. Si vous relancez la traduction manuellement, seules les lignes vides sont complétées. Vos corrections sont conservées.']
+    ],
+    prompt: 'Comparez le sous-titre nº 2 dans sa version originale et dans les deux formats d’export.',
+    note: 'Dans les deux formats, ce sous-titre s’affiche de la 84ᵉ à la 87ᵉ seconde. La traduction est déjà fournie. Changer de vue n’envoie aucune requête au modèle.'
+  },
+  de: {
+    steps: [
+      ['SRT-Datei lokal einlesen. ', 'TernCue trennt bei jedem Untertitel die Nummer, die Zeitcodes und den Dialogtext voneinander. Die ursprüngliche Nummer und die Zeitcodes bleiben auf Ihrem PC. Sie müssen das Video nicht hochladen.'],
+      ['In Gruppen übersetzen. ', 'TernCue sendet den Dialogtext und vorläufige IDs für jeweils bis zu 16 Untertitel an DeepSeek oder einen kompatiblen Dienst Ihrer Wahl. Jede Anfrage enthält die Zielsprache und Ihre Übersetzungshinweise. Dateipfade bleiben auf Ihrem PC.'],
+      ['Übersetzungen prüfen und zuordnen. ', 'TernCue prüft Anzahl, Reihenfolge, IDs und Format der Übersetzungen, bevor es die gesamte Gruppe übernimmt und jede Zeile wieder einfügt. Wenn Sie die Übersetzung manuell erneut starten, füllt TernCue nur leere Zeilen aus. Ihre Änderungen bleiben erhalten.']
+    ],
+    prompt: 'Vergleichen Sie bei Untertitel 2 das Original mit den beiden Exportformaten.',
+    note: 'In beiden Exportformaten erscheint die Zeile von Sekunde 84 bis Sekunde 87. Die Übersetzung liegt bereits vor. Beim Wechsel der Ansicht wird keine Anfrage an das Modell gesendet.'
+  },
+  zh: {
+    steps: [
+      ['在本机拆分字幕。', 'TernCue 把每条字幕拆成编号、起止时间和对白。原编号和时间码保留在电脑上，无需上传视频。'],
+      ['分批翻译对白。', '应用把对白和临时序号发给你选择的 DeepSeek 或兼容服务，每批最多 16 条。请求包含目标语言和翻译要求，不包含文件路径。'],
+      ['核对后放回时间轴。', '应用核对条数、顺序、序号和译文格式。整批通过后才填入译文。手动重试只补空白项，保留已校对的内容。']
+    ],
+    prompt: '切换第 2 条字幕的显示方式，看看哪些内容变了。',
+    note: '无论导出双语还是纯译文，这句字幕都从第 84 秒显示到第 87 秒。示例已预填译文，切换时不调用模型。'
+  },
+  'zh-hant': {
+    steps: [
+      ['在本機讀取 SRT 字幕檔。', 'TernCue 將每則字幕拆成編號、起訖時間和對白。原始編號與時間碼會留在你的電腦上，無須上傳影片。'],
+      ['分批翻譯對白。', 'TernCue 將對白和臨時編號傳送至你選擇的 DeepSeek 或相容服務，每批最多 16 則字幕。每次請求都會附上目標語言和翻譯要求，不會傳送檔案路徑。'],
+      ['核對後放回時間軸。', 'TernCue 會核對譯文的數量、順序、編號和格式，整批通過檢查後才填入譯文。手動重試時只會補上空白的部分，保留你已校訂的內容。']
+    ],
+    prompt: '切換第 2 則字幕的顯示方式，比較原文與兩種匯出格式。',
+    note: '無論匯出雙語字幕或僅匯出譯文，這則字幕都會從第 84 秒顯示到第 87 秒。範例已附上譯文，切換時不會呼叫模型。'
+  }
+};
+const { steps, prompt, note } = copy[lang];
 ---
 <section class="section" id="how-it-works" aria-labelledby="process-heading">
-  <h2 id="process-heading">{zh?'TernCue 的工作原理':'How TernCue works'}</h2>
+  <h2 id="process-heading">{t.process}</h2>
   <div class="process">
     <ol>
-      <li><strong>{zh?'在本机拆分字幕。':'Read the SRT locally. '}</strong>{zh?'TernCue 把每条字幕拆成编号、起止时间和对白。原编号和时间码保留在电脑上，无需上传视频。':'TernCue separates each cue into its number, timecodes and dialogue. The original number and timecodes stay on your PC. No video upload is needed.'}</li>
-      <li><strong>{zh?'分批翻译对白。':'Translate in batches. '}</strong>{zh?'应用把对白和临时序号发给你选择的 DeepSeek 或兼容服务，每批最多 16 条。请求包含目标语言和翻译要求，不包含文件路径。':'TernCue sends dialogue and temporary IDs to DeepSeek or a compatible service you choose, up to 16 cues at a time. It includes your target language and translation instructions and leaves out file paths.'}</li>
-      <li><strong>{zh?'核对后放回时间轴。':'Match each line to its cue. '}</strong>{zh?'应用核对条数、顺序、序号和译文格式。整批通过后才填入译文。手动重试只补空白项，保留已校对的内容。':'TernCue checks the number, order, IDs and format of the translations before accepting a batch. A manual retry fills only empty lines, preserving your edits.'}</li>
+      {steps.map(([heading, body]) => <li><strong>{heading}</strong>{body}</li>)}
     </ol>
     <div class="example">
-      <p>{zh?'切换第 2 条字幕的显示方式，看看哪些内容变了。':'Switch between the source and both export formats for cue 2.'}</p>
-      <div class="cue" role="radiogroup" aria-label={zh?'字幕示例':'Sample cue'}>
-        <label><input type="radio" name="format" value="source" />{zh?'原文':'Original'}</label>
-        <label><input type="radio" name="format" value="both" checked />{zh?'双语':'Bilingual'}</label>
-        <label><input type="radio" name="format" value="target" />{zh?'仅译文':'Translation only'}</label>
+      <p>{prompt}</p>
+      <div class="cue" role="radiogroup" aria-label={t.cue}>
+        <label><input type="radio" name="format" value="source" />{t.original}</label>
+        <label><input type="radio" name="format" value="both" checked />{t.bilingual}</label>
+        <label><input type="radio" name="format" value="target" />{t.translationOnly}</label>
         <samp>
           <span>2</span>
           <span>00:01:24,000 --> 00:01:27,000</span>
-          <span lang="en">The last train crosses at dusk.</span>
-          <span lang="zh-Hans">末班车在黄昏时驶过。</span>
+          <span class="source" lang="en">The last train crosses at dusk.</span>
+          <span class="translation" lang={langTag(target)}>{subtitles[target]}</span>
         </samp>
       </div>
-      <p class="cost">{zh?'无论导出双语还是纯译文，这句字幕都从第 84 秒显示到第 87 秒。示例已预填译文，切换时不调用模型。':'Both exports show this line from 84 to 87 seconds. The translation is prefilled. Switching views makes no model request.'}</p>
+      <p class="cost">{note}</p>
     </div>
   </div>
 </section>
@@ -34,14 +91,14 @@ const zh=Astro.props.lang==='zh';
   ol {padding-left:1.25em}
   li+li {margin-top:1em}
   li::marker {font-weight:600;color:var(--accent)}
-  .process:lang(zh-Hans) {line-height:1.75}
+  .process:lang(zh) {line-height:1.75}
   .cue {display:flex;align-items:center;gap:0 1.15em;flex-wrap:wrap;margin:.45em 0 .75em}
   label {display:flex;align-items:center;min-height:44px;gap:.35em;cursor:pointer;font-size:.94em}
   input {margin:0;accent-color:var(--accent);cursor:pointer}
   samp {width:100%;background:#efede4;border-left:3px solid var(--accent);padding:1em;line-height:1.6;font-size:clamp(14px,1.34vw,18px);overflow-wrap:anywhere;min-height:8.4em}
   samp span {display:block}
-  samp [lang=zh-Hans] {color:#922609}
-  .cue:has([value=source]:checked) [lang=zh-Hans],.cue:has([value=target]:checked) [lang=en] {display:none}
+  samp .translation {color:#922609}
+  .cue:has([value=source]:checked) .translation,.cue:has([value=target]:checked) .source {display:none}
   .example .cost {max-width:none}
   @media(max-width:850px){
     h2 {font-size:clamp(29px,8vw,42px);text-wrap:balance}
