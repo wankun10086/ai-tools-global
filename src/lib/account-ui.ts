@@ -2,6 +2,7 @@ import type { Lang } from './locales';
 
 const en = {
   login: 'Sign in',
+  access: 'Ask your administrator for an account.',
   account: 'My account',
   close: 'Close',
   loading: 'Please wait…',
@@ -50,6 +51,7 @@ export const accountText: Record<Lang, typeof en> = {
   en,
   fr: {
     login: 'Se connecter',
+    access: 'Demandez un compte à votre administrateur.',
     account: 'Mon compte',
     close: 'Fermer',
     loading: 'Veuillez patienter…',
@@ -95,6 +97,7 @@ export const accountText: Record<Lang, typeof en> = {
   },
   de: {
     login: 'Anmelden',
+    access: 'Ihr Administrator richtet Ihr Konto für Sie ein.',
     account: 'Mein Konto',
     close: 'Schließen',
     loading: 'Bitte warten…',
@@ -140,6 +143,7 @@ export const accountText: Record<Lang, typeof en> = {
   },
   zh: {
     login: '登录',
+    access: '如需账号，请联系管理员开通。',
     account: '我的账号',
     close: '关闭',
     loading: '请稍候…',
@@ -185,6 +189,7 @@ export const accountText: Record<Lang, typeof en> = {
   },
   'zh-hant': {
     login: '登入',
+    access: '如需帳號，請聯絡管理員開通。',
     account: '我的帳號',
     close: '關閉',
     loading: '請稍候…',

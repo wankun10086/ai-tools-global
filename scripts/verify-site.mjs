@@ -5,6 +5,7 @@ import { load } from 'cheerio';
 import { langTag, languages, locales, prefix as languagePrefix } from '../src/lib/locales.ts';
 import { subtitleSample } from '../src/lib/subtitles.ts';
 import { ui } from '../src/lib/ui.ts';
+import { accountText } from '../src/lib/account-ui.ts';
 
 const dist = 'dist';
 const location = new URL(process.env.SITE_URL || process.env.CF_PAGES_URL || 'http://localhost:4321/');
@@ -104,6 +105,18 @@ for (const path of outputs) {
   const prefix=languagePrefix(lang);
   const page=path.slice(prefix.length).replace(/index\.html$/,'');
   assert.equal($('html').attr('lang'),langTag(lang),path);
+  const accountEnabled=location.href==='https://reedbench.20264096.xyz/';
+  const dialog=$('dialog#account');
+  assert.equal(dialog.length,accountEnabled?1:0,path);
+  assert.equal($('.account-trigger').length,dialog.length,path);
+  if (accountEnabled) {
+    assert.equal($('.account-trigger').attr('aria-label'),accountText[lang].login,path);
+    assert.equal(dialog.find('form').attr('method'),'dialog',path);
+    assert.equal(dialog.find('input[type=password]').length,3,path);
+    assert.equal(dialog.find('input[type=password][value]').length,0,path);
+    assert.equal(dialog.find('.management[hidden]').length,1,path);
+    assert.equal(dialog.find('.access a').attr('href'),base+prefix+'privacy/#accounts',path);
+  }
   assert.equal($('link[hreflang]').length,languages.length+1,path);
   assert.equal($('link[hreflang="x-default"]').attr('href'),location.origin+base+page,path);
   assert.equal($('[data-switch]').length,languages.length,path);

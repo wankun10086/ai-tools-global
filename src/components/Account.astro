@@ -2,7 +2,7 @@
 import userIcon from '@phosphor-icons/core/assets/regular/user-circle.svg?url';
 import closeIcon from '@phosphor-icons/core/assets/regular/x.svg?url';
 import { accountText } from '../lib/account-ui';
-import { languages, langTag, locales, root, type Lang } from '../lib/site';
+import { languages, langTag, link, locales, root, type Lang } from '../lib/site';
 import { ui } from '../lib/ui';
 interface Props { lang: Lang }
 const {lang} = Astro.props;
@@ -48,6 +48,7 @@ const t = accountText[lang];
           <input id="account-confirm" type="password" autocomplete="new-password" required disabled />
         </div>
         <button class="submit" type="submit">{t.login}</button>
+        <small class="access">{t.access} <a href={link(lang,'privacy/#accounts')}>{ui[lang].privacy}</a></small>
         <button class="back action" type="button" hidden>{t.back}</button>
       </form>
       <div class="overview" hidden>
@@ -90,6 +91,7 @@ const t = accountText[lang];
   .close:hover {background:#efede4}
   h2 {font-size:clamp(32px,5vw,44px);margin:.6em 0 .4em;text-wrap:balance;hyphens:auto}
   h2:lang(zh) {font:600 28px/1.25 var(--text)}
+  h2:focus {outline:none}
   .identity {flex-wrap:wrap;gap:.15em .65em}
   .identity strong {font-size:1.1em}
   .identity span,.empty,.instruction,small,.users :global(small) {color:var(--muted)}
@@ -101,6 +103,8 @@ const t = accountText[lang];
     border-radius:2px;padding:.55em .65em}
   input:focus-visible {outline-width:2px;outline-offset:2px}
   small,.users :global(small) {margin-top:.35em;font-size:.9em}
+  .access {margin-top:.8em}
+  .access a {text-decoration:underline;text-underline-offset:.2em;min-height:0}
   .submit,.create {color:white;background:var(--accent);border-radius:3px;padding:.6em 1em}
   .submit {width:100%;margin-top:1.25em;font-size:1.06em}
   .submit:hover,.create:hover {background:#91270e}

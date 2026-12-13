@@ -75,6 +75,7 @@ export function mountAccount(root:HTMLElement) {
     get('.instruction').hidden = view !== 'create' && !user?.mustChangePassword;
     get('.instruction').textContent = view === 'create' ? t.firstUse : t.firstLogin;
     get('.submit').textContent = t[view];
+    get('.access').hidden = view !== 'login';
     get('.back').hidden = !user || user.mustChangePassword;
     dialog.scrollTop = 0;
     if (dialog.open) (view === 'account' ? heading : view === 'change' ? password : username).focus();

@@ -37,6 +37,15 @@ assert([301, 308].includes(redirect.status), 'Expected a permanent HTTPS redirec
 assert.equal(redirect.headers.get('location'), origin + '/zh/?check=1');
 await redirect.body?.cancel();
 
+// The read-only check uses no credentials and must never create or reuse a session.
+const session = await request(origin + '/api/auth/session/');
+assert.equal(session.status, 200, 'Account service unavailable');
+assert.match(session.headers.get('content-type') || '', /^application\/json\b/i);
+assert.match(session.headers.get('cache-control') || '', /\bno-store\b/i);
+assert(!session.headers.has('set-cookie'), 'Anonymous check unexpectedly set a cookie');
+const anonymous = await session.json();
+assert(anonymous?.user === null && Object.keys(anonymous).length === 1, 'Expected anonymous session');
+
 async function checkFile(file) {
   const url = origin + '/' + file.replace(/(^|\/)index\.html$/, '$1');
   const response = await request(url);
@@ -56,6 +65,8 @@ async function checkFile(file) {
   if (homepages.has(file)) {
     const lang = homepages.get(file);
     const $ = load(Buffer.from(actual).toString('utf8'));
+    assert.equal($('button.account-trigger[aria-controls="account"]').length, 1, url);
+    assert.equal($('dialog#account input[autocomplete="current-password"]').length, 1, url);
     assert.equal($('html').attr('lang'), langTag(lang), url);
     assert.equal($('link[rel=canonical]').attr('href'), url, url);
     assert.equal($('link[hreflang="x-default"]').attr('href'), origin + '/', url);
@@ -77,4 +88,4 @@ for (let i = 0; i < files.length; i += 4) {
   await Promise.all(files.slice(i, i + 4).map(checkFile));
 }
 const pages = files.filter(file => file.endsWith('.html')).length;
-console.log(`Verified HTTPS redirect, ${files.length} files including ${pages} pages (${languages.map(langTag).join(', ')}), and video ranges at ${origin}`);
+console.log(`Verified HTTPS redirect, anonymous account status, ${files.length} files including ${pages} pages (${languages.map(langTag).join(', ')}), and video ranges at ${origin}`);
