@@ -2,14 +2,39 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { productSchema, productAccess, productMetadata } from '../src/lib/product.ts';
+import { languages } from '../src/lib/locales.ts';
 
 const sample = JSON.parse(readFileSync('src/content/tools/terncue.json','utf8'));
 const { asset, github, ...base } = sample;
 const webUrl = 'https://app.example.org/';
 
-test('Product details and each release note require all five translations',()=>{
+test('Paid listings accept only catalog fields and a summary in each language',()=>{
+  const paid=JSON.parse(readFileSync('src/content/tools/pageriff.json','utf8'));
+  assert.equal(productSchema.parse(paid).tier,'paid');
+  for(const status of ['private-beta','public']) {
+    const data=productSchema.parse({...paid,status});
+    assert.equal(productAccess(data),undefined);
+    assert.deepEqual(productMetadata(data),{});
+  }
+  for(const lang of languages) {
+    const missing={...paid};
+    delete missing[lang];
+    assert.equal(productSchema.safeParse(missing).success,false,lang);
+    for(const fields of [{summary:'   '},{description:'Extra copy'},{steps:['Step']},{image:'media/private.webp'}]) {
+      const entry={...paid,[lang]:{...paid[lang],...fields}};
+      assert.equal(productSchema.safeParse(entry).success,false,lang);
+    }
+  }
+  for(const extra of [{github},{asset},{webUrl},{checkoutUrl:webUrl},{image:sample.image},{changes:sample.changes},
+                      {tier:'free'}]) {
+    assert.equal(productSchema.safeParse({...paid,...extra}).success,false,Object.keys(extra)[0]);
+  }
+  assert.equal(productSchema.safeParse({...sample,tier:'paid'}).success,false);
+});
+
+test('Free product details and each release note require all five translations',()=>{
   assert(productSchema.safeParse(sample).success);
-  for(const lang of ['en','zh','fr','de','zh-hant']) {
+  for(const lang of languages) {
     const missing=structuredClone(sample);
     delete missing[lang];
     assert.equal(productSchema.safeParse(missing).success,false,lang);

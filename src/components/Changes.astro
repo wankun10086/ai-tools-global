@@ -1,8 +1,8 @@
 ---
-import {betaLabel, link, productPath, formatted, release, type Tool, type Lang} from '../lib/site';
+import {betaLabel, link, productPath, formatted, release, isFree, type Tool, type Lang} from '../lib/site';
 interface Props { lang:Lang; tools:Tool[]; compact?:boolean; }
 const {lang,tools,compact}=Astro.props;
-const changes = tools.flatMap(tool=>tool.data.changes.map(change=>({tool,change})))
+const changes = tools.filter(isFree).flatMap(tool=>tool.data.changes.map(change=>({tool,change})))
   .sort((a,b)=>b.change.date.localeCompare(a.change.date));
 ---
 <ul class="changes">

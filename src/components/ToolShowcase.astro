@@ -2,9 +2,9 @@
 import { ui } from '../lib/ui';
 import Actions from './Actions.astro';
 import Film from './Film.astro';
-import PageRiffStudies from './PageRiffStudies.astro';
 import RecordingSamples from './RecordingSamples.astro';
-import { link, productPath, root, type Tool, type Lang } from '../lib/site';
+import { link, productPath, root, type FreeTool as Tool, type Lang } from '../lib/site';
+import { accessText } from '../lib/access-ui';
 interface Props {lang:Lang; tool:Tool; home?:boolean}
 const {lang,tool,home=false}=Astro.props;
 const {data}=tool;
@@ -14,7 +14,7 @@ const titleClass=['tool-title',{'long-name':data.name.length>8}];
 ---
 <section class="lead" aria-labelledby={tool.id+'-title'}>
   <div class="intro">
-    <div class:list={['eyebrow',{'compact':copy.category.length>12}]}>{data.platform} <span>/</span> {copy.category}</div>
+    <div class:list={['eyebrow',{'compact':copy.category.length>12}]}><b class="tier-free">{accessText[lang].free}</b> {data.platform} <span>/</span> {copy.category}</div>
     {home
       ? <h2 class:list={titleClass} id={tool.id+'-title'}><a href={link(lang,productPath(tool))}>{data.name}</a></h2>
       : <h1 class:list={titleClass} id={tool.id+'-title'}>{data.name}</h1>}
@@ -22,8 +22,7 @@ const titleClass=['tool-title',{'long-name':data.name.length>8}];
     <p class="desc">{copy.description}</p>
     <Actions {tool} {lang} {home} />
   </div>
-  {tool.id==='pageriff' ? <PageRiffStudies {lang} /> :
-    home && tool.id==='terncue' ? <Film {lang} /> :
+  {home && tool.id==='terncue' ? <Film {lang} /> :
     home && tool.id==='demoframe' ? <RecordingSamples {lang} compact /> :
     <figure class="product-shot">
       <a href={root+data.image} target="_blank" rel="noopener">

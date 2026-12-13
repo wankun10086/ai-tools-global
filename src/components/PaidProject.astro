@@ -1,0 +1,106 @@
+---
+import { link, productPath, root, type Lang, type Tool } from '../lib/site';
+import { accessText } from '../lib/access-ui';
+import { ui } from '../lib/ui';
+interface Props { tool:Tool; lang:Lang; home?:boolean }
+const { tool, lang, home = false }=Astro.props;
+const title = home ? 'h2' : 'h1';
+const Title = title;
+const t = accessText[lang];
+const path=link(lang,productPath(tool));
+const live=import.meta.env.DEV || Astro.site?.href==='https://reedbench.20264096.xyz/';
+const preview='https://reedbench.20264096.xyz/'+path.slice(root.length);
+---
+<section class:list={['paid-project',{compact:home}]} data-project={tool.id} data-lang={lang}
+  data-live={live?'true':'false'} aria-labelledby={tool.id+'-title'}>
+  <div class="teaser">
+    <div>
+      <div class="tier"><svg width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="8" width="14" height="10" rx="2"/><path d="M5 8V6a4 4 0 1 1 8 0v2M9 12v3"/></svg>{t.paid}</div>
+      <Title id={tool.id+'-title'}>{home ? <a href={path}>{tool.data.name}</a> : tool.data.name}</Title>
+      <p class="summary">{tool.data[lang].summary}</p>
+    </div>
+    {home ? <a class="primary to-project" href={path}>{t.ask}</a>
+      : !live ? <a class="primary" href={preview}>{t.preview}</a> :
+      <div class="access-box" hidden>
+        <p class="status" role="status" aria-live="polite"></p>
+        <button class="primary sign" type="button" hidden>{t.ask}</button>
+        <button class="textlink refresh" type="button" hidden>{t.refresh}</button>
+        <form class="apply" method="post" hidden>
+          <p class="price" hidden></p>
+          <p class="instructions"></p>
+          <a class="checkout textlink" target="_blank" rel="noopener noreferrer" hidden></a>
+          <p class="review">{t.review}</p>
+          <label for="reference">{t.ref}</label>
+          <input id="reference" type="text" autocomplete="off" maxlength="120" aria-describedby="ref-hint"/>
+          <small id="ref-hint">{t.hint}</small>
+          <button type="submit" class="primary">{t.request}</button>
+          <p class="result" role="status"></p>
+        </form>
+      </div>}
+  </div>
+  {!home && live && <div class="authorized" hidden>
+    <div class="workspace">
+      <div class="explanation">
+        <h2></h2>
+        <p></p>
+        <h3>{t.start}</h3>
+        <ol></ol>
+      </div>
+      <div class="gallery"></div>
+    </div>
+    <section class="lesson-block">
+      <h2></h2>
+      <ol></ol>
+    </section>
+    <section class="notes">
+      <h3>{t.notes}</h3>
+      <ul></ul>
+      <small>{ui[lang].photos}<a class="textlink" href="https://unsplash.com/photos/Q_gcvVqfYzA">Vincenzo Inzone</a>{ui[lang].trainCredit}
+        <a class="textlink" href="https://unsplash.com/photos/DWp-OTxW2xo">Zhao Yangyang</a>{ui[lang].architecture}
+      </small>
+    </section>
+  </div>}
+</section>
+<script>
+  import { mountProject } from '../lib/access-client';
+  for (const section of document.querySelectorAll<HTMLElement>('.paid-project[data-live="true"]')) mountProject(section);
+</script>
+<style>
+  [hidden] {display:none}
+  .teaser,.workspace,.lesson-block {display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.85fr);gap:var(--gap);align-items:center;padding-block:var(--gap)}
+  .compact .teaser {grid-template-columns:minmax(0,1fr) auto;padding-inline:clamp(16px,3vw,40px);background:#eeeae0}
+  .teaser h1,.teaser h2 {font-size:clamp(64px,7vw,104px);line-height:1;margin:.17em 0 .2em;letter-spacing:-.04em;overflow-wrap:anywhere}
+  .compact h2 {font-size:clamp(48px,5vw,70px)}
+  .tier {display:flex;align-items:center;gap:.42em;font:650 1rem var(--text);color:#893317}
+  .summary {max-width:36em;text-wrap:pretty;font-size:1.1em}
+  .primary {font-family:var(--text);font-size:1rem;justify-self:start}
+  .to-project::after {content:'→';font-size:1.25em;line-height:1}
+  .access-box {border-left:1px solid #a39f95;padding:1em 0 1em var(--gap);overflow-wrap:anywhere}
+  .access-box p {margin-bottom:.65em}
+  .status {font-weight:600}
+  .status:empty,.result:empty,.instructions:empty {display:none}
+  .refresh {min-height:44px}
+  .price {font-size:1.3em;font-weight:650}
+  .checkout {display:inline-block;margin-bottom:1em;color:var(--accent)}
+  .review,small {font-size:.9em;color:var(--muted)}
+  form label {display:block;margin-top:1em;font-weight:600}
+  input {display:block;width:100%;height:2.6em;border:1px solid #807d72;background:#fffefa;margin:.4em 0;padding:.45em .65em}
+  form small {display:block;margin-bottom:1.1em}
+  .result {margin-top:.85em}
+  button:disabled {opacity:.65;cursor:wait}
+  .workspace,.lesson-block,.notes {align-items:start;grid-template-columns:2fr 3fr;border-top:1px solid var(--rule)}
+  .notes {padding-block:var(--gap)}
+  .authorized h2 {font-size:clamp(32px,3.3vw,52px);margin:0 0 .6em;overflow-wrap:anywhere}
+  ol {padding-left:1.4em}
+  .authorized :global(li) {margin-bottom:.85em}
+  .authorized :global(li::marker) {font-weight:700;color:var(--accent)}
+  .gallery :global(img) {width:100%;aspect-ratio:1.5;object-fit:contain;border:1px solid #bbb7ac}
+  .gallery :global(nav) {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.45em;margin-block:1em}
+  .gallery :global(button) {min-height:44px;font-size:.85em;overflow-wrap:anywhere}
+  .gallery :global(button[aria-pressed=true]) {color:var(--accent);box-shadow:0 2px var(--accent)}
+  @media(max-width:760px) {
+    .teaser,.compact .teaser,.workspace,.lesson-block {grid-template-columns:minmax(0,1fr);gap:1.25em}
+    .access-box {padding:1em 0 0;border:0;border-top:1px solid #a39f95}
+    .teaser h1 {font-size:clamp(54px,15vw,78px)}
+  }
+</style>

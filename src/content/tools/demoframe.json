@@ -1,5 +1,6 @@
 {
   "name": "DemoFrame",
+  "tier": "free",
   "type": "desktop",
   "platform": "Windows 11",
   "status": "private-beta",

@@ -6,6 +6,7 @@ import { langTag, languages, locales, prefix as languagePrefix } from '../src/li
 import { subtitleSample } from '../src/lib/subtitles.ts';
 import { ui } from '../src/lib/ui.ts';
 import { accountText } from '../src/lib/account-ui.ts';
+import { accessText } from '../src/lib/access-ui.ts';
 
 const dist = 'dist';
 const location = new URL(process.env.SITE_URL || process.env.CF_PAGES_URL || 'http://localhost:4321/');
@@ -18,51 +19,54 @@ const html = outputs.filter(f=>f.endsWith('.html'));
 const products = readdirSync('src/content/tools').filter(f=>f.endsWith('.json')).map(file=>({
   id:file.slice(0,-5), ...JSON.parse(readFileSync(join('src/content/tools',file),'utf8'))
 }));
-function verifyStudies(entry,path) {
-  const studies=entry.find('.studies');
-  assert(studies.find('fieldset legend').text().includes('TernCue'),path);
-  const items=studies.find('input[type=radio][name=pageriff-study]');
-  assert.equal(items.length,5,path);
-  assert.equal(items.filter('[checked]').length,1,path);
-  assert.equal(items.filter('[checked]').attr('value'),'cinema',path);
-  for(const id of ['cinema','swiss','code','editorial','demo']) {
-    const image=base+'media/pageriff-'+id+'.webp';
-    const radio=items.filter('[value="'+id+'"]');
-    assert.equal(radio.length,1,path);
-    const label=studies.find('label[for="'+radio.attr('id')+'"]');
-    assert(label.text().trim().length>0,path);
-    const lesson=label.next('.lesson');
-    assert.equal(lesson.attr('data-for'),id,path);
-    assert(lesson.text().trim().length>20,path);
-    assert.equal(label.find('img').attr('src'),image,path);
-    const frame=studies.find('#'+radio.attr('aria-controls'));
-    assert.equal(frame.attr('href'),image,path);
-    assert.equal(frame.find('img').first().attr('src'),image,path);
-    assert(frame.find('img').first().attr('alt').includes('TernCue'),path);
+const paid = products.filter(t=>t.tier==='paid');
+function verifyPaidListing(container,tool,lang,heading,path) {
+  const entry=container.find('.paid-project[data-project="'+tool.id+'"]');
+  assert.equal(entry.length,1,path);
+  assert.equal(entry.find(heading).text().trim(),tool.name,path);
+  assert.equal(entry.find('.summary').text().trim(),tool[lang].summary,path);
+  // Check the entire public area, including any hidden or sibling content.
+  const restricted = '.lead, .changes, .studies, #steps, #demo, .headline, .desc, ' +
+    'figure, img, picture, video, source, iframe, [download], a[href*="github.com"]';
+  assert.equal(container.find(restricted).length,0,path);
+  for (const other of languages) {
+    if(other!==lang) assert(!container.text().includes(tool[other].summary),path);
   }
 }
 for(const lang of languages) {
   const prefix = languagePrefix(lang);
   const home = load(readFileSync(join(dist,prefix,'index.html'),'utf8'));
   const updates = load(readFileSync(join(dist,prefix,'updates/index.html'),'utf8'));
-  assert.equal(home('#tools .lead').length,products.length);
+  assert.equal(home('#tools .lead').length,products.length-paid.length);
+  assert.equal(home('#tools .paid-project').length,paid.length);
   assert.equal(home('#tools h1').text(),ui[lang].tagline);
   for(const product of products) {
     const {id,name,status}=product;
     const path=prefix+'tools/'+id+'/';
     assert(paths.has(path+'index.html'),path);
     const link='a[href="'+base+path+'"]';
+    if(products.length<6) {
+      const label=home('.tool-index a[href="#'+id+'"] span').text().trim();
+      assert.equal(label,accessText[lang][product.tier],path);
+    }
+    if(product.tier==='paid') {
+      verifyPaidListing(home('#tools #'+id),product,lang,'h2 '+link,path);
+      for(const $ of [home,updates]) {
+        assert.equal($('.changes '+link).length,0,path);
+        assert(!$('.changes').text().includes(name),path);
+      }
+      continue;
+    }
     const entry=home('#tools #'+id+' .lead');
+    assert.equal(entry.find('.tier-free').text().trim(),accessText[lang].free,path);
     assert.equal(entry.find('h2 '+link).text(),name,path);
     assert.equal(entry.find('.headline').text(),product[lang].headline,path);
     assert(updates('.changes').text().includes(product.changes[0][lang]),path);
     assert(entry.find('figure').length && entry.find('.primary').length,path);
-    if(products.length<6) assert(home('.tool-index a[href="#'+id+'"]').length,path);
     if(status==='private-beta') {
       assert.equal(entry.find('.download, .guide, .launch, [download], a[href*="github.com"]').length,0,path);
       assert.equal(entry.find('.primary').attr('href'),base+path,path);
     }
-    if(id==='pageriff') verifyStudies(entry,path);
     if(id==='demoframe') {
       assert.equal(entry.find('video[controls] source').length,2,path);
       assert.equal(entry.find('button[aria-pressed=true]').length,1,path);
@@ -94,9 +98,13 @@ for(const lang of languages) {
 assert.equal(html.length,languages.length*(6+products.length),'Unexpected number of translated pages');
 assert(paths.has('sitemap-index.xml') && paths.has('robots.txt'));
 for (const path of outputs) {
-  assert(!/(^|\/)(\.env|\.git|docs\/|src\/|node_modules\/)|\.(?:map|cs|md|ts|json|csv|ps1)$/i.test(path), 'Unexpected artifact: '+path);
-  if(!path.endsWith('.html')) continue;
+  assert(!/(^|\/)(\.env|\.git|docs\/|src\/|node_modules\/)|\.(?:map|cs|md|ts|json|csv|ps1|(?:db|sqlite3?)(?:-(?:wal|shm|journal))?)$/i.test(path), 'Unexpected artifact: '+path);
+  assert(!/(^|\/)pageriff[-_.].*\.(?:webp|avif|png|jpe?g|svg|mp4|webm)$/i.test(path),'Paid media in static build: '+path);
+  if(!/\.(?:html|css|js)$/.test(path)) continue;
   const output = readFileSync(join(dist,path),'utf8');
+  assert(!/pageriff-study|media\/pageriff-|\?study=(?:cinema|swiss|code|editorial|demo)\b/i.test(output),
+    'Paid study published in '+path);
+  if(!path.endsWith('.html')) continue;
   const $ = load(output);
   const current = new URL(base+path.replace(/index\.html$/,''), location.origin);
   assert.equal($('link[rel=canonical]').attr('href'),current.href,path);
@@ -105,6 +113,16 @@ for (const path of outputs) {
   const prefix=languagePrefix(lang);
   const page=path.slice(prefix.length).replace(/index\.html$/,'');
   assert.equal($('html').attr('lang'),langTag(lang),path);
+  assert.equal($('a[data-paid-project]').length,paid.length,path);
+  for(const tool of paid) {
+    const anchor=$('a[data-paid-project="'+tool.id+'"]');
+    assert.equal(anchor.closest('[hidden]').length,1,path);
+    assert.equal(anchor.attr('href'),base+prefix+'tools/'+tool.id+'/',path);
+    assert.equal(anchor.text().trim(),tool.name,path);
+  }
+  if(page==='privacy/') {
+    for(const id of ['accounts','demoframe','pageriff']) assert.equal($('main #'+id).length,1,path);
+  }
   const accountEnabled=location.href==='https://reedbench.20264096.xyz/';
   const dialog=$('dialog#account');
   assert.equal(dialog.length,accountEnabled?1:0,path);
@@ -115,6 +133,8 @@ for (const path of outputs) {
     assert.equal(dialog.find('input[type=password]').length,3,path);
     assert.equal(dialog.find('input[type=password][value]').length,0,path);
     assert.equal(dialog.find('.management[hidden]').length,1,path);
+    assert.equal(dialog.find('button.account-switch[type=button]').text().trim(),accountText[lang].register,path);
+    assert.equal(dialog.find('.project-list').children().length,0,path);
     assert.equal(dialog.find('.access a').attr('href'),base+prefix+'privacy/#accounts',path);
   }
   assert.equal($('link[hreflang]').length,languages.length+1,path);
@@ -131,12 +151,19 @@ for (const path of outputs) {
     assert.equal($('link[rel=alternate][hreflang="'+tag+'"]').attr('href'),location.origin+href,path);
   }
   if (process.env.INDEX_SITE !== 'true') assert.equal($('meta[name=robots]').attr('content'),'noindex',path);
-  if (path.includes('tools/')) {
-    const tool = products.find(t=>path.endsWith('tools/'+t.id+'/index.html'));
-    assert(tool,path);
+  const tool = products.find(t=>page==='tools/'+t.id+'/');
+  if(page.startsWith('tools/')) assert(tool,path);
+  if(tool?.tier==='paid') {
+    verifyPaidListing($('main'),tool,lang,'h1',path);
+    assert.equal($('script[type="application/ld+json"]').length,0,path);
+    assert.equal($('meta[name=description]').attr('content'),tool[lang].summary,path);
+    assert.equal($('meta[property="og:description"]').attr('content'),tool[lang].summary,path);
+    assert.equal($('meta[property="og:image"]').attr('content'),location.origin+base+'media/train.webp',path);
+  } else if(tool) {
     const schema = JSON.parse($('script[type="application/ld+json"]').text());
     assert.equal(schema.name,tool.name);
     assert.equal(schema.inLanguage,langTag(lang),path);
+    assert.equal($('main .lead .tier-free').text().trim(),accessText[lang].free,path);
     assert.equal($('main .lead .headline').text(),tool[lang].headline,path);
     assert.equal(schema['@type'],tool.type==='template'?'DigitalDocument':tool.type==='web'?'WebApplication':'SoftwareApplication',path);
     assert.equal($('meta[property="og:image"]').attr('content'),location.origin+base+tool.image);
@@ -154,11 +181,6 @@ for (const path of outputs) {
       const file = tool.github+'/releases/download/'+tool.version+'/'+tool.asset;
       assert.equal(schema[tool.type==='template'?'contentUrl':'downloadUrl'],file,path);
       assert.equal($('main .download').attr('href'),file,path);
-    }
-    if(tool.id==='pageriff') {
-      verifyStudies($('main .lead'),path);
-      assert.equal($('main a[href="'+base+prefix+'privacy/#pageriff"]').length,1,path);
-      if(tool.status==='private-beta') assert.equal($('main .primary').attr('href'),'#steps',path);
     }
     if(tool.id==='demoframe') {
       if(tool.status==='private-beta') assert($('a.primary[href$="#demo"]').length,path);

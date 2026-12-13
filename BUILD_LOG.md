@@ -16,3 +16,4 @@
 - 2026-12-13T14:48:22+08:00 | main | 2/2 | Verify all five live homepages, align subtitle downloads and fix narrow-screen sample overflow
 - 2026-12-13T15:10:52+08:00 | main | 1/2 | Add multilingual administrator and user sign-in with private server sessions and admin-only provisioning
 - 2026-12-13T15:14:44+08:00 | main | 2/2 | Verify account entry points and uncached live sessions on release and document administrator setup
+- 2026-12-13T15:38:26+08:00 | main | 1/2 | Allow regular signup and protect paid project guides and media with individual administrator approvals

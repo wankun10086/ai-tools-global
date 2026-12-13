@@ -48,11 +48,36 @@ const t = accountText[lang];
           <input id="account-confirm" type="password" autocomplete="new-password" required disabled />
         </div>
         <button class="submit" type="submit">{t.login}</button>
-        <small class="access">{t.access} <a href={link(lang,'privacy/#accounts')}>{ui[lang].privacy}</a></small>
+        <div class="access">
+          <span>{t.join}</span>
+          <button type="button" class="account-switch action">{t.register}</button>
+          <a href={link(lang,'privacy/#accounts')}>{ui[lang].privacy}</a>
+        </div>
         <button class="back action" type="button" hidden>{t.back}</button>
       </form>
+      <div class="profile-tools" hidden>
+        <button type="button" class="change action" hidden>{t.change}</button>
+        <button type="button" class="logout action" hidden>{t.logout}</button>
+      </div>
       <div class="overview" hidden>
-        <button type="button" class="change action">{t.change}</button>
+        <details class="billing-settings" hidden>
+          <summary>{t.billing.title}</summary>
+          <p>{t.billing.how}</p>
+          <p>{t.billing.safety}</p>
+          <div class="billing-forms"></div>
+        </details>
+        <section class="account-projects" aria-labelledby="account-projects">
+          <div class="list-heading">
+            <h3 id="account-projects">{t.projects}</h3>
+            <button type="button" class="refresh action">{t.refresh}</button>
+          </div>
+          <div class="review-tools" hidden>
+            <p>{t.verify}</p>
+            <input type="search" autocomplete="off" aria-label={t.search} placeholder={t.search} />
+          </div>
+          <ul class="project-list"></ul>
+          <p class="no-projects" hidden></p>
+        </section>
         <section class="management" aria-labelledby="account-users" hidden>
           <div class="list-heading">
             <h3 id="account-users">{t.users}</h3>
@@ -63,7 +88,6 @@ const t = accountText[lang];
         </section>
       </div>
       <button type="button" class="retry action" hidden>{t.retry}</button>
-      <button type="button" class="logout action" hidden>{t.logout}</button>
     </div>
   </dialog>
 </div>
@@ -84,7 +108,8 @@ const t = accountText[lang];
     padding:0 clamp(18px,4vw,34px) 1.35em;background:var(--paper);color:var(--ink);border:1px solid var(--rule);
     box-shadow:0 16px 64px #201d1430;font:400 clamp(16px,1.35vw,18px)/1.4 var(--text);overflow-wrap:anywhere}
   dialog::backdrop {background:rgb(25 23 18 / 45%)}
-  .bar {padding-block:.6em;border-bottom:1px solid var(--rule);gap:.65em}
+  dialog:has(.overview:not([hidden])) {width:min(33rem,94vw)}
+  .bar {position:sticky;top:0;z-index:1;background:var(--paper);padding-block:.6em;border-bottom:1px solid var(--rule);gap:.65em}
   .wordmark {font:700 24px/1 var(--serif);letter-spacing:-.02em;gap:.2em;margin-right:auto}
   select {background:var(--paper);border:0;min-height:44px;cursor:pointer;font-size:16px}
   .close {display:grid;place-items:center;width:44px;margin-right:-10px}
@@ -98,20 +123,48 @@ const t = accountText[lang];
   .notice:not(:empty) {margin:.8em 0}
   .notice.error {color:#9c2b12}
   label,small,.users :global(small) {display:block}
-  label {font-weight:600;margin:1em 0 .3em}
-  input {width:100%;min-height:46px;line-height:1.35;border:1px solid #807d72;background:#fffefa;
+  label,.billing-forms :global(label) {display:block;font-weight:600;margin:1em 0 .3em}
+  input,.billing-forms :global(input) {width:100%;min-height:46px;line-height:1.35;border:1px solid #807d72;background:#fffefa;
     border-radius:2px;padding:.55em .65em}
-  input:focus-visible {outline-width:2px;outline-offset:2px}
+  input:focus-visible,.billing-forms :global(input:focus-visible) {outline-width:2px;outline-offset:2px}
   small,.users :global(small) {margin-top:.35em;font-size:.9em}
-  .access {margin-top:.8em}
-  .access a {text-decoration:underline;text-underline-offset:.2em;min-height:0}
-  .submit,.create {color:white;background:var(--accent);border-radius:3px;padding:.6em 1em}
+  .access,.profile-tools {display:flex;flex-wrap:wrap;align-items:center;gap:0 .5em;margin-top:.65em}
+  .access span,.access a {color:var(--muted);font-size:.93em}
+  .access a {margin-left:auto;text-decoration:underline;text-underline-offset:.2em}
+  .access a:hover {color:var(--accent)}
+  .submit,.create,.billing-forms :global(button) {color:white;background:var(--accent);border-radius:3px;padding:.6em 1em}
   .submit {width:100%;margin-top:1.25em;font-size:1.06em}
-  .submit:hover,.create:hover {background:#91270e}
+  .submit:hover,.create:hover,.billing-forms :global(button:hover) {background:#91270e}
   .action,.users :global(button) {text-decoration:underline;text-underline-offset:.22em}
-  .back,.logout {display:block;margin-top:.5em}
-  .logout {border-top:1px solid #bbb7ac;width:100%;text-align:left;padding-top:.65em;margin-top:1em;color:#972d16}
-  .change {margin-top:.5em}
+  .back {display:block;margin-top:.5em}
+  .profile-tools {justify-content:space-between}
+  .logout {color:#972d16}
+  .billing-settings {border-top:1px solid var(--rule);margin-top:.65em}
+  .billing-settings summary {font-size:1.1em;font-weight:600;padding:.6em 0;cursor:pointer}
+  .billing-settings summary:hover {color:var(--accent)}
+  .billing-settings p,.billing-forms :global(small) {display:block;color:var(--muted);font-size:.92em;margin-bottom:.55em}
+  .billing-forms :global(form) {margin-top:.8em;border-top:1px solid #d7d3c9;padding-top:.85em}
+  .billing-forms :global(input) {margin-top:.25em;font-weight:400}
+  .billing-forms :global(button) {min-height:44px;margin:.4em 0;font-weight:600}
+  .billing-forms :global(.error) {color:#9c2b12}
+  .account-projects,.management {border-top:1px solid var(--rule);margin-top:1em}
+  .review-tools p,.no-projects,.project-list :global(small),.project-list :global(time) {color:var(--muted);font-size:.92em}
+  .review-tools input {margin:.7em 0 1em}
+  .project-list :global(li) {border-top:1px solid #d7d3c9;padding:.85em 0}
+  .project-list :global(.summary),.project-list :global(.decisions) {display:flex;align-items:center;flex-wrap:wrap;gap:.25em 1em}
+  .project-list :global(.summary) {justify-content:space-between}
+  .account-projects :global(a) {min-height:0;text-decoration:underline;text-underline-offset:.18em;display:inline}
+  .project-list :global(.again) {display:inline-block;padding:.6em 0}
+  .project-list :global(.status) {font-weight:600}
+  .project-list :global([data-status=pending] .status) {color:#953016}
+  .project-list :global([data-status=approved] .status) {color:#24603b}
+  .project-list :global(time),.project-list :global(small) {display:block;margin-top:.4em}
+  .project-list :global(.reference) {border-left:2px solid #c6c2b6;padding-left:.65em;margin-top:.55em}
+  .project-list :global(.decisions) {margin-top:.55em}
+  .project-list :global(button) {min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:.22em}
+  .project-list :global([data-decision=approved]) {background:var(--accent);color:white;padding:.5em 1em;text-decoration:none;border-radius:3px}
+  .project-list :global([data-decision=approved]:hover) {background:#91270e}
+  .project-list :global([data-decision=revoked]) {color:#972d16}
   .list-heading {justify-content:space-between;flex-wrap:wrap;margin:1em 0 .6em}
   h3 {margin:0;font-size:1.15em}
   .users :global(li) {justify-content:space-between;gap:.85em;border-top:1px solid #d7d3c9;padding:.45em 0}

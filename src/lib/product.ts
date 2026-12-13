@@ -7,7 +7,8 @@ const localized = z.object({
 });
 
 // Public catalog metadata only. Purchase links and private delivery are separate.
-export const productSchema = z.strictObject({
+const freeProduct = z.strictObject({
+  tier: z.literal('free'),
   name: text, platform: text, type: z.enum(['desktop', 'extension', 'skill', 'mcp', 'template', 'web']),
   status: z.enum(['public', 'private-beta']).default('public'),
   github: z.string().regex(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/).optional(),
@@ -29,10 +30,18 @@ export const productSchema = z.strictObject({
   .refine(t => t.type === 'web' ? !t.asset : !t.webUrl,
     'Web apps may have a webUrl instead of a release asset.');
 
+// Paid catalog entries cannot carry content, downloads, releases or asset locations.
+const teaser = z.strictObject({summary:text});
+const paidProduct = z.strictObject({
+  tier:z.literal('paid'), name:text, published:z.iso.date(),
+  status:z.enum(['public','private-beta']),
+  en:teaser, zh:teaser, fr:teaser, de:teaser, 'zh-hant':teaser,
+});
+export const productSchema = z.union([freeProduct,paidProduct]);
 type Product = z.infer<typeof productSchema>;
 
 export function productAccess(data: Product) {
-  if (data.status !== 'public' || !data.github) return;
+  if (data.tier === 'paid' || data.status !== 'public' || !data.github) return;
   const guide = data.github + '#installation';
   if (data.webUrl) return { kind:'launch', href:data.webUrl, guide } as const;
   if (data.asset) return { kind:'download', href:data.github + '/releases/download/' + data.version + '/' + data.asset } as const;
@@ -40,6 +49,7 @@ export function productAccess(data: Product) {
 }
 
 export function productMetadata(data: Product) {
+  if (data.tier === 'paid') return {};
   const access = productAccess(data);
   const template = data.type === 'template';
   return {

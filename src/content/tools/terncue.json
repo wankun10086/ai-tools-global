@@ -1,5 +1,6 @@
 {
   "name": "TernCue",
+  "tier": "free",
   "type": "desktop",
   "platform": "Windows",
   "github": "https://github.com/wankun10086/terncue",

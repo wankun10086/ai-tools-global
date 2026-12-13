@@ -4,7 +4,7 @@ import { subtitleSample } from '../lib/subtitles';
 import { articles } from '../lib/articles';
 interface Props {lang: Lang; path:string;}
 const {lang,path}=Astro.props;
-const { about, privacy, terms, guide, updated } = articles[lang];
+const { about, privacy, terms, guide } = articles[lang];
 const sample = subtitleSample(lang);
 const issues='https://github.com/wankun10086/terncue/issues';
 ---
@@ -18,11 +18,9 @@ const issues='https://github.com/wankun10086/terncue/issues';
     <h2>{about.recording}</h2>
     <p>{about.masking}</p>
     <a href={link(lang,'tools/demoframe/')}>{about.exploreDemoFrame}</a>
-    <h2>{about.design}</h2>
-    <p>{about.openings}</p>
-    <a href={link(lang,'tools/pageriff/')}>{about.compare}</a>
+    <h2><a href={link(lang,'tools/pageriff/')}>PageRiff</a></h2>
+    <p>{about.pageriff}</p>
     <h2 id="contact">{about.contact}</h2>
-    <p>{about.beta}</p>
     <p>{about.feedback}</p>
     <a href={issues}>{about.report}</a>
   </>}
@@ -33,25 +31,26 @@ const issues='https://github.com/wankun10086/terncue/issues';
     <h2 id="accounts">{privacy.accounts}</h2>
     <p>{privacy.signIn}</p>
     <p>{privacy.accountData}</p>
+    <h2 id="pageriff">{privacy.requests}</h2>
+    <p>{privacy.requestData}</p>
+    <p>{privacy.sensitiveData}</p>
     <h2>{privacy.terncue}</h2>
     <p>{privacy.provider}</p>
     <p>{privacy.files}</p>
     <h2 id="demoframe">{privacy.demoframe}</h2>
     <p>{privacy.recordings}</p>
     <p>{privacy.draftsBeforePath}<code>%LOCALAPPDATA%\DemoFrame\Sessions</code>{privacy.draftsAfterPath}</p>
-    <h2 id="pageriff">{privacy.pageriff}</h2>
-    <p>{privacy.studies}</p>
-    <p>{privacy.planning}</p>
-    <p>{privacy.sharing}</p>
     <p><a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">{privacy.github}</a> · <a href={link(lang,'about/#contact')}>{privacy.contact}</a></p>
   </>}
   {path==='terms/' && <>
-    <p>{updated}</p>
+    <p>{terms.updated}</p>
     <h2>{terms.software}</h2>
     <p>{terms.license}</p>
     <p>{terms.charges}</p>
     <p>{terms.demoframe}</p>
-    <p>{terms.pageriff}</p>
+    <h2>{terms.paid}</h2>
+    <p>{terms.requests}</p>
+    <p>{terms.scope}</p>
     <h2>{terms.review}</h2>
     <p>{terms.accuracy}</p>
     <a href="https://github.com/wankun10086/terncue">{terms.source}</a>

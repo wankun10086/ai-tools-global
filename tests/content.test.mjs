@@ -1,17 +1,28 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import sharp from 'sharp';
 import { productSchema } from '../src/lib/product.ts';
 import { subtitleSample } from '../src/lib/subtitles.ts';
 import { languages } from '../src/lib/locales.ts';
 const files = readdirSync('src/content/tools').filter(f=>f.endsWith('.json'));
-const tools = files.map(f=>JSON.parse(readFileSync('src/content/tools/'+f,'utf8')));
+const catalog = new Map(files.map(f=>[f.slice(0,-5),JSON.parse(readFileSync('src/content/tools/'+f,'utf8'))]));
+const tools = [...catalog.values()];
 test('Published tools have unique slugs and complete translations',()=>{
   assert(tools.length>0);
   for(const file of files) assert.match(file,/^[a-z0-9-]+\.json$/);
   for(const t of tools) {
     productSchema.parse(t);
+    if(t.tier==='paid') {
+      assert.deepEqual(Object.keys(t).sort(),['name','tier','status','published',...languages].sort(),t.name);
+      for (const lang of languages) {
+        assert.deepEqual(Object.keys(t[lang]),['summary'],t.name+' '+lang);
+        assert(t[lang].summary.trim(),t.name+' '+lang);
+        if (lang.startsWith('zh')) assert.match(t[lang].summary,/\p{Script=Han}/u);
+      }
+      assert.equal(new Set(languages.map(lang=>t[lang].summary)).size,languages.length,t.name);
+      continue;
+    }
+    assert.equal(t.tier,'free');
     assert(existsSync('public/'+t.image),t.image);
     for (const lang of languages) {
       const copy=t[lang];
@@ -35,18 +46,12 @@ test('Published tools have unique slugs and complete translations',()=>{
     }
   }
 });
-test('PageRiff has five different full-size WebP studies and MCP instructions in every language',async()=>{
-  const listing=JSON.parse(readFileSync('src/content/tools/pageriff.json','utf8'));
-  assert.equal(listing.type,'web');
-  assert.equal(listing.image,'media/pageriff-cinema.webp');
-  for(const lang of languages) assert(listing[lang].steps.join(' ').includes('MCP'),lang);
-  const studies=[];
-  for(const style of ['cinema','swiss','code','editorial','demo']) {
-    const data=readFileSync('public/media/pageriff-'+style+'.webp');
-    const {width,height,format}=await sharp(data).metadata();
-    assert.deepEqual([width,height,format],[1200,800,'webp'],style);
-    assert(!studies.some(previous=>previous.equals(data)),style+' duplicates an earlier study');
-    studies.push(data);
+test('PageRiff ships no public studies, while TernCue and DemoFrame remain free',()=>{
+  assert.equal(catalog.get('pageriff').tier,'paid');
+  assert.equal(catalog.get('pageriff').status,'private-beta');
+  for(const id of ['terncue','demoframe']) assert.equal(catalog.get(id).tier,'free',id);
+  for(const entry of readdirSync('public',{recursive:true,withFileTypes:true})) {
+    assert.doesNotMatch(entry.name,/^pageriff(?:[-_.]|$)/i);
   }
 });
 test('TernCue captions keep cue timing, placement and keyboard shortcuts across languages',()=>{
@@ -97,10 +102,10 @@ test('All bilingual downloads preserve the three original cues and use the same 
   }
   assert.equal(translations.size,languages.length-1);
 });
-test('Each public tool has its own repository, separate from the website',()=>{
+test('Public repository links point to separate tool repositories',()=>{
   const repos = new Set(['wankun10086/ai-tools-global']);
   for(const t of tools) {
-    if(t.status==='private-beta') continue;
+    if(t.status==='private-beta'||t.tier==='paid') continue;
     const repo = new URL(t.github).pathname.slice(1).toLowerCase().replace(/\.git$/, '');
     assert(!repos.has(repo), t.name+' must use its own GitHub repository');
     repos.add(repo);

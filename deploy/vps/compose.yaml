@@ -15,6 +15,7 @@ services:
     volumes:
       - ./auth:/app:ro
       - ./accounts:/accounts
+      - ./library:/library:ro
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/auth/session').then(r=>{if(!r.ok)process.exit(1)})"]
       interval: 30s

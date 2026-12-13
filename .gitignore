@@ -28,6 +28,7 @@ Thumbs.db
 /deploy/vps/config/
 /deploy/vps/site/
 /deploy/vps/accounts/
+/deploy/vps/library/
 /deploy/vps/auth/
 *.sqlite
 *.sqlite-*

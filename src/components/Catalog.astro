@@ -2,30 +2,34 @@
 import { ui } from '../lib/ui';
 import arrow from '@phosphor-icons/core/assets/regular/arrow-down.svg?url';
 import ToolShowcase from './ToolShowcase.astro';
-import { type Lang, type Tool } from '../lib/site';
+import PaidProject from './PaidProject.astro';
+import { accessText } from '../lib/access-ui';
+import { isFree, type Lang, type Tool } from '../lib/site';
 interface Props { lang: Lang; tools:Tool[] }
 const {tools,lang} = Astro.props;
 const t = ui[lang];
+const tiers = accessText[lang];
+const kind = (tool:Tool) => isFree(tool) ? tool.data.type : 'paid';
 const kinds = {desktop:t.desktop, extension:t.extension, skill:'Skills', mcp:'MCP', template:t.template, web:t.web};
 ---
 <section id="tools" class="catalog">
   <div class="tool-index">
     <h1>{t.tagline}</h1>
     {tools.length<6 && <nav aria-label={t.jump}>
-      {tools.map(t=><a href={'#'+t.id}>{t.data.name}<span>{t.data[lang].category}</span><img src={arrow} width="16" height="16" alt="" /></a>)}
+      {tools.map(t=><a href={'#'+t.id}>{t.data.name}<span>{isFree(t)?tiers.free:tiers.paid}</span><img src={arrow} width="16" height="16" alt="" /></a>)}
     </nav>}
   </div>
   {tools.length>=6 && <form class="filters" role="search">
     <input type="search" name="q" placeholder={t.search} aria-label={t.search} />
     <select name="type" aria-label={t.type}>
       <option value="">{t.all}</option>
-      {[...new Set(tools.map(t=>t.data.type))].map(type=><option value={type}>{kinds[type]}</option>)}
+      {[...new Set(tools.map(kind))].map(type=><option value={type}>{type==='paid'?tiers.paid:kinds[type]}</option>)}
     </select>
     <button type="reset">{t.clear}</button>
   </form>}
   <ul>
-    {tools.map(t=><li id={t.id} data-kind={t.data.type} data-terms={[t.data.name, kinds[t.data.type], t.data[lang].category, t.data[lang].summary, t.data.platform].join(' ')}>
-      <ToolShowcase tool={t} {lang} home />
+    {tools.map(t=><li id={t.id} data-kind={kind(t)} data-terms={[t.data.name,t.data[lang].summary,isFree(t)?[tiers.free,kinds[t.data.type],t.data[lang].category,t.data.platform].join(' '):tiers.paid].join(' ')}>
+      {isFree(t) ? <ToolShowcase tool={t} {lang} home /> : <PaidProject tool={t} {lang} home />}
     </li>)}
   </ul>
   <p hidden id="empty" role="status">{t.empty}</p>

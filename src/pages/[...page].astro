@@ -1,10 +1,11 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Product from '../components/Product.astro';
+import PaidProject from '../components/PaidProject.astro';
 import Catalog from '../components/Catalog.astro';
 import Changes from '../components/Changes.astro';
 import Article from '../components/Article.astro';
-import { catalog, languages, productPath, link, prefix, langTag, type Tool, type Lang } from '../lib/site';
+import { catalog, languages, productPath, link, prefix, langTag, isFree, type Tool, type Lang } from '../lib/site';
 import { ui } from '../lib/ui';
 import { productMetadata } from '../lib/product';
 export async function getStaticPaths() {
@@ -20,30 +21,35 @@ const {lang,path,tools}=Astro.props;
 const t=ui[lang];
 const home = !path;
 const product = tools.find(t=>productPath(t)===path);
+const free = product && isFree(product) ? product : undefined;
 const labels: Record<string,string> = {
   'updates/': t.updates, 'about/': t.about, 'privacy/': t.privacyTitle,
   'terms/': t.termsTitle, 'guides/translate-srt/': t.guideTitle
 };
 const heading=labels[path];
 const title= home ? 'Reedbench · '+t.homeTitle :
-  (product ? product.data.name+' · '+product.data[lang].category+' · '+product.data.platform : heading)+' | Reedbench';
+  (free ? free.data.name+' · '+free.data[lang].category+' · '+free.data.platform : product?.data.name ?? heading)+' | Reedbench';
 const description = home ? t.tagline+' '+tools.map(t=>t.data.name+' · '+t.data[lang].summary).join(' ') :
-  product ? [product.data[lang].headline,product.data[lang].description,product.data[lang].cost].join(' ') :
-  heading + t.description;
-const schema=product ? {
-  '@context':'https://schema.org', ...productMetadata(product.data), name:product.data.name,
+  free ? [free.data[lang].headline,free.data[lang].description,free.data[lang].cost].join(' ') :
+  product?.data[lang].summary ?? heading + t.description;
+const schema=free ? {
+  '@context':'https://schema.org', ...productMetadata(free.data), name:free.data.name,
   description, inLanguage:langTag(lang), url:new URL(link(lang,path), Astro.site).href,
-  ...(product.id==='terncue' && product.data.status==='public' && {offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}})
+  ...(free.id==='terncue' && free.data.status==='public' && {offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}})
 } : undefined;
 ---
-<Layout {lang} {path} {title} {description} {schema} image={product?.data.image}>
+<Layout {lang} {path} {title} {description} {schema} image={free?.data.image}>
+  <div hidden>
+    {tools.filter(tool=>!isFree(tool)).map(tool=>
+      <a data-paid-project={tool.id} href={link(lang,productPath(tool))}>{tool.data.name}</a>)}
+  </div>
   {home ? <>
     <Catalog {tools} {lang} />
     <section class="section" id="updates">
       <h2><a href={link(lang,'updates/')}>{labels['updates/']}</a></h2>
       <Changes {tools} {lang} compact />
     </section>
-  </> : product ? <Product {lang} tool={product} /> : <article class="reading">
+  </> : free ? <Product {lang} tool={free} /> : product ? <PaidProject {lang} tool={product} /> : <article class="reading">
     <h1>{heading}</h1>
     {path==='updates/' ? <Changes {tools} {lang} /> : <Article {lang} {path} />}
   </article>}

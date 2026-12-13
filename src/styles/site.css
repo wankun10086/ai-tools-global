@@ -55,6 +55,7 @@ a:hover,button:hover {color:var(--accent)}
 .intro {align-self:center;min-width:0}
 .eyebrow {font:700 clamp(14px,1.45vw,20px)/1.3 var(--serif);letter-spacing:.105em;text-transform:uppercase}
 .eyebrow span {padding-inline:1.15em}
+.tier-free {display:inline-block;font:650 .85rem/1.15 var(--text);text-transform:none;letter-spacing:0;color:#226146;border:1px solid #68927c;padding:.13em .45em;margin-right:.48em;vertical-align:middle}
 .eyebrow.compact {font-size:clamp(13px,1.23vw,16px);letter-spacing:.055em}
 .eyebrow.compact span {padding-inline:.35em}
 h1,h2,.headline,.changes div>a:first-child {font-family:var(--serif);font-weight:700;line-height:1.08;letter-spacing:-.018em}
