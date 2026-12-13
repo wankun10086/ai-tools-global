@@ -9,18 +9,25 @@ function Invoke-TestGit {
     $lines
 }
 
-function Assert-Pending([int] $Count) {
-    $status = & ./scripts/Build.ps1 -Status 6>&1
-    if ("$status" -notlike "* $Count/2 pending") { throw "Unexpected status: $status" }
+function Assert-Pending([int] $Count, [string] $Detail = '') {
+    $status = @(& ./scripts/Build.ps1 -Status 6>&1)
+    if ("$($status[0])" -notlike "* $Count/2 pending" -or "$status" -notlike "*$Detail*") {
+        throw "Unexpected status: $status"
+    }
 }
 
-function Assert-Rejected([string] $Pattern) {
-    try { & ./scripts/Build.ps1 -Message 'Fixture build' 2>$null }
+function Assert-Rejected([string] $Pattern, [scriptblock] $Action = { & ./scripts/Build.ps1 -Message 'Fixture build' }) {
+    try { & $Action 2>$null }
     catch {
         if ($_.Exception.Message -notmatch $Pattern) { throw }
         return
     }
     throw "Expected rejection: $Pattern"
+}
+
+function Assert-Deployments([string[]] $Expected = @()) {
+    $actual = @(Get-Content -LiteralPath .git/fixture-deployments -ErrorAction SilentlyContinue)
+    if (($actual -join ',') -cne ($Expected -join ',')) { throw "Unexpected deployments: $actual" }
 }
 
 $temp = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
@@ -40,11 +47,19 @@ try {
     @'
 @{
     Origin = '../mirror.git'
+    Deploy = @{ Branch = 'main'; Program = 'pwsh'; Arguments = @('-NoProfile','-File','scripts/Fixture-Deploy.ps1') }
     Steps = @(
         @{ Name = 'Fixture'; Program = 'git'; Arguments = @('diff','--cached','--quiet','--','broken') }
     )
 }
 '@ | Set-Content -LiteralPath scripts/BuildPlan.psd1
+    @'
+param([Parameter(Mandatory)][string]$Commit)
+$ErrorActionPreference = 'Stop'
+Add-Content -LiteralPath .git/fixture-deployments -Value $Commit
+if ($Commit -cne (git rev-parse HEAD) -or $Commit -cne (git -C ../mirror.git rev-parse main)) { exit 12 }
+if (Test-Path -LiteralPath .git/fail-deployment) { exit 13 }
+'@ | Set-Content -LiteralPath scripts/Fixture-Deploy.ps1
     Invoke-TestGit add scripts
     Invoke-TestGit commit -qm 'Fixture'
     Assert-Pending 0
@@ -72,18 +87,75 @@ try {
 
     # The remote is deliberately absent until retry. Never contact GitHub.
     Assert-Rejected 'git push failed'
-    Assert-Pending 2
+    Assert-Pending 2 '-RetryPush'
+    Assert-Deployments
     $pair = Invoke-TestGit rev-parse HEAD
     Invoke-TestGit init -q --bare -b main ../mirror.git
+    # Simulate a successful push followed by a failed ls-remote verification.
+    Invoke-TestGit -C ../mirror.git config uploadpack.hideRefs refs/heads/main
+    Assert-Rejected 'git ls-remote failed' { & ./scripts/Build.ps1 -RetryPush }
+    if ((Invoke-TestGit rev-parse origin/main) -ne $pair) { throw 'Fixture push did not update the tracking ref' }
+    Assert-Pending 2 '-RetryPush'
+    Assert-Deployments
+    Assert-Rejected 'A pair is waiting'
+    Invoke-TestGit -C ../mirror.git config --unset uploadpack.hideRefs
     & ./scripts/Build.ps1 -RetryPush
     Assert-Pending 0
     if ((Invoke-TestGit -C ../mirror.git rev-parse main) -ne $pair) { throw 'Retry lost a checkpoint' }
+    & ./scripts/Build.ps1 -RetryPush
+    Assert-Rejected 'No VPS deployment pending' { & ./scripts/Build.ps1 -RetryDeploy }
+    Assert-Deployments @($pair)
+
+    Invoke-TestGit switch -q feature/test
+    & ./scripts/Build.ps1 -Message 'Feature first'
+    Assert-Pending 1
+    & ./scripts/Build.ps1 -Message 'Feature second'
+    Assert-Pending 0
+    if ((Invoke-TestGit -C ../mirror.git rev-parse feature/test) -ne (Invoke-TestGit rev-parse HEAD)) {
+        throw 'Feature branch was not pushed'
+    }
+    Assert-Rejected 'No VPS deployment pending' { & ./scripts/Build.ps1 -RetryDeploy }
+    Assert-Deployments @($pair)
+    Invoke-TestGit switch -q main
     & ./scripts/Build.ps1 -Message 'Log only'
     Assert-Pending 1
-    & ./scripts/Build.ps1 -Message 'Second pair'
+    Assert-Deployments @($pair)
+    Set-Content -LiteralPath .git/fail-deployment -Value 'fail'
+    Assert-Rejected 'VPS deployment failed.*-RetryDeploy.*exit 13'
+    $second = Invoke-TestGit rev-parse HEAD
+    Assert-Pending 0 '-RetryDeploy'
+    Assert-Deployments @($pair,$second)
+    & ./scripts/Build.ps1 -RetryPush
+    Assert-Deployments @($pair,$second)
+
+    # A stale retry must neither rewind the mirror nor publish another commit.
+    Invoke-TestGit -C ../mirror.git update-ref refs/heads/main $pair $second
+    Assert-Rejected 'Remote hash mismatch' { & ./scripts/Build.ps1 -RetryDeploy }
+    Assert-Deployments @($pair,$second)
+    Invoke-TestGit -C ../mirror.git update-ref refs/heads/main $second $pair
+    Remove-Item -LiteralPath .git/fail-deployment
+    & ./scripts/Build.ps1 -RetryDeploy
     Assert-Pending 0
+    Assert-Deployments @($pair,$second,$second)
+    Assert-Rejected 'No VPS deployment pending' { & ./scripts/Build.ps1 -RetryDeploy }
     if ((Invoke-TestGit -C ../mirror.git rev-list --count main) -ne 5) { throw 'Unexpected commit count' }
-    Write-Host 'Build history regression checks passed.'
+
+    # A failed deployment must not block a fix, or allow a stale retry to win.
+    & ./scripts/Build.ps1 -Message 'Third pair starts'
+    Set-Content -LiteralPath .git/fail-deployment -Value 'fail'
+    Assert-Rejected 'VPS deployment failed'
+    $third = Invoke-TestGit rev-parse HEAD
+    Assert-Pending 0 '-RetryDeploy'
+    Remove-Item -LiteralPath .git/fail-deployment
+    & ./scripts/Build.ps1 -Message 'Fix starts'
+    Assert-Pending 1 'HEAD changed'
+    Assert-Rejected 'HEAD changed' { & ./scripts/Build.ps1 -RetryDeploy }
+    Assert-Deployments @($pair,$second,$second,$third)
+    & ./scripts/Build.ps1 -Message 'Fix verified'
+    Assert-Pending 0
+    $fixed = Invoke-TestGit rev-parse HEAD
+    Assert-Deployments @($pair,$second,$second,$third,$fixed)
+    Write-Host 'Build history, sync and deployment regression checks passed.'
 } finally {
     Pop-Location
     $item = Get-Item -LiteralPath $root -Force

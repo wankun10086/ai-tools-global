@@ -30,3 +30,9 @@
 - 版本与影响：`a0d64fe`。从本地和 VPS 分别经公网读取同一正式站，VPS 一侧的 18 页 HTML 多出站点未包含的性能统计脚本，其余 34 个文件一致。
 - 复现与根因：对比公开 HTTPS 响应和同版源文件。部分响应包含 Cloudflare Web Analytics 自动插入的 beacon。见 [Cloudflare 自动注入说明](https://developers.cloudflare.com/web-analytics/faq/)。
 - 处理与回归：仅为本站 HTML 增加 `no-transform`，不改变整个域的配置。热加载后从本地和 VPS 两个网络复查，52 个文件均与构建逐字节一致，18 页 HTML 均返回预期响应头。后续运行 `node scripts/check-vps.mjs` 复查。
+
+### 2026-12-13 | BUILD-003 | 已修复 | 推送成功但远端核验失败时丢失待处理状态
+
+- 版本与影响：`1601832`。推送更新了本地跟踪分支后，若远端哈希核验失败，旧版仅依据跟踪分支计数，会显示 0/2，容易漏掉核验与后续发布。
+- 复现：在临时镜像用 `uploadpack.hideRefs` 隐藏 main，完成第二次构建并推送，检查跟踪引用和远端核验结果。
+- 修复与回归：推送前按分支持久化待核验提交，核验通过后才切换至待部署状态。`pwsh -File scripts/Test-Build.ps1` 已覆盖核验失败保持 2/2、补推后只部署一次及独立重试部署。

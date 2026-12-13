@@ -6,7 +6,8 @@ param(
     [ValidatePattern('^[^\r\n]*\S[^\r\n]*$')]
     [string] $Message,
     [Parameter(ParameterSetName='Status')] [switch] $Status,
-    [Parameter(Mandatory, ParameterSetName='Retry')] [switch] $RetryPush
+    [Parameter(Mandatory, ParameterSetName='Retry')] [switch] $RetryPush,
+    [Parameter(Mandatory, ParameterSetName='Deploy')] [switch] $RetryDeploy
 )
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
@@ -49,14 +50,59 @@ function Invoke-BuildStep([string]$Name, [string]$Program, [string[]]$Arguments)
     }
 }
 
-function Sync-BuildPair {
-    $headId = Invoke-RepoGit rev-parse HEAD
-    $body = Invoke-RepoGit log -1 --format=%B
-    if ($body -cnotcontains "$marker 2/2") { throw 'Only a completed pair at HEAD can be pushed.' }
-    Invoke-RepoGit push origin "HEAD:refs/heads/$branch"
+# A push may update origin/main locally before ls-remote succeeds. Persist the
+# next action across invocations, independently of the Git-based build count.
+function Save-SyncState([string]$Commit, [string]$Phase) {
+    $states[$branch] = @{ Commit = $Commit; Phase = $Phase }
+    [IO.File]::WriteAllText("$statePath.tmp", ($states | ConvertTo-Json -Depth 4))
+    [IO.File]::Move("$statePath.tmp", $statePath, $true)
+}
+
+function Assert-PairHead([string]$Commit) {
+    if ((Invoke-RepoGit rev-parse HEAD) -cne $Commit -or
+        (Invoke-RepoGit symbolic-ref --short HEAD) -cne $branch) {
+        throw "HEAD or branch changed. Expected $branch at $Commit."
+    }
+    $body = Invoke-RepoGit log -1 --format=%B $Commit
+    if ($body -cnotcontains "$marker 2/2") { throw 'Only a completed pair at HEAD can be synchronized.' }
+}
+
+function Assert-RemoteCommit([string]$Commit) {
     $remote = Invoke-RepoGit ls-remote --exit-code --refs origin "refs/heads/$branch"
-    if (($remote -split '\s+')[0] -ne $headId) { throw 'Remote hash mismatch. Keep the local commits and retry.' }
-    Write-Host "Verified origin/$branch at $headId (0/2 pending)"
+    if (($remote -split '\s+')[0] -cne $Commit) { throw "Remote hash mismatch. Expected origin/$branch at $Commit." }
+}
+
+function Publish-VerifiedPair([string]$Commit) {
+    if (!$deployBranch) { throw 'VPS deployment is not enabled on this branch.' }
+    Assert-PairHead $Commit
+    $program = $plan.Deploy.Program
+    $parameters = @($plan.Deploy.Arguments) + $Commit
+    try {
+        & $program @parameters
+        if ($LASTEXITCODE -ne 0) { throw "exit $LASTEXITCODE" }
+    } catch {
+        throw "VPS deployment failed for $Commit. GitHub is synchronized. Run -RetryDeploy after resolving the failure. $_"
+    }
+    Save-SyncState $Commit 'complete'
+    Write-Host "Verified VPS deployment for $Commit"
+}
+
+function Sync-BuildPair([string]$Commit) {
+    Assert-PairHead $Commit
+    Save-SyncState $Commit 'push'
+    try {
+        Invoke-RepoGit push origin "${Commit}:refs/heads/$branch"
+        Assert-RemoteCommit $Commit
+    } catch {
+        throw "Synchronization incomplete. Keep the local commits and run -RetryPush. $_"
+    }
+    Write-Host "Verified origin/$branch at $Commit (0/2 pending)"
+    if ($deployBranch) {
+        Save-SyncState $Commit 'deploy'
+        Publish-VerifiedPair $Commit
+    } else {
+        Save-SyncState $Commit 'complete'
+    }
 }
 
 Push-Location (Split-Path -Parent $PSScriptRoot)
@@ -73,7 +119,19 @@ try {
     } else { 'HEAD' }
     # Git commits are the durable counter, scoped to this branch and excluding merges from other branches.
     $pending = @(Invoke-RepoGit log --first-parent --format=%H --fixed-strings "--grep=$marker " $range '--' BUILD_LOG.md)
-    Write-Host "$branch $($pending.Count)/2 pending"
+    $statePath = Join-Path $gitDir 'record-build-sync.json'
+    $states = @{}
+    if (Test-Path -LiteralPath $statePath) {
+        $states = Get-Content -LiteralPath $statePath -Raw | ConvertFrom-Json -AsHashtable
+    }
+    $sync = $states[$branch]
+    $count = if ($sync.Phase -eq 'push') { 2 } else { $pending.Count }
+    Write-Host "$branch $count/2 pending"
+    if ($sync.Phase -eq 'push') { Write-Host "Push or hash verification pending: $($sync.Commit) (-RetryPush)" }
+    if ($sync.Phase -eq 'deploy') {
+        if ($sync.Commit -ceq $base) { Write-Host "VPS deployment pending: $base (-RetryDeploy)" }
+        else { Write-Host "VPS deployment pending: $($sync.Commit). HEAD changed. The next verified pair will supersede it." }
+    }
     if ($PSCmdlet.ParameterSetName -eq 'Status') { return }
 
     $plan = Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'BuildPlan.psd1')
@@ -83,8 +141,22 @@ try {
         ((Invoke-RepoGit remote get-url --push --all origin) -join '') -ne $expected) {
         throw 'Unexpected origin. Verify the repository before recording a build.'
     }
-    if ($RetryPush) { Sync-BuildPair; return }
-    if ($pending.Count -ge 2) { throw 'A pair is waiting. Run with -RetryPush before starting another pair.' }
+    $deployBranch = $branch -ceq 'main' -and $branch -ceq $plan.Deploy.Branch
+    if ($RetryDeploy) {
+        if (!$deployBranch -or $sync.Phase -ne 'deploy') { throw 'No VPS deployment pending for this branch.' }
+        if ($sync.Commit -cne $base) { throw 'HEAD changed. Wait for the next verified pair to deploy.' }
+        Assert-RemoteCommit $base
+        Publish-VerifiedPair $base
+        return
+    }
+    if ($RetryPush) {
+        if ($sync.Phase -eq 'push') { Sync-BuildPair $sync.Commit }
+        elseif ($sync.Commit -ceq $base) { Write-Host 'Pair already synchronized. No push or deployment performed.' }
+        elseif ($pending.Count -eq 2) { Sync-BuildPair $base }
+        else { throw 'No push pending for this branch.' }
+        return
+    }
+    if ($count -ge 2) { throw 'A pair is waiting. Run with -RetryPush before starting another pair.' }
     Assert-ReviewedInputs
     $tree = Invoke-RepoGit write-tree
     $slot = $pending.Count + 1
@@ -102,7 +174,7 @@ try {
     Add-Content -LiteralPath BUILD_LOG.md -Encoding utf8 -Value "- $time | $branch | $slot/2 | $Message"
     Invoke-RepoGit add '--' BUILD_LOG.md
     Invoke-RepoGit commit -m $Message -m "$marker $slot/2"
-    if ($slot -eq 2) { Sync-BuildPair }
+    if ($slot -eq 2) { Sync-BuildPair (Invoke-RepoGit rev-parse HEAD) }
     else { Write-Host '1/2 recorded locally. The next successful build pushes both commits.' }
 } finally {
     if ($lock) { $lock.Dispose() }
