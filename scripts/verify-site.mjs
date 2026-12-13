@@ -3,6 +3,7 @@ import { join, relative, sep } from 'node:path';
 import assert from 'node:assert/strict';
 import { load } from 'cheerio';
 import { langTag, languages, locales, prefix as languagePrefix } from '../src/lib/locales.ts';
+import { subtitleSample } from '../src/lib/subtitles.ts';
 import { ui } from '../src/lib/ui.ts';
 
 const dist = 'dist';
@@ -69,6 +70,12 @@ for(const lang of languages) {
       assert.equal(entry.find('button[data-mode]').length,2,path);
       assert(entry.find('a[href="'+base+path+'#how-it-works"]').length,path);
       const detail=load(readFileSync(join(dist,path,'index.html'),'utf8'));
+      const sample=subtitleSample(lang);
+      const guide=load(readFileSync(join(dist,prefix,'guides/translate-srt/index.html'),'utf8'));
+      assert.equal(guide('pre').text(),[sample.number,sample.timing,sample.source,sample.translation].join('\n'),path);
+      assert.equal(guide('a[download]').last().attr('href'),base+sample.file,path);
+      assert.equal(entry.find('#translation').text(),sample.translation,path);
+      assert.equal(detail('#how-it-works .translation').text(),sample.translation,path);
       const tracks = detail('#demo track[kind=captions]');
       assert.equal(tracks.length,languages.length,path);
       assert.equal(tracks.filter('[default]').length,1,path);

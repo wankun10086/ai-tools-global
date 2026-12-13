@@ -1,9 +1,11 @@
 ---
 import { langTag, link, root, type Lang } from '../lib/site';
+import { subtitleSample } from '../lib/subtitles';
 import { articles } from '../lib/articles';
 interface Props {lang: Lang; path:string;}
 const {lang,path}=Astro.props;
 const { about, privacy, terms, guide, updated } = articles[lang];
+const sample = subtitleSample(lang);
 const issues='https://github.com/wankun10086/terncue/issues';
 ---
 <div class="prose">
@@ -53,10 +55,10 @@ const issues='https://github.com/wankun10086/terncue/issues';
   </>}
   {path==='guides/translate-srt/' && <>
     <p>{guide.intro}</p>
-    <div class="linklist"><a href={root+'samples/last-train.srt'} download>{guide.original}</a><a href={root+'samples/last-train.bilingual.srt'} download>{guide.bilingual}</a></div>
+    <div class="linklist"><a href={root+'samples/last-train.srt'} download>{guide.original}</a><a href={root+sample.file} download>{guide.bilingual}</a></div>
     <h2>{guide.compare}</h2>
     <p>{guide.difference}</p>
-    <pre lang="en">{'2\n00:01:24,000 --> 00:01:27,000\nThe last train crosses at dusk.\n末班车在黄昏时驶过。'}</pre>
+    <pre lang="en">{[sample.number, sample.timing, sample.source, ''].join('\n')}<span lang={langTag(sample.target)}>{sample.translation}</span></pre>
     <h2>{guide.translate}</h2>
     <p><a href={link(lang,'tools/terncue/')}>{guide.getTernCue}</a>{guide.setup}</p>
     <p>{guide.translation}</p>

@@ -2,14 +2,14 @@
 
 Small tools for the repetitive work nobody enjoys. 解决那些不得不做、却总在重复的工作。
 
-独立工具官网，默认英文，在 `/zh/` 提供简体中文。官网使用 Astro、TypeScript 和内容集合，编译输出到 `dist/`。公开站点不需要模型密钥。
+独立工具官网。根路径默认显示英文，页首的语言菜单可切换法语、德语、简体中文和繁体中文。切换时保留当前页、查询参数和锚点。官网使用 Astro、TypeScript 和内容集合，编译输出到 `dist/`。公开站点不需要模型密钥。
 
 ## 仓库分工
 
 按[分仓规则](AGENTS.md)，本仓库维护官网、产品介绍、网页演示素材和站点发布脚本。每款工具都在独立的本地目录和 GitHub 仓库中维护源码、测试、开发文档和打包脚本。构建官网无需克隆工具仓库。
 
 - [TernCue](https://github.com/wankun10086/terncue) 的源码、MIT 许可证和下载包在公开仓库中提供。
-- DemoFrame 在独立的私有仓库维护。内测期间，官网仅展示双语介绍和演示素材。
+- DemoFrame 在独立的私有仓库维护。内测期间，官网仅展示多语言介绍和演示素材。
 - PageRiff 独立维护和部署。内测期间，官网只保留介绍及五份 TernCue 公开设计样稿，详情页可用 `?study=swiss` 等参数直达选定样稿。产品站承担设计生成、资源管理和 Agent 接入。
 
 ## 本地开发
@@ -30,16 +30,22 @@ npm run dev
 ## 上架与更新
 
 1. 公开产品先在产品公开仓库发布版本。桌面工具把安装包放到 GitHub Releases，使用固定文件名。需要验证 TernCue 下载时执行 `node scripts/check-release.mjs`，它会匿名读取 ZIP 并核对 SHA-256。
-2. 在 `src/content/tools/` 复制一份 JSON，以英文小写短横线命名。填写双语用途、费用、安装说明、版本、日期和公开仓库，配图放在 `public/media/`。类型支持 desktop、extension、skill、mcp、template 和 web。没有安装包时省略 asset，项目 README 需要有 installation 锚点。
-3. 每款工具都有完整的首页展示区，按发布日期从新到旧排列，同日按文件名排序。默认用产品配图，定制交互预览见 `ToolShowcase.astro`。达到六款后页首导航切换为搜索和分类。版本更新时把最新记录放到 changes 第一项，同步修改 version。中英文详情、更新和站点地图随之生成。
+2. 在 `src/content/tools/` 复制一份 JSON，以英文小写短横线命名。填写版本、日期和公开仓库，用 `en`、`fr`、`de`、`zh`、`zh-hant` 五个字段分别填写用途、费用和安装说明，配图放在 `public/media/`。类型支持 desktop、extension、skill、mcp、template 和 web。没有安装包时省略 asset，项目 README 需要有 installation 锚点。
+3. 每款工具都有完整的首页展示区，按发布日期从新到旧排列，同日按文件名排序。默认用产品配图，定制交互预览见 `ToolShowcase.astro`。达到六款后页首导航切换为搜索和分类。版本更新时把最新记录放到 changes 第一项，同步修改 version。每条更新也要填写五种语言。构建会生成各语言的详情页、更新记录和站点地图。
+
+各语言的路径和 HTML 语言标签见 `src/lib/locales.ts`，界面文案和文章分别在 `src/lib/ui.ts`、`src/lib/articles.ts`。TernCue 的首页演示、详情和教程从相应的双语 SRT 样例读取同一条字幕。英文站保留原有英简示例，其余页面展示英文原句与当前语言的译文。
 
 数字模板用 `template`，可通过 `asset` 指向独立仓库 Release 的公开文件。网页工具用 `web`，省略 `asset`，可用 `webUrl` 链接独立部署的公开 HTTPS 应用，保留安装说明。两个类型均可仅链接公开仓库的安装说明。收费交付由独立渠道管理，目录和网页工具入口均不放结账地址、授权信息或私有文件。
 
-邀请内测的工具可参考 `demoframe.json`，设置 `"status": "private-beta"`，省略 `github`、`asset` 和 `webUrl`。页面和结构化数据会隐藏下载入口。DemoFrame 的双语介绍位于 `/tools/demoframe/` 和 `/zh/tools/demoframe/`。网站仅使用模拟数据样片的网页压缩版和界面图。原始样片、草稿和内测安装包留在本地。公开发布后将状态改为 `public`，补充公开仓库和版本文件名，并更新两种语言的内测说明。
+邀请内测的工具可参考 `demoframe.json`，设置 `"status": "private-beta"`，省略 `github`、`asset` 和 `webUrl`。页面和结构化数据会隐藏下载入口。DemoFrame 的详情路径为各语言前缀下的 `tools/demoframe/`。网站仅使用模拟数据样片的网页压缩版和界面图。原始样片、草稿和内测安装包留在本地。公开发布后将状态改为 `public`，补充公开仓库和版本文件名，并更新五种语言的内测说明。
 
 ## 部署
 
-**VPS 正式站** 使用 [英文首页](https://reedbench.20264096.xyz/) 和 [中文首页](https://reedbench.20264096.xyz/zh/)。在已配置发布密钥的电脑使用 `scripts/Build.ps1`，每组第 2 次成功构建核对 GitHub 的 `main` 提交后自动发布并通过公网验收。其他分支只同步 GitHub。发布失败运行 `pwsh -File scripts/Build.ps1 -RetryDeploy`，无需再次推送。配置、验收和回滚见 [VPS 部署说明](deploy/vps/README.md)。
+**VPS 正式站**
+
+[English](https://reedbench.20264096.xyz/) · [Français](https://reedbench.20264096.xyz/fr/) · [Deutsch](https://reedbench.20264096.xyz/de/) · [简体中文](https://reedbench.20264096.xyz/zh/) · [繁體中文](https://reedbench.20264096.xyz/zh-hant/)
+
+在已配置发布密钥的电脑使用 `scripts/Build.ps1`，每组第 2 次成功构建核对 GitHub 的 `main` 提交后自动发布，验收五语页面和全部公开文件后，VPS 仅保留最近三个成功发布的版本（含当前版本）。其他分支只同步 GitHub。发布失败运行 `pwsh -File scripts/Build.ps1 -RetryDeploy`，无需再次推送。配置、验收和回滚见 [VPS 部署说明](deploy/vps/README.md)。
 
 **Cloudflare Pages 备选部署** 可导入官网仓库 `ai-tools-global`，选择 main、构建命令 `npm run build`、输出目录 `dist`，Node 版本按 `.node-version`。不填 SITE_URL 时使用 Cloudflare 提供的 CF_PAGES_URL。所有预览页默认 noindex，但持链接者仍可访问。不要在 public 目录放入内部材料。
 

@@ -1,16 +1,11 @@
 ---
 import { langTag, type Lang } from '../lib/site';
+import { subtitleSample } from '../lib/subtitles';
 import { ui } from '../lib/ui';
 interface Props {lang:Lang}
 const { lang } = Astro.props;
 const t = ui[lang];
-const target = lang === 'en' ? 'zh' : lang;
-const subtitles = {
-  zh: '末班车在黄昏时驶过。',
-  'zh-hant': '末班車在黃昏時駛過。',
-  fr: 'Le dernier train passe au crépuscule.',
-  de: 'Der letzte Zug fährt in der Dämmerung vorbei.'
-};
+const sample = subtitleSample(lang);
 type Step = [heading: string, body: string];
 type Process = { steps: [Step, Step, Step], prompt: string, note: string };
 const copy: Record<Lang, Process> = {
@@ -75,10 +70,10 @@ const { steps, prompt, note } = copy[lang];
         <label><input type="radio" name="format" value="both" checked />{t.bilingual}</label>
         <label><input type="radio" name="format" value="target" />{t.translationOnly}</label>
         <samp>
-          <span>2</span>
-          <span>00:01:24,000 --> 00:01:27,000</span>
-          <span class="source" lang="en">The last train crosses at dusk.</span>
-          <span class="translation" lang={langTag(target)}>{subtitles[target]}</span>
+          <span>{sample.number}</span>
+          <span>{sample.timing}</span>
+          <span class="source" lang="en">{sample.source}</span>
+          <span class="translation" lang={langTag(sample.target)}>{sample.translation}</span>
         </samp>
       </div>
       <p class="cost">{note}</p>

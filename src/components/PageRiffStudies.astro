@@ -125,7 +125,7 @@ const studies = ids.map((id, i) => {
   fieldset {margin:0;padding:0;border:0;min-inline-size:0}
   .sheet {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:clamp(5px,1vw,14px)}
   legend,input {clip-path:inset(50%);width:1px;height:1px;margin:0;padding:0}
-  legend {position:absolute;white-space:nowrap}
+  legend {position:absolute;white-space:nowrap;overflow:hidden}
   input,label {grid-row:2}
   input {align-self:center}
   .page {display:none;grid-column:1/-1;grid-row:1;cursor:zoom-in}

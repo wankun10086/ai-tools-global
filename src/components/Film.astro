@@ -1,25 +1,22 @@
 ---
+import { subtitleSample } from '../lib/subtitles';
 import { ui } from '../lib/ui';
 import { root, langTag, type Lang } from '../lib/site';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = ui[lang];
-const target = lang === 'en' ? 'zh' : lang;
-const subtitles = {
-  zh: '末班车在黄昏时驶过。', 'zh-hant': '末班車在黃昏時駛過。',
-  fr: 'Le dernier train passe au crépuscule.', de: 'Der letzte Zug fährt in der Dämmerung vorbei.'
-};
+const sample = subtitleSample(lang);
 ---
 <figure class="film" aria-label={t.comparison}>
   <div class="still">
     <img width="1586" height="992" src={root+'media/train.webp'} srcset={root+'media/train-sm.webp 820w, '+root+'media/train.webp 1586w'} sizes="(max-width: 760px) 100vw, (max-width: 1350px) 62vw, 832px" fetchpriority="high" alt={t.trainAlt} />
     <div class="subtitles" aria-live="polite" aria-atomic="true">
-      <span lang="en">The last train crosses at dusk.</span>
-      <span lang={langTag(target)} id="translation">{subtitles[target]}</span>
+      <span lang="en">{sample.source}</span>
+      <span lang={langTag(sample.target)} id="translation">{sample.translation}</span>
     </div>
   </div>
   <figcaption>
-    <span class="timing">00:01:24,000 <span>→</span> 00:01:27,000</span>
+    <span class="timing">{sample.start} <span>→</span> {sample.end}</span>
     <div role="group" aria-label={t.mode}>
       <button data-mode="original" aria-pressed="false" aria-controls="translation">{t.original}</button>
       <span aria-hidden="true">/</span>

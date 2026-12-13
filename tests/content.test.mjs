@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import sharp from 'sharp';
 import { productSchema } from '../src/lib/product.ts';
+import { subtitleSample } from '../src/lib/subtitles.ts';
 import { languages } from '../src/lib/locales.ts';
 const files = readdirSync('src/content/tools').filter(f=>f.endsWith('.json'));
 const tools = files.map(f=>JSON.parse(readFileSync('src/content/tools/'+f,'utf8')));
@@ -80,16 +81,21 @@ test('Both DemoFrame orientations have web video and poster assets',()=>{
     assert.equal(readFileSync(path+'.webp').toString('ascii',8,12),'WEBP');
   }
 });
-test('Bilingual sample keeps cue numbers, timestamps and original text',()=>{
-  const load = suffix=>readFileSync('public/samples/last-train'+suffix+'.srt','utf8')
-    .trim().split(/\r?\n\r?\n/).map(block=>block.split(/\r?\n/));
-  const source=load(''), result=load('.bilingual');
-  assert.equal(result.length,3);
-  assert.deepEqual(source,result.map(r=>r.slice(0,3)));
-  for (const component of ['Film','TernCueProcess']) {
-    const demo=readFileSync('src/components/'+component+'.astro','utf8');
-    for (const value of [result[1][2],result[1][3],...result[1][1].split(' --> ')]) assert(demo.includes(value));
+test('All bilingual downloads preserve the three original cues and use the same sample as the site',()=>{
+  const cues = file=>readFileSync('public/'+file,'utf8').trim().split(/\r?\n\r?\n/).map(block=>block.split(/\r?\n/));
+  const source=cues('samples/last-train.srt');
+  const translations=new Set();
+  for (const lang of languages) {
+    const sample=subtitleSample(lang);
+    const result=cues(sample.file);
+    assert.equal(result.length,3);
+    assert.deepEqual(source,result.map(r=>r.slice(0,3)));
+    assert(result.every(r=>r.length===4 && r[3].trim()));
+    assert.deepEqual(result[1],[sample.number,sample.start+' --> '+sample.end,sample.source,sample.translation]);
+    assert.equal(sample.target,lang==='en'?'zh':lang);
+    translations.add(sample.translation);
   }
+  assert.equal(translations.size,languages.length-1);
 });
 test('Each public tool has its own repository, separate from the website',()=>{
   const repos = new Set(['wankun10086/ai-tools-global']);

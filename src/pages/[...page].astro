@@ -21,8 +21,8 @@ const t=ui[lang];
 const home = !path;
 const product = tools.find(t=>productPath(t)===path);
 const labels: Record<string,string> = {
-  'updates/': t.updates, 'about/': t.about, 'privacy/': t.privacy,
-  'terms/': t.terms, 'guides/translate-srt/': t.guideTitle
+  'updates/': t.updates, 'about/': t.about, 'privacy/': t.privacyTitle,
+  'terms/': t.termsTitle, 'guides/translate-srt/': t.guideTitle
 };
 const heading=labels[path];
 const title= home ? 'Reedbench · '+t.homeTitle :

@@ -13,3 +13,4 @@
 - 2026-12-13T14:21:07+08:00 | main | 1/2 | Deploy verified main pairs with a restricted VPS receiver, rollback and independent retries
 - 2026-12-13T14:23:42+08:00 | main | 2/2 | Verify production media types, cache revalidation and reproducible public assets on automatic release
 - 2026-12-13T14:42:41+08:00 | main | 1/2 | Add French, German and Traditional Chinese across Reedbench and retain three confirmed VPS releases
+- 2026-12-13T14:48:22+08:00 | main | 2/2 | Verify all five live homepages, align subtitle downloads and fix narrow-screen sample overflow

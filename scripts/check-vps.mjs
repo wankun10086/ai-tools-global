@@ -3,13 +3,16 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
+import { load } from 'cheerio';
+import { languages, langTag, prefix } from '../src/lib/locales.ts';
 
 const origin = 'https://reedbench.20264096.xyz';
 const files = readdirSync('dist', { recursive: true, withFileTypes: true })
   .filter(entry => entry.isFile())
   .map(entry => relative('dist', join(entry.parentPath, entry.name)).split(sep).join('/'))
   .filter(path => path !== '_headers');
-assert(files.includes('index.html') && files.includes('zh/index.html'), 'Missing production homepages');
+const homepages = new Map(languages.map(lang => [prefix(lang) + 'index.html', lang]));
+for (const file of homepages.keys()) assert(files.includes(file), 'Missing production homepage ' + file);
 assert(readFileSync('dist/robots.txt', 'utf8').includes('Sitemap: ' + origin + '/sitemap-index.xml'),
   'Expected the production dist directory. Check SITE_URL and INDEX_SITE.');
 
@@ -48,7 +51,18 @@ async function checkFile(file) {
   if (file.endsWith('.css')) assert.equal(type, 'text/css', url);
   if (file.endsWith('.vtt')) assert.equal(type, 'text/vtt', url);
   const expected = readFileSync(join('dist', file));
-  assert(expected.equals(await response.bytes()), 'File differs: ' + url);
+  const actual = await response.bytes();
+  assert(expected.equals(actual), 'File differs: ' + url);
+  if (homepages.has(file)) {
+    const lang = homepages.get(file);
+    const $ = load(Buffer.from(actual).toString('utf8'));
+    assert.equal($('html').attr('lang'), langTag(lang), url);
+    assert.equal($('link[rel=canonical]').attr('href'), url, url);
+    assert.equal($('link[hreflang="x-default"]').attr('href'), origin + '/', url);
+    for (const other of languages) {
+      assert.equal($('a[data-switch][hreflang="' + langTag(other) + '"]').attr('href'), '/' + prefix(other), url);
+    }
+  }
   if (file.endsWith('.mp4')) {
     assert.equal(type, 'video/mp4', url);
     const end = Math.min(1024, expected.length) - 1;
@@ -63,4 +77,4 @@ for (let i = 0; i < files.length; i += 4) {
   await Promise.all(files.slice(i, i + 4).map(checkFile));
 }
 const pages = files.filter(file => file.endsWith('.html')).length;
-console.log(`Verified HTTPS redirect, ${files.length} files including ${pages} pages, and video ranges at ${origin}`);
+console.log(`Verified HTTPS redirect, ${files.length} files including ${pages} pages (${languages.map(langTag).join(', ')}), and video ranges at ${origin}`);
