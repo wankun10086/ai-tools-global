@@ -39,7 +39,7 @@ npm run dev
 
 ## 部署
 
-**VPS 正式站** 使用 [英文首页](https://reedbench.20264096.xyz/) 和 [中文首页](https://reedbench.20264096.xyz/zh/)。Cloudflare 代理该子域名，源站由 Docker Compose 运行 Caddy。配置、发布和回滚步骤见 [VPS 部署说明](deploy/vps/README.md)。
+**VPS 正式站** 使用 [英文首页](https://reedbench.20264096.xyz/) 和 [中文首页](https://reedbench.20264096.xyz/zh/)。在已配置发布密钥的电脑使用 `scripts/Build.ps1`，每组第 2 次成功构建核对 GitHub 的 `main` 提交后自动发布并通过公网验收。其他分支只同步 GitHub。发布失败运行 `pwsh -File scripts/Build.ps1 -RetryDeploy`，无需再次推送。配置、验收和回滚见 [VPS 部署说明](deploy/vps/README.md)。
 
 **Cloudflare Pages 备选部署** 可导入官网仓库 `ai-tools-global`，选择 main、构建命令 `npm run build`、输出目录 `dist`，Node 版本按 `.node-version`。不填 SITE_URL 时使用 Cloudflare 提供的 CF_PAGES_URL。所有预览页默认 noindex，但持链接者仍可访问。不要在 public 目录放入内部材料。
 

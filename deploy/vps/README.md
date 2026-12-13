@@ -1,51 +1,51 @@
-# Reedbench 正式站
+# Reedbench 官网自动发布
 
-站点位于 `https://reedbench.20264096.xyz/`。VPS 的工作目录是 `/home/Reedbench`。Caddy 只读取 `site/current`，证书和运行状态分别保存在 `data`、`config`。不要把这两个目录提交到 Git 或放进站点目录。
+正式站为 [英文首页](https://reedbench.20264096.xyz/) 和 [中文首页](https://reedbench.20264096.xyz/zh/)。Cloudflare 代理该子域名。Docker Compose 项目在 VPS 的 `/home/Reedbench`，Caddy 只读挂载 `site` 并提供 `site/current` 下的静态文件。
 
-## 构建和上传
+## 日常发布
 
-在官网仓库检查构建计数和暂存区，按项目规则完成本次维护构建。下面的 PowerShell 命令在独立进程中设置正式站环境变量。若当前版本已用相同参数构建并通过检查，可直接打包。
+在已配置发布密钥的维护电脑上使用 PowerShell 7、Git、OpenSSH、tar、npm 和仓库指定的 Node 版本。按 [项目规则](../../AGENTS.md) 查看问题日志并复核暂存区。
 
 ```powershell
-pwsh -Command '$env:SITE_URL="https://reedbench.20264096.xyz/"; $env:INDEX_SITE="true"; ./scripts/Build.ps1 -Message "Verify the production website for VPS deployment"'
-$release = git rev-parse --short HEAD
-$archive = Join-Path $env:TEMP "reedbench-$release.tar.gz"
-tar -czf $archive --exclude=_headers -C dist .
-Get-FileHash -Algorithm SHA256 -LiteralPath $archive
+pwsh -File scripts/Build.ps1 -Status
+pwsh -File scripts/Build.ps1 -Message "说明本次实际改动或验证目的"
 ```
 
-通过 SSH 将压缩包上传到 VPS 工作目录。首次部署时再上传 `compose.yaml` 和 `conf/Caddyfile`，保持相对路径。仅在首次初始化时执行以下命令。运行容器的 UID 和 GID 与 Compose 配置一致。
+每个分支第 1 次成功构建只在本地提交。第 2 次推送到 GitHub 并核对哈希。仅官网 `main` 继续发布，成功补推也会触发。普通 `git push`、`npm run build`、工具仓库和 GitHub Pages 预览不会触发正式发布。
 
-```sh
-cd /home/Reedbench
-install -d -m 0755 site/releases
-install -d -m 0700 -o 10001 -g 10001 data config
-docker compose config -q
-docker compose run --rm --no-deps web caddy validate --config /etc/caddy/Caddyfile
+1. `scripts/deploy-vps.mjs` 从已核验的完整提交导出源码，在临时目录执行 `npm ci` 和正式站构建。固定 `SITE_URL=https://reedbench.20264096.xyz/` 及 `INDEX_SITE=true`，不受本地预览环境影响，也不覆盖工作目录的 `dist`。发布打包不增加构建次数。
+2. 客户端仅上传公开静态文件，排除 Pages 的 `_headers`。服务器接收器持有排他锁，验证包的 SHA-256、文件路径、双语首页、站点地图和 GitHub 公开仓库的 main 哈希。未压缩 tar 上限 128 MiB，最多 4096 个条目。新增路由或资源类型时一并检查 `receive.py` 的允许列表和测试。
+3. 通过后写入 `site/releases/<完整提交哈希>`，原子切换相对链接 `site/current`。客户端通过公网运行 `scripts/check-vps.mjs`，核对 HTTP 跳转、HTTPS、Cloudflare 响应、全部发布文件的内容及视频分段请求，再核验 GitHub 哈希。确认成功后保留新版本，历史版本留在服务器供回滚。
+4. 接收器收到失败、断线或在 180 秒内没有收到确认，会恢复原链接。若进程被强制终止或主机掉电，下次接收时根据 `site/.pending` 恢复未确认的切换。不要手工删除该文件。
+
+## 查看状态和重试
+
+| 状态 | 操作 |
+| --- | --- |
+| 推送或远端核验失败 | `pwsh -File scripts/Build.ps1 -RetryPush`，核对通过后按分支继续。 |
+| GitHub 已同步，VPS 发布或验收失败 | 排查 SSH、网络和 CDN 缓存后执行 `pwsh -File scripts/Build.ps1 -RetryDeploy`，从原提交重新生成正式包，不追加维护提交。 |
+| HEAD 或远端已变化 | 不重放旧版本。新的 main 构建对核验通过后会替代待部署版本。 |
+
+待处理状态保存在当前仓库的 Git 目录中，使用 `-Status` 查询。断线时若确认已到达服务器但客户端没有收到回复，重试会校验既有同名版本。若站点需要手动回滚，由管理员在没有发布任务且没有待确认切换时，核实目标目录后在 `/home/Reedbench` 执行 `ln -s releases/旧版本号 site/.rollback` 和 `mv -Tf site/.rollback site/current`，再复查中英文页面。
+
+## 发布账号和服务器维护
+
+当前服务器已初始化。每台新的发布电脑在用户的 `~/.ssh/` 下独立生成专用 Ed25519 密钥，并经可信渠道核对服务器主机指纹，预存到 `known_hosts`。以下是独立配置文件 `~/.ssh/reedbench-vps.conf` 的格式。将占位的主机名替换为 VPS 地址。
+
+```sshconfig
+Host reedbench-vps
+    HostName vps.example.invalid
+    Port 22
+    User reedbench-publish
+    IdentityFile ~/.ssh/reedbench-publish
+    IdentitiesOnly yes
+    IdentityAgent none
+    HostKeyAlgorithms ssh-ed25519
+    StrictHostKeyChecking yes
+    BatchMode yes
 ```
 
-## 切换版本
-
-在 VPS 工作目录下执行，传入本次提交短哈希和本地 SHA-256。版本目录必须是新的。保留上一个版本，以便回滚。
-
-```sh
-publish_site() (
-  set -eu
-  release="site/releases/$1"
-  archive="reedbench-$1.tar.gz"
-  printf '%s  %s\n' "$2" "$archive" | sha256sum -c -
-  mkdir "$release"
-  tar -xzf "$archive" --no-same-owner -C "$release"
-  test -s "$release/index.html" && test -s "$release/zh/index.html" || exit 1
-  readlink site/current || true
-  ln -s "releases/$1" "site/.next-$1"
-  mv -Tf "site/.next-$1" site/current
-)
-# publish_site <提交短哈希> <SHA-256>
-```
-
-首次上线时，Cloudflare 中只新增 `reedbench` 的 A 记录，指向 VPS 并开启代理。保持完全（严格）加密，确保端口 80 的 `/.well-known/acme-challenge/` 请求可到达 Caddy，供 Let's Encrypt 签发和续期使用。启动 `docker compose up -d`，检查 `docker compose ps` 和 `docker compose logs --tail 30 web`。
-
-仅更新静态文件时，切换链接后即可生效。在本地官网仓库运行 `node scripts/check-vps.mjs`，验证 HTTPS 跳转、Cloudflare 响应、线上文件与本地正式版的一致性及视频分段请求。该检查独立于构建。若仅个别文件不一致，先检查 CDN 是否缓存了旧版。
-
-如需回滚，在工作目录用 `ln -s releases/旧版本号 site/.rollback` 和 `mv -Tf site/.rollback site/current` 恢复原链接。首次部署没有旧版本时，撤回新增的子域名记录并在此目录执行 `docker compose down`，保留证书目录。
+- 管理员维护受限系统用户 `reedbench-publish`，主目录为 `/home/Reedbench/deploy`，账户密码锁定，不加入 Docker 或 sudo 组。仅 `site` 和 `site/releases` 需要给发布用户写权限，Caddy 需要读权限。已有站点必须具有可用的 `site/current` 相对链接。
+- 接收程序、主目录和 SSH 授权文件由 root 持有。管理员审核后将 `receive.py` 放入上述主目录。每个发布公钥占 `deploy/.ssh/authorized_keys` 一行，前缀为 `restrict,command="/usr/bin/python3 -I -B /home/Reedbench/deploy/receive.py"`，空格后接完整公钥。私钥只留在发布电脑。撤销权限时移除对应公钥。
+- 服务器需有 Python 3.11 或以上、Git 和访问公开仓库的 HTTPS 网络。Compose 文件、Caddy 配置、接收器及证书不由自动发布账号修改。管理员更新这些文件时单独校验。保留端口 80 的 ACME 验证路径，用于签发和续期证书。证书和运行状态保存在 `data` 和 `config`，禁止上传至 Git。
+- 离线回归执行 `pwsh -File scripts/Test-Build.ps1`、`node --test tests/deploy.test.mjs` 及 `python -B deploy/vps/test_receive.py`。Linux 会额外验证真实的文件锁和符号链接。单独运行 `node scripts/check-vps.mjs` 时，本地需有与线上提交匹配的正式版 `dist`。

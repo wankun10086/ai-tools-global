@@ -1,0 +1,4 @@
+# Astro copies public files verbatim. Keep them identical to the release archive.
+public/**/*.vtt text eol=lf
+public/**/*.srt text eol=lf
+public/**/*.txt text eol=lf

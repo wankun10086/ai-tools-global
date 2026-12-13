@@ -1,11 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { publish } from '../scripts/deploy-vps.mjs';
 
 const sha = 'a'.repeat(40);
 const packet = Buffer.from([0, 128, 255, 13, 10]);
+
+test('Public subtitles and notices use the same line endings as the release archive', () => {
+  for (const entry of readdirSync('public', { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile() || !/\.(vtt|srt|txt)$/.test(entry.name)) continue;
+    const file = join(entry.parentPath, entry.name);
+    assert(!readFileSync(file).includes(13), 'Expected LF in ' + file);
+  }
+});
 
 // All data stays in memory. Simulate the receiver holding the previous release
 // until a single commit-specific confirmation arrives.

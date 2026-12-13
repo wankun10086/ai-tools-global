@@ -9,6 +9,7 @@ const files = readdirSync('dist', { recursive: true, withFileTypes: true })
   .filter(entry => entry.isFile())
   .map(entry => relative('dist', join(entry.parentPath, entry.name)).split(sep).join('/'))
   .filter(path => path !== '_headers');
+assert(files.includes('index.html') && files.includes('zh/index.html'), 'Missing production homepages');
 assert(readFileSync('dist/robots.txt', 'utf8').includes('Sitemap: ' + origin + '/sitemap-index.xml'),
   'Expected the production dist directory. Check SITE_URL and INDEX_SITE.');
 
@@ -38,15 +39,22 @@ async function checkFile(file) {
   const response = await request(url);
   assert.equal(response.status, 200, url + ' returned ' + response.status);
   assert(response.headers.has('cf-ray'), 'No Cloudflare response header: ' + url);
+  const type = response.headers.get('content-type')?.split(';')[0];
   if (file.endsWith('.html')) {
+    assert.equal(type, 'text/html', url);
     assert.match(response.headers.get('cache-control') || '', /\bno-transform\b/i, url);
+    assert.doesNotMatch(response.headers.get('x-robots-tag') || '', /\bnoindex\b/i, url);
   }
+  if (file.endsWith('.css')) assert.equal(type, 'text/css', url);
+  if (file.endsWith('.vtt')) assert.equal(type, 'text/vtt', url);
   const expected = readFileSync(join('dist', file));
   assert(expected.equals(await response.bytes()), 'File differs: ' + url);
   if (file.endsWith('.mp4')) {
+    assert.equal(type, 'video/mp4', url);
+    const end = Math.min(1024, expected.length) - 1;
     const partial = await request(url, { Range: 'bytes=0-1023' });
     assert.equal(partial.status, 206, url);
-    assert.equal(partial.headers.get('content-range'), 'bytes 0-1023/' + expected.length, url);
+    assert.equal(partial.headers.get('content-range'), 'bytes 0-' + end + '/' + expected.length, url);
     assert(expected.subarray(0, 1024).equals(await partial.bytes()), 'Range differs: ' + url);
   }
 }
@@ -54,4 +62,5 @@ async function checkFile(file) {
 for (let i = 0; i < files.length; i += 4) {
   await Promise.all(files.slice(i, i + 4).map(checkFile));
 }
-console.log('Verified HTTPS redirect, ' + files.length + ' files and video ranges at ' + origin);
+const pages = files.filter(file => file.endsWith('.html')).length;
+console.log(`Verified HTTPS redirect, ${files.length} files including ${pages} pages, and video ranges at ${origin}`);
