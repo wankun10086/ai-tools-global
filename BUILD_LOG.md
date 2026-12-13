@@ -9,3 +9,4 @@
 - 2026-12-12T22:53:54+08:00 | main | 1/2 | Introduce PageRiff beta with five selectable homepage studies in English and Chinese
 - 2026-12-12T22:58:31+08:00 | main | 2/2 | Explain design tradeoffs and preserve selected studies across the Pages preview
 - 2026-12-13T13:57:15+08:00 | main | 1/2 | Configure and verify Reedbench production hosting with Caddy on the VPS
+- 2026-12-13T14:04:32+08:00 | main | 2/2 | Preserve production HTML through Cloudflare and verify deployed files and media

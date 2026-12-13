@@ -46,4 +46,6 @@ publish_site() (
 
 首次上线时，Cloudflare 中只新增 `reedbench` 的 A 记录，指向 VPS 并开启代理。保持完全（严格）加密，确保端口 80 的 `/.well-known/acme-challenge/` 请求可到达 Caddy，供 Let's Encrypt 签发和续期使用。启动 `docker compose up -d`，检查 `docker compose ps` 和 `docker compose logs --tail 30 web`。
 
-仅更新静态文件时，切换链接后即可生效。检查 HTTP 跳转、HTTPS、中英文首页、工具页、视频分段请求、`robots.txt` 和 `sitemap-index.xml`。如需回滚，在工作目录用 `ln -s releases/旧版本号 site/.rollback` 和 `mv -Tf site/.rollback site/current` 恢复原链接。首次部署没有旧版本时，撤回新增的子域名记录并在此目录执行 `docker compose down`，保留证书目录。
+仅更新静态文件时，切换链接后即可生效。在本地官网仓库运行 `node scripts/check-vps.mjs`，验证 HTTPS 跳转、Cloudflare 响应、线上文件与本地正式版的一致性及视频分段请求。该检查独立于构建。若仅个别文件不一致，先检查 CDN 是否缓存了旧版。
+
+如需回滚，在工作目录用 `ln -s releases/旧版本号 site/.rollback` 和 `mv -Tf site/.rollback site/current` 恢复原链接。首次部署没有旧版本时，撤回新增的子域名记录并在此目录执行 `docker compose down`，保留证书目录。

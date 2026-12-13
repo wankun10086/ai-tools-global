@@ -1,0 +1,57 @@
+// Run after a production deployment. A build or a GitHub Pages preview must not depend on the VPS.
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
+
+const origin = 'https://reedbench.20264096.xyz';
+const files = readdirSync('dist', { recursive: true, withFileTypes: true })
+  .filter(entry => entry.isFile())
+  .map(entry => relative('dist', join(entry.parentPath, entry.name)).split(sep).join('/'))
+  .filter(path => path !== '_headers');
+assert(readFileSync('dist/robots.txt', 'utf8').includes('Sitemap: ' + origin + '/sitemap-index.xml'),
+  'Expected the production dist directory. Check SITE_URL and INDEX_SITE.');
+
+async function request(url, headers = {}) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await fetch(url, {
+        headers: { 'User-Agent': 'Reedbench-Deployment-Check/1.0', ...headers },
+        redirect: 'manual', signal: AbortSignal.timeout(20000)
+      });
+      if (response.status < 500 || attempt === 2) return response;
+      await response.body?.cancel();
+    } catch (error) {
+      if (attempt === 2) throw new Error('Connection failed: ' + url, { cause: error });
+    }
+    await wait(1000 * (attempt + 1));
+  }
+}
+
+const redirect = await request('http://reedbench.20264096.xyz/zh/?check=1');
+assert([301, 308].includes(redirect.status), 'Expected a permanent HTTPS redirect');
+assert.equal(redirect.headers.get('location'), origin + '/zh/?check=1');
+await redirect.body?.cancel();
+
+async function checkFile(file) {
+  const url = origin + '/' + file.replace(/(^|\/)index\.html$/, '$1');
+  const response = await request(url);
+  assert.equal(response.status, 200, url + ' returned ' + response.status);
+  assert(response.headers.has('cf-ray'), 'No Cloudflare response header: ' + url);
+  if (file.endsWith('.html')) {
+    assert.match(response.headers.get('cache-control') || '', /\bno-transform\b/i, url);
+  }
+  const expected = readFileSync(join('dist', file));
+  assert(expected.equals(await response.bytes()), 'File differs: ' + url);
+  if (file.endsWith('.mp4')) {
+    const partial = await request(url, { Range: 'bytes=0-1023' });
+    assert.equal(partial.status, 206, url);
+    assert.equal(partial.headers.get('content-range'), 'bytes 0-1023/' + expected.length, url);
+    assert(expected.subarray(0, 1024).equals(await partial.bytes()), 'Range differs: ' + url);
+  }
+}
+
+for (let i = 0; i < files.length; i += 4) {
+  await Promise.all(files.slice(i, i + 4).map(checkFile));
+}
+console.log('Verified HTTPS redirect, ' + files.length + ' files and video ranges at ' + origin);

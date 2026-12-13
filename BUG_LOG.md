@@ -18,3 +18,15 @@
 
 - 复现与影响：第一版隔离测试关闭了 Git 换行转换，Windows 生成的 CRLF 文件触发 `git diff --cached --check`，测试仓库首次提交中断。未影响产品构建。
 - 处理与回归：只在临时测试仓库设置 `core.autocrlf=input`。运行 `pwsh -File scripts/Test-Build.ps1` 检查首次启动、分支隔离、失败保留、断网补推和下一组计数。
+
+### 2026-12-13 | DEPLOY-001 | 已修复 | 首次部署的临时检查误报不可用
+
+- 版本与影响：`a0d64fe`。临时检查在容器刚启动时收到连接重置，随后从 VPS 通过公网检查时收到 403。Chrome 和 curl 可以访问，未发现页面缺失。
+- 复现与根因：在容器开始监听前立即请求，单次检查可能失败。另用 Python urllib 的默认客户端标识从 VPS 访问正式站时，Cloudflare 按客户端特征拒绝请求，见 [错误 1010 说明](https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1010/)。
+- 处理与回归：在部署后检查中使用明确的 Reedbench 检查程序标识，对连接异常和临时服务错误做有限重试。保留 Cloudflare 防护，遇到 403 直接报告。容器就绪后本地回环检查通过，VPS 公网复查返回 200，`node scripts/check-vps.mjs` 已验证正式站文件、跳转与视频分段请求。
+
+### 2026-12-13 | DEPLOY-002 | 已修复 | 不同网络的正式站 HTML 不一致
+
+- 版本与影响：`a0d64fe`。从本地和 VPS 分别经公网读取同一正式站，VPS 一侧的 18 页 HTML 多出站点未包含的性能统计脚本，其余 34 个文件一致。
+- 复现与根因：对比公开 HTTPS 响应和同版源文件。部分响应包含 Cloudflare Web Analytics 自动插入的 beacon。见 [Cloudflare 自动注入说明](https://developers.cloudflare.com/web-analytics/faq/)。
+- 处理与回归：仅为本站 HTML 增加 `no-transform`，不改变整个域的配置。热加载后从本地和 VPS 两个网络复查，52 个文件均与构建逐字节一致，18 页 HTML 均返回预期响应头。后续运行 `node scripts/check-vps.mjs` 复查。
