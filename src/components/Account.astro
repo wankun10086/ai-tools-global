@@ -1,0 +1,125 @@
+---
+import userIcon from '@phosphor-icons/core/assets/regular/user-circle.svg?url';
+import closeIcon from '@phosphor-icons/core/assets/regular/x.svg?url';
+import { accountText } from '../lib/account-ui';
+import { languages, langTag, locales, root, type Lang } from '../lib/site';
+import { ui } from '../lib/ui';
+interface Props { lang: Lang }
+const {lang} = Astro.props;
+const t = accountText[lang];
+---
+<div class="account" data-lang={lang}>
+  <button type="button" class="account-trigger" aria-haspopup="dialog" aria-controls="account" aria-label={t.login}>
+    <img src={userIcon} width="22" height="22" alt="" />
+    <span>{t.login}</span>
+  </button>
+  <dialog id="account" aria-labelledby="account-title">
+    <div class="bar">
+      <span class="wordmark"><img src={root+'media/reeds.png'} width="23" height="32" alt="" /><span>Reedbench</span></span>
+      <select aria-label={ui[lang].language}>
+        {languages.map(l => <option value={langTag(l)} lang={langTag(l)} selected={l===lang}>{locales[l].name}</option>)}
+      </select>
+      <button type="button" class="close" aria-label={t.close}>
+        <img src={closeIcon} width="22" height="22" alt="" />
+      </button>
+    </div>
+    <h2 id="account-title" tabindex="-1">{t.login}</h2>
+    <p class="identity" hidden><strong></strong><span></span></p>
+    <p class="notice" role="status" aria-live="polite"></p>
+    <div class="controls">
+      <form method="dialog" hidden>
+        <p class="instruction" hidden></p>
+        <div class="username">
+          <label for="account-username">{t.username}</label>
+          <input id="account-username" name="username" type="text" autocomplete="username" required
+            autocapitalize="none" spellcheck="false" maxlength="32" aria-describedby="username-hint" />
+          <small id="username-hint" hidden>{t.usernameHint}</small>
+        </div>
+        <div class="current">
+          <label for="account-password">{t.password}</label>
+          <input id="account-password" name="password" type="password" autocomplete="current-password" required />
+        </div>
+        <div class="replacement" hidden>
+          <label for="account-new">{t.next}</label>
+          <input id="account-new" type="password" name="newPassword" autocomplete="new-password"
+            aria-describedby="password-hint" required disabled />
+          <small id="password-hint">{t.passwordHint}</small>
+          <label for="account-confirm">{t.confirm}</label>
+          <input id="account-confirm" type="password" autocomplete="new-password" required disabled />
+        </div>
+        <button class="submit" type="submit">{t.login}</button>
+        <button class="back action" type="button" hidden>{t.back}</button>
+      </form>
+      <div class="overview" hidden>
+        <button type="button" class="change action">{t.change}</button>
+        <section class="management" aria-labelledby="account-users" hidden>
+          <div class="list-heading">
+            <h3 id="account-users">{t.users}</h3>
+            <button type="button" class="create">{t.create}</button>
+          </div>
+          <ul class="users"></ul>
+          <p class="empty" hidden>{t.empty}</p>
+        </section>
+      </div>
+      <button type="button" class="retry action" hidden>{t.retry}</button>
+      <button type="button" class="logout action" hidden>{t.logout}</button>
+    </div>
+  </dialog>
+</div>
+<script>
+  import { mountAccount } from '../lib/account-client';
+  const account = document.querySelector<HTMLElement>('.account');
+  if (account) mountAccount(account);
+</script>
+<style>
+  .account {font:400 clamp(17px,1.5vw,20px)/1.35 var(--text)}
+  .account [hidden] {display:none}
+  button {min-height:44px;font-weight:600}
+  .account-trigger,.bar,.wordmark,.identity,.list-heading,.users :global(li) {display:flex;align-items:center;gap:.4em}
+  .account-trigger {white-space:nowrap}
+  .account-trigger[aria-expanded=true],.account-trigger.signed-in {color:var(--accent)}
+  .account-trigger.signed-in img {outline:2px solid var(--accent);border-radius:50%}
+  dialog {width:min(27rem,94vw);max-width:none;max-height:92dvh;overflow:auto;overscroll-behavior:contain;
+    padding:0 clamp(18px,4vw,34px) 1.35em;background:var(--paper);color:var(--ink);border:1px solid var(--rule);
+    box-shadow:0 16px 64px #201d1430;font:400 clamp(16px,1.35vw,18px)/1.4 var(--text);overflow-wrap:anywhere}
+  dialog::backdrop {background:rgb(25 23 18 / 45%)}
+  .bar {padding-block:.6em;border-bottom:1px solid var(--rule);gap:.65em}
+  .wordmark {font:700 24px/1 var(--serif);letter-spacing:-.02em;gap:.2em;margin-right:auto}
+  select {background:var(--paper);border:0;min-height:44px;cursor:pointer;font-size:16px}
+  .close {display:grid;place-items:center;width:44px;margin-right:-10px}
+  .close:hover {background:#efede4}
+  h2 {font-size:clamp(32px,5vw,44px);margin:.6em 0 .4em;text-wrap:balance;hyphens:auto}
+  h2:lang(zh) {font:600 28px/1.25 var(--text)}
+  .identity {flex-wrap:wrap;gap:.15em .65em}
+  .identity strong {font-size:1.1em}
+  .identity span,.empty,.instruction,small,.users :global(small) {color:var(--muted)}
+  .notice:not(:empty) {margin:.8em 0}
+  .notice.error {color:#9c2b12}
+  label,small,.users :global(small) {display:block}
+  label {font-weight:600;margin:1em 0 .3em}
+  input {width:100%;min-height:46px;line-height:1.35;border:1px solid #807d72;background:#fffefa;
+    border-radius:2px;padding:.55em .65em}
+  input:focus-visible {outline-width:2px;outline-offset:2px}
+  small,.users :global(small) {margin-top:.35em;font-size:.9em}
+  .submit,.create {color:white;background:var(--accent);border-radius:3px;padding:.6em 1em}
+  .submit {width:100%;margin-top:1.25em;font-size:1.06em}
+  .submit:hover,.create:hover {background:#91270e}
+  .action,.users :global(button) {text-decoration:underline;text-underline-offset:.22em}
+  .back,.logout {display:block;margin-top:.5em}
+  .logout {border-top:1px solid #bbb7ac;width:100%;text-align:left;padding-top:.65em;margin-top:1em;color:#972d16}
+  .change {margin-top:.5em}
+  .list-heading {justify-content:space-between;flex-wrap:wrap;margin:1em 0 .6em}
+  h3 {margin:0;font-size:1.15em}
+  .users :global(li) {justify-content:space-between;gap:.85em;border-top:1px solid #d7d3c9;padding:.45em 0}
+  .users :global(button) {min-height:44px;font-weight:600;flex-shrink:0}
+  .controls[aria-busy=true] {cursor:wait;opacity:.7}
+  @media(max-width:500px),(min-width:761px) and (max-width:980px) {
+    .account-trigger {width:42px;justify-content:center}
+    .account-trigger span {display:none}
+    .account-trigger img {width:24px;height:24px}
+  }
+  @media(max-width:400px) {
+    .wordmark span {display:none}
+    .bar {padding-block:.35em}
+  }
+</style>

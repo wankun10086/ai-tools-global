@@ -38,7 +38,8 @@ a:hover,button:hover {color:var(--accent)}
 .masthead nav {gap:clamp(24px,4vw,53px);font-size:clamp(21px,2.05vw,27px);font-weight:600}
 .masthead a {display:inline-flex;align-items:center;min-height:44px}
 .masthead nav a[aria-current] {text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:.22em}
-.languages {position:relative;justify-self:end;font:600 clamp(17px,1.5vw,20px)/1.3 var(--text)}
+.header-actions {display:flex;align-items:center;justify-self:end;gap:clamp(.3rem,1.3vw,1.2rem)}
+.languages {position:relative;font:600 clamp(17px,1.5vw,20px)/1.3 var(--text)}
 .languages summary {display:flex;align-items:center;min-height:44px;gap:.45em;list-style:none;cursor:pointer}
 .languages summary::-webkit-details-marker {display:none}
 .languages summary::after {content:'';width:.4em;height:.4em;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-.1em) rotate(45deg);margin-inline:.1em}

@@ -27,6 +27,10 @@ Thumbs.db
 /deploy/vps/data/
 /deploy/vps/config/
 /deploy/vps/site/
+/deploy/vps/accounts/
+/deploy/vps/auth/
+*.sqlite
+*.sqlite-*
 /deploy/vps/*.tar.gz
 .dev.vars*
 .local/

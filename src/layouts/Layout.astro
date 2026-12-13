@@ -3,11 +3,13 @@ import '@fontsource/libre-caslon-display/400.css';
 import '@fontsource-variable/source-sans-3';
 import '../styles/site.css';
 import globe from '@phosphor-icons/core/assets/regular/globe.svg?url';
+import Account from '../components/Account.astro';
 import { ui } from '../lib/ui';
 import { link, root, langTag, languages, locales, type Lang } from '../lib/site';
 interface Props { lang: Lang; path:string; title:string; description:string; image?:string; schema?: Record<string, unknown>; }
 const {lang, path, title, description, image='media/train.webp', schema} = Astro.props;
 const t = ui[lang];
+const accountsEnabled = import.meta.env.DEV || Astro.site?.href === 'https://reedbench.20264096.xyz/';
 const to = (p = '') => link(lang, p);
 const absolute = (path:string) => new URL(path, Astro.site).href;
 const nav = [['#tools', t.tools], ['updates/', t.updatesNav], ['about/', t.aboutNav]];
@@ -39,18 +41,21 @@ const nav = [['#tools', t.tools], ['updates/', t.updatesNav], ['about/', t.about
       <nav aria-label={t.main}>{nav.map(([target,label])=>
         <a href={to(target)} aria-current={path===target?'page':undefined}>{label}</a>
       )}</nav>
-      <details class="languages">
-        <summary aria-label={t.language + ' · ' + locales[lang].name}>
-          <img src={globe} width="20" height="20" alt="" />
-          {locales[lang].name}
-        </summary>
-        <ul>
-          {languages.map(l => <li>
-            <a data-switch href={link(l,path)} lang={langTag(l)} hreflang={langTag(l)}
-               aria-current={lang === l ? 'page' : undefined}>{locales[l].name}</a>
-          </li>)}
-        </ul>
-      </details>
+      <div class="header-actions">
+        {accountsEnabled && <Account {lang} />}
+        <details class="languages">
+          <summary aria-label={t.language + ' · ' + locales[lang].name}>
+            <img src={globe} width="20" height="20" alt="" />
+            {locales[lang].name}
+          </summary>
+          <ul>
+            {languages.map(l => <li>
+              <a data-switch href={link(l,path)} lang={langTag(l)} hreflang={langTag(l)}
+                 aria-current={lang === l ? 'page' : undefined}>{locales[l].name}</a>
+            </li>)}
+          </ul>
+        </details>
+      </div>
     </header>
     <main class="wrap" id="main"><slot /></main>
     <footer class="wrap">

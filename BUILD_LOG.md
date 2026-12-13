@@ -14,3 +14,4 @@
 - 2026-12-13T14:23:42+08:00 | main | 2/2 | Verify production media types, cache revalidation and reproducible public assets on automatic release
 - 2026-12-13T14:42:41+08:00 | main | 1/2 | Add French, German and Traditional Chinese across Reedbench and retain three confirmed VPS releases
 - 2026-12-13T14:48:22+08:00 | main | 2/2 | Verify all five live homepages, align subtitle downloads and fix narrow-screen sample overflow
+- 2026-12-13T15:10:52+08:00 | main | 1/2 | Add multilingual administrator and user sign-in with private server sessions and admin-only provisioning

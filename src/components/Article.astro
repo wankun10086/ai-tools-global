@@ -27,9 +27,12 @@ const issues='https://github.com/wankun10086/terncue/issues';
     <a href={issues}>{about.report}</a>
   </>}
   {path==='privacy/' && <>
-    <p>{updated}</p>
+    <p>{privacy.updated}</p>
     <h2>{privacy.website}</h2>
     <p>{privacy.hosting}</p>
+    <h2 id="accounts">{privacy.accounts}</h2>
+    <p>{privacy.signIn}</p>
+    <p>{privacy.accountData}</p>
     <h2>{privacy.terncue}</h2>
     <p>{privacy.provider}</p>
     <p>{privacy.files}</p>

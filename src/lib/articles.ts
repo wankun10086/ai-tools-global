@@ -20,8 +20,12 @@ const en = {
     report: "Send TernCue feedback on GitHub"
   },
   privacy: {
+    updated: "Updated 13 December 2026",
     website: "On this website",
-    hosting: "The subtitle comparison runs in your browser. No upload, account or API key is needed. The hosting provider may process your IP address, browser details and request logs to serve the site. Downloads and feedback use GitHub.",
+    hosting: "You can browse the site and try the demos without signing in. The subtitle comparison runs in your browser without an upload or API key. The hosting provider may process your IP address, browser details and request logs to serve the site. Downloads and feedback use GitHub.",
+    accounts: "Reedbench accounts",
+    signIn: "On the live site, you sign in with a username and password. No email address is required. An essential HttpOnly cookie keeps you signed in for up to 12 hours. You can sign out at any time.",
+    accountData: "To verify sign-ins and manage access, we store your username, role, account status, password hash and session records in a separate database on our server. Administrators can create, enable or disable standard accounts and view each account’s username and status.",
     terncue: "In TernCue",
     provider: "The sample works offline. When you request a translation, TernCue sends subtitle text and cue identifiers to the provider you select and authenticates with your key. Check the destination, retention policy and charges before you proceed.",
     files: "The app does not persist your API key or relay your files through Reedbench. You control your exported files on your own computer.",
@@ -84,8 +88,12 @@ export const articles = {
       report: "在 GitHub 反馈 TernCue 问题"
     },
     privacy: {
+      updated: "更新于 2026 年 12 月 13 日",
       website: "浏览本站",
-      hosting: "网站的字幕示例在浏览器内切换，无需注册、上传文件或填写密钥。托管方可能处理访问所需的 IP 地址、浏览器信息和请求日志。下载和反馈链接会打开 GitHub。",
+      hosting: "无需登录即可浏览网站、试用演示。字幕对比在浏览器内完成，无需上传文件或填写密钥。托管方可能处理访问所需的 IP 地址、浏览器信息和请求日志。下载和反馈链接会打开 GitHub。",
+      accounts: "Reedbench 账号",
+      signIn: "在官网使用用户名和密码登录，无需提供邮箱地址。网站使用必要的 HttpOnly Cookie 维持登录状态，最长 12 小时。你可以随时退出登录。",
+      accountData: "为了验证登录和管理访问权限，我们在服务器的独立数据库中保存用户名、角色、账号状态、密码哈希值和会话记录。管理员可以查看普通用户的用户名和账号状态，也可以创建、启用或停用普通用户账号。",
       terncue: "使用 TernCue",
       provider: "样例可以离线查看。对自己的文件发起翻译时，应用会将字幕文本与条目标识发送至你选择的服务，并用你的密钥完成身份验证。请先确认服务商地址、数据保留政策和计费方式。",
       files: "应用不会将密钥持久保存，也不会将原始文件转交给 Reedbench。你导出的文件由你在本地管理。",
@@ -145,8 +153,12 @@ export const articles = {
       report: "Envoyer vos remarques sur TernCue via GitHub"
     },
     privacy: {
+      updated: "Mise à jour du 13 décembre 2026",
       website: "Sur ce site",
-      hosting: "La comparaison des sous-titres s’effectue dans votre navigateur, sans compte, envoi de fichier ni clé d’API. Pour vous donner accès au site, l’hébergeur peut traiter votre adresse IP, les informations relatives à votre navigateur et les journaux de requêtes. Les liens de téléchargement et de signalement ouvrent GitHub.",
+      hosting: "Vous pouvez parcourir le site et essayer les démos sans vous connecter. La comparaison des sous-titres s’effectue dans votre navigateur, sans envoi de fichier ni clé d’API. Pour vous donner accès au site, l’hébergeur peut traiter votre adresse IP, les informations relatives à votre navigateur et les journaux de requêtes. Les liens de téléchargement et de signalement ouvrent GitHub.",
+      accounts: "Comptes Reedbench",
+      signIn: "Sur le site officiel, vous vous connectez avec un nom d’utilisateur et un mot de passe. Aucune adresse e-mail n’est requise. Un cookie HttpOnly indispensable maintient votre session ouverte pendant 12 heures au maximum. Vous pouvez vous déconnecter à tout moment.",
+      accountData: "Pour vérifier votre identité à la connexion et gérer les accès, nous conservons votre nom d’utilisateur, votre rôle, l’état de votre compte, l’empreinte de votre mot de passe et les données de session dans une base distincte sur notre serveur. Les administrateurs peuvent consulter les noms d’utilisateur et l’état des comptes standard, ainsi que créer, activer ou désactiver ces comptes.",
       terncue: "Dans TernCue",
       provider: "L’exemple fonctionne hors ligne. Lorsque vous lancez une traduction, TernCue envoie le texte et les identifiants des sous-titres au fournisseur de votre choix et utilise votre clé pour s’authentifier. Vérifiez d’abord l’adresse du service, sa politique de conservation des données et ses tarifs.",
       files: "L’application ne conserve pas votre clé d’API de façon permanente. Vos fichiers ne transitent pas par Reedbench. Vous gérez les fichiers exportés sur votre ordinateur.",
@@ -206,8 +218,12 @@ export const articles = {
       report: "Feedback zu TernCue auf GitHub geben"
     },
     privacy: {
+      updated: "Aktualisiert am 13. Dezember 2026",
       website: "Auf dieser Website",
-      hosting: "Der Untertitelvergleich läuft in Ihrem Browser. Sie müssen dafür weder ein Konto anlegen noch Dateien hochladen oder einen API-Schlüssel eingeben. Der Hostinganbieter kann Ihre IP-Adresse, Browserinformationen und Protokolle der Anfragen verarbeiten, um die Website bereitzustellen. Links für Downloads und Feedback führen zu GitHub.",
+      hosting: "Sie können die Website und die Demos ohne Anmeldung nutzen. Der Untertitelvergleich läuft in Ihrem Browser, ohne dass Sie Dateien hochladen oder einen API-Schlüssel eingeben müssen. Der Hostinganbieter kann Ihre IP-Adresse, Browserinformationen und Protokolle der Anfragen verarbeiten, um die Website bereitzustellen. Links für Downloads und Feedback führen zu GitHub.",
+      accounts: "Reedbench-Konten",
+      signIn: "Auf der offiziellen Website melden Sie sich mit Benutzernamen und Passwort an. Eine E-Mail-Adresse ist nicht erforderlich. Ein notwendiges HttpOnly-Cookie hält Sie bis zu 12 Stunden angemeldet. Sie können sich jederzeit abmelden.",
+      accountData: "Um die Anmeldung zu prüfen und Zugriffsrechte zu verwalten, speichern wir Ihren Benutzernamen, Ihre Rolle, Ihren Kontostatus, den Hashwert Ihres Passworts und Sitzungsdaten in einer separaten Datenbank auf unserem Server. Administratoren können bei Standardkonten Benutzernamen und Kontostatus einsehen und diese Konten erstellen, aktivieren oder deaktivieren.",
       terncue: "Übersetzungen mit TernCue",
       provider: "Das Beispiel funktioniert offline. Wenn Sie eine Übersetzung starten, übermittelt TernCue die Untertiteltexte und die Kennungen der einzelnen Untertitel an den gewählten Anbieter. Zur Authentifizierung dient Ihr API-Schlüssel. Prüfen Sie vorher die Zieladresse, die Regeln zur Datenspeicherung und die Kosten.",
       files: "Die Anwendung speichert Ihren API-Schlüssel nicht dauerhaft. Ihre Dateien werden nicht über Reedbench übertragen. Exportierte Dateien verwalten Sie auf Ihrem eigenen Computer.",
@@ -267,8 +283,12 @@ export const articles = {
       report: "在 GitHub 回報 TernCue 問題"
     },
     privacy: {
+      updated: "更新於 2026 年 12 月 13 日",
       website: "瀏覽本站",
-      hosting: "字幕範例的切換都在瀏覽器內完成，無須註冊、上傳檔案或輸入金鑰。為了提供網站服務，主機代管業者可能會處理你的 IP 位址、瀏覽器資訊和請求紀錄。下載與意見回饋連結會開啟 GitHub。",
+      hosting: "無須登入即可瀏覽網站、體驗示範功能。字幕比對在瀏覽器內完成，無須上傳檔案或輸入金鑰。為了提供網站服務，主機代管業者可能會處理你的 IP 位址、瀏覽器資訊和請求紀錄。下載與意見回饋連結會開啟 GitHub。",
+      accounts: "Reedbench 帳號",
+      signIn: "登入官網時只需輸入使用者名稱和密碼，無須提供電子郵件地址。網站使用必要的 HttpOnly Cookie 維持登入狀態，最長 12 小時。你可以隨時登出。",
+      accountData: "為了驗證登入身分和管理存取權限，我們在伺服器的獨立資料庫中儲存使用者名稱、角色、帳號狀態、密碼雜湊值和工作階段紀錄。管理員可以查看一般使用者的名稱和帳號狀態，也可以建立、啟用或停用一般使用者帳號。",
       terncue: "使用 TernCue",
       provider: "範例可離線查看。你開始翻譯自己的檔案時，TernCue 會將字幕文字及各筆字幕的識別碼傳送至你選擇的服務，並使用你的金鑰驗證身分。請先確認服務位址、資料保留政策和計費方式。",
       files: "應用程式不會永久儲存 API 金鑰，也不會經由 Reedbench 傳送原始檔案。匯出的檔案由你在自己的電腦上管理。",
