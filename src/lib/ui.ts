@@ -53,7 +53,6 @@ const en = {
   before: "Before you start",
   report: "Report an issue or suggest a feature",
   draft: "What stays in a draft?",
-  brief: "What happens to my brief and screenshot?",
   photos: "Sample photography on Unsplash by ",
   trainCredit: " (train) and ",
   architecture: " (architecture).",
@@ -75,8 +74,6 @@ const en = {
   recordingInfo: "6 seconds each · Silent · Sample data",
   sample: "Sample · 6 sec",
   videoFormat: "Video format",
-  compare: "Compare five TernCue homepage designs",
-  fullSize: "Full size",
 };
 
 const fr: typeof en = {
@@ -132,7 +129,6 @@ const fr: typeof en = {
   before: "Avant de commencer",
   report: "Signaler un problème ou proposer une fonctionnalité",
   draft: "Que contient un brouillon ?",
-  brief: "Que deviennent mes consignes et ma capture d’écran ?",
   photos: "Photos sur Unsplash de ",
   trainCredit: " (train) et ",
   architecture: " (architecture).",
@@ -154,8 +150,6 @@ const fr: typeof en = {
   recordingInfo: "6 s par vidéo · Sans son · Données fictives",
   sample: "Exemple · 6 s",
   videoFormat: "Format vidéo",
-  compare: "Comparer cinq pages d’accueil pour TernCue",
-  fullSize: "Agrandir",
 };
 
 const de: typeof en = {
@@ -211,7 +205,6 @@ const de: typeof en = {
   before: "Vor dem Start",
   report: "Fehler melden oder Funktion vorschlagen",
   draft: "Was enthält ein Entwurf?",
-  brief: "Was passiert mit meinen Vorgaben und meinem Screenshot?",
   photos: "Beispielfotos auf Unsplash von ",
   trainCredit: " (Zug) und ",
   architecture: " (Architektur).",
@@ -233,8 +226,6 @@ const de: typeof en = {
   recordingInfo: "Je 6 Sekunden · Ohne Ton · Beispieldaten",
   sample: "Beispiel · 6 Sek.",
   videoFormat: "Videoformat",
-  compare: "Fünf Startseiten für TernCue vergleichen",
-  fullSize: "Vergrößern",
 };
 
 const zh: typeof en = {
@@ -290,7 +281,6 @@ const zh: typeof en = {
   before: "使用须知",
   report: "报告问题或建议",
   draft: "草稿里保存了什么？",
-  brief: "设计需求和参考截图如何处理？",
   photos: "示例照片来自 Unsplash，摄影师为 ",
   trainCredit: "（火车）和 ",
   architecture: "（建筑）。",
@@ -312,8 +302,6 @@ const zh: typeof en = {
   recordingInfo: "每段 6 秒 · 无声 · 使用模拟数据",
   sample: "录屏样片 · 6 秒",
   videoFormat: "视频画幅",
-  compare: "切换 TernCue 的五版首页设计",
-  fullSize: "打开大图",
 };
 
 const traditional: typeof en = {
@@ -369,7 +357,6 @@ const traditional: typeof en = {
   before: "使用須知",
   report: "回報問題或提出建議",
   draft: "草稿會儲存哪些資料？",
-  brief: "設計需求與參考截圖會如何處理？",
   photos: "範例照片來自 Unsplash，攝影師為 ",
   trainCredit: "（火車）和 ",
   architecture: "（建築）。",
@@ -391,8 +378,6 @@ const traditional: typeof en = {
   recordingInfo: "每段 6 秒 · 無聲 · 使用模擬資料",
   sample: "錄影範例 · 6 秒",
   videoFormat: "影片比例",
-  compare: "切換 TernCue 的五款首頁設計",
-  fullSize: "開啟大圖",
 };
 
 export const ui = { en, fr, de, zh, 'zh-hant': traditional } satisfies Record<Lang, typeof en>;

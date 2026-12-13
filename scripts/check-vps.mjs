@@ -46,6 +46,25 @@ assert(!session.headers.has('set-cookie'), 'Anonymous check unexpectedly set a c
 const anonymous = await session.json();
 assert(anonymous?.user === null && Object.keys(anonymous).length === 1, 'Expected anonymous session');
 
+// The server only lists projects whose private manifests and images loaded successfully.
+const home = load(readFileSync('dist/index.html', 'utf8'));
+const paid = home('a[data-paid-project]').toArray().map(el => home(el).attr('data-paid-project')).sort();
+const catalog = await request(origin + '/api/auth/catalog/');
+assert.equal(catalog.status, 200, 'Private project catalog unavailable');
+assert.match(catalog.headers.get('cache-control') || '', /\bno-store\b/i);
+assert.deepEqual((await catalog.json()).projects.sort(), paid, 'Project catalog differs from website');
+async function checkLocked(path) {
+  const response = await request(origin + '/api/auth/' + path + '/');
+  await response.body?.cancel();
+  assert.equal(response.status, 401, 'Expected signed-out access denial for ' + path);
+  assert.match(response.headers.get('cache-control') || '', /\bno-store\b/i);
+  assert.match(response.headers.get('content-type') || '', /^application\/json\b/i);
+}
+for (const project of paid) {
+  await Promise.all(languages.map(lang => checkLocked('content/' + project + '/' + lang)));
+  await checkLocked('media/' + project + '/cinema.webp');
+}
+
 async function checkFile(file) {
   const url = origin + '/' + file.replace(/(^|\/)index\.html$/, '$1');
   const response = await request(url);
@@ -67,6 +86,7 @@ async function checkFile(file) {
     const $ = load(Buffer.from(actual).toString('utf8'));
     assert.equal($('button.account-trigger[aria-controls="account"]').length, 1, url);
     assert.equal($('dialog#account input[autocomplete="current-password"]').length, 1, url);
+    assert.equal($('dialog#account button.account-switch[type="button"]').length, 1, url);
     assert.equal($('html').attr('lang'), langTag(lang), url);
     assert.equal($('link[rel=canonical]').attr('href'), url, url);
     assert.equal($('link[hreflang="x-default"]').attr('href'), origin + '/', url);
@@ -88,4 +108,4 @@ for (let i = 0; i < files.length; i += 4) {
   await Promise.all(files.slice(i, i + 4).map(checkFile));
 }
 const pages = files.filter(file => file.endsWith('.html')).length;
-console.log(`Verified HTTPS redirect, anonymous account status, ${files.length} files including ${pages} pages (${languages.map(langTag).join(', ')}), and video ranges at ${origin}`);
+console.log(`Verified HTTPS redirect, sign-up, anonymous session, ${paid.length} restricted projects, ${files.length} files including ${pages} pages (${languages.map(langTag).join(', ')}), and video ranges at ${origin}`);

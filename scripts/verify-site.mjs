@@ -155,6 +155,17 @@ for (const path of outputs) {
   if(page.startsWith('tools/')) assert(tool,path);
   if(tool?.tier==='paid') {
     verifyPaidListing($('main'),tool,lang,'h1',path);
+    const teaser=$('main .paid-project');
+    assert.equal(teaser.attr('data-live'),String(accountEnabled),path);
+    if (accountEnabled) {
+      assert.equal(teaser.find('.access-box[hidden] .apply[hidden]').length,1,path);
+      assert.equal(teaser.find('.checkout[href]').length,0,path);
+      assert.equal(teaser.find('.apply .review').text(),accessText[lang].review,path);
+      assert.equal(teaser.find('.authorized[hidden] .gallery:empty').length,1,path);
+    } else {
+      assert.equal(teaser.find('a.primary').attr('href'),'https://reedbench.20264096.xyz/'+prefix+page,path);
+      assert.equal(teaser.find('form, .authorized, .checkout').length,0,path);
+    }
     assert.equal($('script[type="application/ld+json"]').length,0,path);
     assert.equal($('meta[name=description]').attr('content'),tool[lang].summary,path);
     assert.equal($('meta[property="og:description"]').attr('content'),tool[lang].summary,path);

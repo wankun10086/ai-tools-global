@@ -250,7 +250,7 @@ export const accountText: Record<Lang, typeof en> = {
     returning: '已有账号？',
     projects: '我的项目',
     requests: '项目授权审核',
-    note: '用户填写的付款参考号',
+    note: '用户填写的订单参考号',
     verify: '批准前请到收款平台或银行账单核实到账情况。用户填写的参考号不能证明已付款。',
     billing: {
       title: '收款设置',
@@ -330,7 +330,7 @@ export const accountText: Record<Lang, typeof en> = {
     returning: '已有帳號嗎？',
     projects: '我的專案',
     requests: '專案授權審核',
-    note: '使用者填寫的付款參考號碼',
+    note: '使用者填寫的訂單參考編號',
     verify: '核准前請到收款平台或查閱銀行對帳單確認款項已入帳。使用者填寫的參考號碼無法證明已付款。',
     billing: {
       title: '收款設定',

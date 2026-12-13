@@ -28,8 +28,9 @@ const preview='https://reedbench.20264096.xyz/'+path.slice(root.length);
         <form class="apply" method="post" hidden>
           <p class="price" hidden></p>
           <p class="instructions"></p>
-          <a class="checkout textlink" target="_blank" rel="noopener noreferrer" hidden></a>
           <p class="review">{t.review}</p>
+          <p class="reminder" hidden>{t.paidAlready}</p>
+          <a class="checkout textlink" target="_blank" rel="noopener noreferrer" hidden></a>
           <label for="reference">{t.ref}</label>
           <input id="reference" type="text" autocomplete="off" maxlength="120" aria-describedby="ref-hint"/>
           <small id="ref-hint">{t.hint}</small>
@@ -78,6 +79,9 @@ const preview='https://reedbench.20264096.xyz/'+path.slice(root.length);
   .access-box {border-left:1px solid #a39f95;padding:1em 0 1em var(--gap);overflow-wrap:anywhere}
   .access-box p {margin-bottom:.65em}
   .status {font-weight:600}
+  .granted .tier svg {display:none}
+  .granted .status {color:#215c48;margin:0}
+  .reminder {font-size:.9em;color:#893317}
   .status:empty,.result:empty,.instructions:empty {display:none}
   .refresh {min-height:44px}
   .price {font-size:1.3em;font-weight:650}

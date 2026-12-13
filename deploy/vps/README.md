@@ -8,12 +8,19 @@
 
 现有服务器已配置。新服务器由运维管理员在 `/home/Reedbench` 完成以下步骤。
 
-1. 将仓库 `server/` 里的四个 `.mjs` 文件放进 `auth/`，由 root 持有并允许容器只读。使用本目录的 `compose.yaml` 与 `conf/Caddyfile`，为 UID/GID 10002 创建权限为 0700 的 `accounts/`。私有数据库目录、日志及备份均不得放进静态站点目录、Git 或发布包。
+1. 将仓库 `server/` 里的全部 `.mjs` 文件放进 `auth/`，由 root 持有并允许容器只读。使用本目录的 `compose.yaml` 与 `conf/Caddyfile`，为 UID/GID 10002 创建权限为 0700 的 `accounts/`。按下文安装 `library/`。私有数据库、资料、日志及备份均不得放进静态站点目录、Git 或发布包。
 2. 执行 `docker compose config -q`、`docker compose up -d auth`。首次初始化在服务器交互终端执行 `docker compose exec auth node /app/admin.mjs admin`，按提示设置独立密码。只允许初始化一次，管理员不通过网页创建。已有数据库不要重复初始化。
-3. 校验并加载 Caddy 配置。用 `docker compose ps` 检查健康状态。通过公网访问 `/api/auth/session/` 时，无登录凭证的请求应返回 HTTP 200、`{"user":null}` 和 `Cache-Control` 中的 `no-store`。登录后通过「我的账号」创建普通用户。临时密码通过私密渠道交付。
+3. 校验并加载 Caddy 配置。用 `docker compose ps` 检查健康状态。通过公网访问 `/api/auth/session/` 时，无登录凭证的请求应返回 HTTP 200、`{"user":null}` 和 `Cache-Control` 中的 `no-store`。自助注册只创建普通用户，管理员仍可代建账号，临时密码通过私密渠道交付。
 4. 只更新前端时仍按下方的自动发布流程。更新服务端程序需单独审核，先备份账号数据库，在新旧页面都能使用的前提下更新 `auth/` 并重启该容器，然后验证会话接口。维护数据库时使用 SQLite 一致性备份，或停服后备份整个 `accounts/`。不要只复制运行中的主数据库文件。
 
-正式站发布账号没有修改服务端代码或账号数据库的权限。`node --test tests/auth.test.mjs` 在本机临时数据库中测试登录、访问控制、会话撤销与过期。无须生产凭据。
+正式站发布账号没有修改服务端代码、资料或账号数据库的权限。`node --test tests/auth.test.mjs tests/library.test.mjs` 使用临时数据库与合成资料测试注册、收款配置、审批、撤销、会话及受限内容，无须生产凭据。
+
+## 项目资料与收款
+
+- 每个付费项目在 `/home/Reedbench/library/<项目标识>/` 维护一份 `content.json` 和引用的 WebP。项目标识取自 `src/content/tools/` 的文件名，不含扩展名。目录属主和组为 `root:10002`，目录使用 `0750`，文件使用 `0640`。只有账号服务以只读方式挂载 `/library`。本地联调对应 `~/.reedbench-dev/library/`，静态构建不依赖此目录。
+- 清单按 `en`、`fr`、`de`、`zh` 和 `zh-hant` 分组，每种语言填写 `headline`、`description`、`steps`、`notes`、`guide`（标题和四段练习）、`studies`。每张样稿填写 `id`、`label`、`alt`、`lesson` 和同目录的 `file`。格式和大小校验见 `server/library.mjs`。单独备份并校验资料，服务启动时会读取快照。更新资料后运行 `docker compose restart auth`。
+- `/api/auth/catalog/` 仅列出成功加载的项目标识。正文与图片接口匿名访问返回 401，未授权的普通用户返回 403。正式发布会核对目录和静态付费项目一致。回滚到旧的公开版本可能重新公开旧样稿，切换前核对目标版本的权限规则。
+- 申请、审核状态、收款设置与用户数据存储在同一 SQLite 数据库中。管理员在「我的账号」设置价格和收款说明，按项目逐人核款授权。可留空或添加 Stripe、PayPal 托管链接。无需支付密钥，服务器不会通过付款参考号或跳转结果自动开通。具体步骤见[官网维护说明](../../README.md#申请收款和授权)。
 
 ## 日常发布
 
@@ -28,7 +35,7 @@ pwsh -File scripts/Build.ps1 -Message "说明本次实际改动或验证目的"
 
 1. `scripts/deploy-vps.mjs` 从已核验的完整提交导出源码，在临时目录执行 `npm ci` 和正式站构建。固定 `SITE_URL=https://reedbench.20264096.xyz/` 及 `INDEX_SITE=true`，不受本地预览环境影响，也不覆盖工作目录的 `dist`。发布打包不增加构建次数。
 2. 客户端仅上传公开静态文件，排除 Pages 的 `_headers`。服务器接收器持有排他锁，验证包的 SHA-256、文件路径、五种语言的页面集合与首页规范链接、站点地图和 GitHub 公开仓库的 main 哈希。未压缩 tar 上限 128 MiB，最多 4096 个条目。新增路由或资源类型时一并检查 `receive.py` 的允许列表和测试。
-3. 通过后写入 `site/releases/<完整提交哈希>`，原子切换相对链接 `site/current`。客户端通过公网运行 `scripts/check-vps.mjs`，核对 HTTP 跳转、HTTPS、Cloudflare 响应、匿名会话接口、五种语言的登录入口与切换链接、全部发布文件的内容及视频分段请求，再核验 GitHub 哈希。接收器收到对应提交的确认后才记录成功，并清理过期版本。
+3. 通过后写入 `site/releases/<完整提交哈希>`，原子切换相对链接 `site/current`。客户端通过公网运行 `scripts/check-vps.mjs`，核对 HTTP 跳转、HTTPS、Cloudflare 响应、匿名会话接口、付费项目目录、正文和图片拒绝匿名访问、五语注册登录与切换入口、全部发布文件的内容及视频分段请求，再核验 GitHub 哈希。接收器收到对应提交的确认后才记录成功，并清理过期版本。
 4. 接收器收到失败、断线或在 180 秒内没有收到确认，会恢复原链接。若进程被强制终止或主机掉电，下次接收时根据 `site/.deploy-state.json` 中的 `pending` 恢复未确认的切换。兼容旧版 `site/.pending`。不要手工移除事务记录。
 
 ## 保留与清理

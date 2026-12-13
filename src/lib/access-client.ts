@@ -89,6 +89,7 @@ export function mountProject(root:HTMLElement) {
   function clear() {
     decision=undefined;
     if (home) {link.textContent=t.ask;return;}
+    refresh.textContent=t.refresh;
     content.hidden=box.hidden=action.hidden=refresh.hidden=form.hidden=true;
     status.textContent=feedback.textContent='';
     form.reset();
@@ -154,7 +155,8 @@ export function mountProject(root:HTMLElement) {
         form.hidden=false;
         submit.textContent=decision==='pending'?t.supplement:decision?t.again:t.request;
         reference.required=decision==='pending';
-        get<HTMLLabelElement>('label').textContent=decision==='pending'?t.supplement:t.ref;
+        get<HTMLLabelElement>('label').textContent=decision==='pending'?t.pendingRef:t.ref;
+        get('.reminder').hidden=!url && !decision;
         submit.disabled=false;
         if(changed && decision==='pending')feedback.textContent=t.saved;
       }
@@ -172,6 +174,18 @@ export function mountProject(root:HTMLElement) {
   }
 
   if(!home) {
+    // Recheck an open reader without interrupting the current study or any draft request.
+    window.setInterval(async ()=>{
+      if (document.hidden || content.hidden || !running) return;
+      const signal=running.signal;
+      try {
+        const {access}=await api<{access:Entry[]}>('access',AbortSignal.any([signal,AbortSignal.timeout(12000)]));
+        if (access.some(item=>item.project===project && item.status==='approved')) return;
+      } catch {
+        if (signal.aborted) return;
+      }
+      if (!signal.aborted) void load();
+    },30000);
     action.onclick=()=>{
       awaitingSignIn=true;
       document.querySelector<HTMLButtonElement>('.account-trigger')?.click();
